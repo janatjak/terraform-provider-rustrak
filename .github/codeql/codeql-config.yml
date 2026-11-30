@@ -1,0 +1,11 @@
+name: "terraform-provider-rustrak CodeQL config"
+
+# What is analysed is what ships in the provider binary. Tests, test helpers,
+# examples and the separate tools module (code generators) are left out: a
+# security finding there is noise. The generated API client stays in, since
+# it is part of the binary.
+paths-ignore:
+  - "**/*_test.go"
+  - "internal/acctest/**"
+  - "tools/**"
+  - "examples/**"
