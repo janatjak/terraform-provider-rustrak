@@ -62,7 +62,7 @@ type slackBotModel struct {
 }
 
 // The credential objects Rustrak stores per provider type (models/alert.rs).
-// Secrets are sent as null when not configured, which clears them.
+// When secrets are sent, an unconfigured one is sent as null, which clears it.
 
 type webhookCredentials struct {
 	URL      *string            `json:"url,omitempty"`
@@ -132,9 +132,20 @@ func (m *resourceModel) kindAttribute() string {
 	return "slack_bot"
 }
 
+// secretKeys are the credential keys Rustrak treats as secrets, per provider
+// type: it never returns them, and an update that leaves one out keeps the
+// stored value.
+var secretKeys = map[rustrakapi.ProviderType][]string{
+	rustrakapi.ProviderTypeWebhook:       {"secret", "headers"},
+	rustrakapi.ProviderTypeCustomWebhook: {"secret", "headers"},
+	rustrakapi.ProviderTypeEmail:         {"smtp_password"},
+	rustrakapi.ProviderTypeSlack:         {"token"},
+}
+
 // credentials builds the credentials object Rustrak expects from the plan.
 // Write-only secrets are never part of a plan, so they come from config.
-func credentials(ctx context.Context, plan, config resourceModel) (map[string]any, diag.Diagnostics) {
+// Without withSecrets they are left out, and Rustrak keeps the stored ones.
+func credentials(ctx context.Context, plan, config resourceModel, withSecrets bool) (map[string]any, diag.Diagnostics) {
 	var (
 		value any
 		diags diag.Diagnostics
@@ -180,9 +191,23 @@ func credentials(ctx context.Context, plan, config resourceModel) (map[string]an
 	object, err := common.ToObject(value)
 	if err != nil {
 		diags.AddError("Unable to encode the alert channel credentials", err.Error())
+		return nil, diags
+	}
+
+	if !withSecrets {
+		for _, key := range secretKeys[plan.providerType()] {
+			delete(object, key)
+		}
 	}
 
 	return object, diags
+}
+
+// sendSecrets reports whether an update must send the write-only secrets:
+// when secrets_wo_version changes, and when the channel switches between the
+// Slack methods, where Rustrak does not carry the old method's token over.
+func sendSecrets(plan, state resourceModel) bool {
+	return !plan.SecretsWOVersion.Equal(state.SecretsWOVersion) || plan.kindAttribute() != state.kindAttribute()
 }
 
 func webhookFromPlan(ctx context.Context, url, template, secret types.String, headers types.Map) (webhookCredentials, diag.Diagnostics) {
