@@ -201,6 +201,10 @@ func TestAccAlertRuleResource_validation(t *testing.T) {
 			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, slack = {} }]`,
 			error: "Invalid Attribute Combination",
 		},
+		"channel id beyond int32": {
+			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 4294967297 }]`,
+			error: "must be between 1 and 2147483647",
+		},
 		"recipient without at sign": {
 			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, email = { recipients = ["ops"] } }]`,
 			error: "must be an email address",

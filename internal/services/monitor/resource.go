@@ -87,6 +87,7 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"project_id": schema.Int64Attribute{
 				MarkdownDescription: "ID of the project the monitor belongs to. Changing it replaces the monitor.",
 				Required:            true,
+				Validators:          []validator.Int64{common.IDValidator()},
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.RequiresReplace()},
 			},
 			"slug": schema.StringAttribute{
@@ -123,7 +124,7 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 					"value": schema.Int64Attribute{
 						MarkdownDescription: "Number of units between runs.",
 						Required:            true,
-						Validators:          []validator.Int64{int64validator.AtLeast(1)},
+						Validators:          []validator.Int64{int64validator.Between(1, common.MaxInt32)},
 					},
 					"unit": schema.StringAttribute{
 						MarkdownDescription: "`minute`, `hour`, `day`, `week`, `month` or `year`.",

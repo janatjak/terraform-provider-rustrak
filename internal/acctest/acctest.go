@@ -66,6 +66,20 @@ func PreCheck(t *testing.T) {
 	}
 }
 
+// requireInstance skips t outside acceptance runs and otherwise runs
+// PreCheck. Helpers that reach the API call it first, so a test that
+// prepares data before resource.ParallelTest neither fails in a unit-test
+// run nor touches an instance PreCheck would refuse.
+func requireInstance(t *testing.T) {
+	t.Helper()
+
+	if os.Getenv(resource.EnvTfAcc) == "" {
+		t.Skipf("acceptance test: set %s=1 to run it", resource.EnvTfAcc)
+	}
+
+	PreCheck(t)
+}
+
 func isLocal(endpoint string) bool {
 	u, err := url.Parse(endpoint)
 	if err != nil {
@@ -103,6 +117,7 @@ func RandomName() string {
 // out-of-band changes that bypass the provider.
 func Client(t *testing.T) *client.Client {
 	t.Helper()
+	requireInstance(t)
 
 	c, err := client.New(client.Config{
 		Endpoint: os.Getenv(provider.EnvEndpoint),
@@ -141,6 +156,7 @@ type User struct {
 // done as the instance's owner. The address is under example.com.
 func CreateUser(t *testing.T) User {
 	t.Helper()
+	requireInstance(t)
 
 	ctx := context.Background()
 	owner := OwnerClient(t)
