@@ -116,3 +116,14 @@ func truncate(s string, limit int) string {
 
 	return strings.ToValidUTF8(s[:limit], "") + "…"
 }
+
+// decoded returns the JSON body the generated client decoded, or an error
+// when a response with the expected status had none (for example because a
+// proxy answered with HTML).
+func decoded[T any](value *T, operation string) (*T, error) {
+	if value == nil {
+		return nil, fmt.Errorf("%s: the response has no JSON body", operation)
+	}
+
+	return value, nil
+}

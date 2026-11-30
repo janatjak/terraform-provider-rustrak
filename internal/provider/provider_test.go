@@ -35,8 +35,8 @@ func TestProviderSchemaIsValid(t *testing.T) {
 	}
 }
 
-// fakeRustrak answers /health/version with version for the token "good".
-func fakeRustrak(t *testing.T, version string) *httptest.Server {
+// fakeRustrak answers /health/version with 0.36.0 for the token "good".
+func fakeRustrak(t *testing.T) *httptest.Server {
 	t.Helper()
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -53,7 +53,7 @@ func fakeRustrak(t *testing.T, version string) *httptest.Server {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = fmt.Fprintf(w, `{"version":%q}`, version)
+		_, _ = w.Write([]byte(`{"version":"0.36.0"}`))
 	}))
 	t.Cleanup(srv.Close)
 
@@ -81,7 +81,7 @@ func clearEnv(t *testing.T) {
 func TestProviderConfigure(t *testing.T) {
 	clearEnv(t)
 
-	srv := fakeRustrak(t, "0.36.0")
+	srv := fakeRustrak(t)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
@@ -98,7 +98,7 @@ func TestProviderConfigure(t *testing.T) {
 }
 
 func TestProviderConfigureFromEnvironment(t *testing.T) {
-	srv := fakeRustrak(t, "0.36.0")
+	srv := fakeRustrak(t)
 
 	t.Setenv(provider.EnvEndpoint, srv.URL)
 	t.Setenv(provider.EnvToken, "good")
@@ -119,7 +119,7 @@ func TestProviderConfigureFromEnvironment(t *testing.T) {
 func TestProviderConfigureErrors(t *testing.T) {
 	clearEnv(t)
 
-	srv := fakeRustrak(t, "0.36.0")
+	srv := fakeRustrak(t)
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
@@ -135,6 +135,36 @@ func TestProviderConfigureErrors(t *testing.T) {
 			{
 				Config:      providerConfig(srv.URL, "bad"),
 				ExpectError: regexp.MustCompile(`HTTP 401: Invalid token`),
+			},
+		},
+	})
+}
+
+// An endpoint that is only known after apply leaves the provider
+// unconfigured during planning; anything that needs the API then reports it
+// instead of failing inside Configure.
+func TestProviderWithUnknownConfiguration(t *testing.T) {
+	clearEnv(t)
+
+	srv := fakeRustrak(t)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+resource "terraform_data" "endpoint" {
+  input = %q
+}
+
+provider "rustrak" {
+  endpoint = terraform_data.endpoint.output
+  token    = "good"
+}
+
+data "rustrak_server" "this" {}
+`, srv.URL),
+				ExpectError: acctest.ErrorPattern("Provider not configured"),
 			},
 		},
 	})
