@@ -22,6 +22,7 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/monitor"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/project"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/retention"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/server"
 )
 
@@ -150,6 +151,7 @@ func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resourc
 		alertrule.NewResource,
 		monitor.NewResource,
 		project.NewResource,
+		retention.NewResource,
 	}
 }
 

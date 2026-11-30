@@ -6,6 +6,17 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 - **Rustrak 0.36.0 or later.** The provider checks the server version and warns on older servers.
 - Built on [terraform-plugin-framework](https://github.com/hashicorp/terraform-plugin-framework), plugin protocol 6.
 
+| Resource | Data source | Manages |
+| --- | --- | --- |
+| `rustrak_project` | `rustrak_project` | Projects and their DSNs, rate limits, automatic resolving, disabled products |
+| `rustrak_alert_channel` | `rustrak_alert_channel` | Webhook, custom webhook, email and Slack channels, with write-only secrets |
+| `rustrak_alert_rule` | | When a project notifies which channels |
+| `rustrak_monitor` | | Cron monitors |
+| `rustrak_retention` | | Retention windows and the cleanup schedule |
+| | `rustrak_server` | Version of the connected instance |
+
+Start with the [getting started guide](docs/guides/getting-started.md).
+
 > **Status:** early development. The provider is not published to a registry yet.
 
 ## Usage
