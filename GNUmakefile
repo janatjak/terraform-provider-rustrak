@@ -13,6 +13,7 @@ RUSTRAK_VERSION ?= v0.36.1
 RUSTRAK_PORT    ?= 18080
 export RUSTRAK_ENDPOINT ?= http://localhost:$(RUSTRAK_PORT)
 export RUSTRAK_TOKEN    ?= 0123456789abcdef0123456789abcdef01234567
+export RUSTRAK_ACC_OWNER ?= owner@example.com:acceptance-tests-only-owner-password
 
 TOFU      ?= $(shell command -v tofu)
 TERRAFORM ?= $(shell command -v terraform)

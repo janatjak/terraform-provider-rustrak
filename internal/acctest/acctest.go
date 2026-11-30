@@ -12,6 +12,7 @@ package acctest
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -27,6 +28,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 	"github.com/janatjak/terraform-provider-rustrak/internal/provider"
 )
 
@@ -123,6 +125,71 @@ func ErrorPattern(message string) *regexp.Regexp {
 	}
 
 	return regexp.MustCompile(strings.Join(words, `\s+`))
+}
+
+// User is a user created for a test.
+type User struct {
+	ID    int32
+	Email string
+}
+
+// CreateUser creates a plain member through an invitation, the only way to
+// add a user to a fresh instance. Inviting needs a token of a user, so it is
+// done as the instance's owner. The address is under example.com.
+func CreateUser(t *testing.T) User {
+	t.Helper()
+
+	ctx := context.Background()
+	owner := OwnerClient(t)
+	email := RandomName() + "@example.com"
+	sendEmail := false
+
+	invitation, err := owner.CreateInvitation(ctx, rustrakapi.CreateInvitation{
+		Email:     email,
+		Role:      rustrakapi.UserRoleMember,
+		SendEmail: &sendEmail,
+	})
+	if err != nil {
+		t.Fatalf("inviting %s: %s", email, err)
+	}
+
+	token, err := invitation.Token.Get()
+	if err != nil || token == "" {
+		t.Fatalf("the invitation of %s came back without its token", email)
+	}
+
+	if _, err := owner.AcceptInvitation(ctx, token, "acceptance-test-password"); err != nil {
+		t.Fatalf("accepting the invitation of %s: %s", email, err)
+	}
+
+	member, err := owner.FindTeamMemberByEmail(ctx, email)
+	if err != nil {
+		t.Fatalf("looking up %s: %s", email, err)
+	}
+
+	if member.Role != rustrakapi.UserRoleMember || member.IsPrimary {
+		t.Fatalf("%s was created as %s (primary: %v), want a plain member", email, member.Role, member.IsPrimary)
+	}
+
+	return User{ID: member.Id, Email: email}
+}
+
+// AssignRoleEverywhere gives the user roleID on every project, replacing
+// everything else the user holds. Tests use it for roles a
+// rustrak_project_member must leave alone.
+func AssignRoleEverywhere(t *testing.T, userID, roleID int32) {
+	t.Helper()
+
+	resp, err := Client(t).API.UsersSetAssignmentsWithResponse(context.Background(), userID, rustrakapi.SetAccess{
+		Assignments: []rustrakapi.AssignmentInput{{RoleId: roleID}},
+	})
+	if err == nil {
+		err = client.Check(resp.HTTPResponse, resp.Body, http.StatusOK)
+	}
+
+	if err != nil {
+		t.Fatalf("assigning role %d to user %d on every project: %s", roleID, userID, err)
+	}
 }
 
 // UsingOpenTofu reports whether the tests run with the tofu binary.

@@ -35,12 +35,7 @@ func (c *Client) ListAlertChannels(ctx context.Context) ([]rustrakapi.AlertInteg
 		return nil, err
 	}
 
-	channels, err := decoded(resp.JSON200, "GET /api/integrations")
-	if err != nil {
-		return nil, err
-	}
-
-	return *channels, nil
+	return decodedList(resp.JSON200, "GET /api/integrations")
 }
 
 // FindAlertChannelByName returns the alert channel called name (names are
@@ -57,12 +52,7 @@ func (c *Client) FindAlertChannelByName(ctx context.Context, name string) (*rust
 		}
 	}
 
-	return nil, &APIError{
-		Method:     http.MethodGet,
-		Path:       "/api/integrations",
-		StatusCode: http.StatusNotFound,
-		Message:    fmt.Sprintf("no alert channel named %q", name),
-	}
+	return nil, notFound("/api/integrations", fmt.Sprintf("no alert channel named %q", name))
 }
 
 // CreateAlertChannel creates an alert channel.

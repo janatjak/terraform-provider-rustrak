@@ -89,12 +89,7 @@ func (c *Client) FindProjectBySlug(ctx context.Context, slug string) (*rustrakap
 		}
 
 		if page >= result.TotalPages {
-			return nil, &APIError{
-				Method:     http.MethodGet,
-				Path:       "/api/projects",
-				StatusCode: http.StatusNotFound,
-				Message:    fmt.Sprintf("no project with slug %q", slug),
-			}
+			return nil, notFound("/api/projects", fmt.Sprintf("no project with slug %q", slug))
 		}
 	}
 }
