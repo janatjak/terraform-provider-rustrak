@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+# AI review of pull requests by CodeRabbit, free for public repositories.
+# While the repository has fewer than 10 stars, CodeRabbit does not start on
+# its own: comment "@coderabbitai review" on the pull request.
+language: en-US
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    # Review pull requests onto any branch, not only main.
+    base_branches:
+      - ".*"
+    # Label a pull request "skip-review" to keep CodeRabbit out of it.
+    labels:
+      - "!skip-review"
+
+  # Generated files are checked by CI (make generate must leave no diff);
+  # reviewing them line by line is noise.
+  path_filters:
+    - "!internal/client/rustrakapi/**"
+    - "!docs/**"
+    - "!go.sum"
+    - "!tools/go.sum"
+    - "!CHANGELOG.md"
+
+  path_instructions:
+    - path: "internal/**/*.go"
+      instructions: |
+        This is an OpenTofu/Terraform provider built on terraform-plugin-framework, with OpenTofu as the
+        primary target. Check in particular:
+        - No terraform-plugin-sdk/v2, and none of the features OpenTofu does not call: list resources,
+          actions, deferred actions, provider_meta.
+        - Every CRUD method starts with common.RequireClient; plan, state and config are read with
+          `if !common.Append(&resp.Diagnostics, req.Plan.Get(ctx, &plan))`.
+        - Read removes the resource from state on a 404.
+        - Values Rustrak does not return or masks (write-only secrets) never end up in state.
+        - A Create that needs a follow-up update deletes the new object when that update fails.
+        - Readability is a requirement: logical blocks separated by a blank line, early returns instead of
+          else and nesting, short single-purpose functions, conversions in their own functions.
+    - path: "internal/**/*_test.go"
+      instructions: |
+        Acceptance tests run against a disposable Rustrak container and should use resource.ParallelTest,
+        except tests of instance-wide settings such as retention. Version gates must use the helpers in
+        internal/acctest, not tfversion.SkipBelow, which misreads OpenTofu versions.
+    - path: "examples/**"
+      instructions: |
+        Examples are rendered into the registry documentation. They must be valid, formatted HCL that works
+        with OpenTofu, and must not contain real secrets.
+    - path: ".github/workflows/**"
+      instructions: |
+        Third-party actions are pinned by full commit SHA with the version in a trailing comment.
+
+  tools:
+    golangci-lint:
+      enabled: true
+      config_file: .golangci.yml
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
+    shellcheck:
+      enabled: true
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CLAUDE.md"
+
+chat:
+  auto_reply: true
