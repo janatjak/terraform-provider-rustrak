@@ -3,14 +3,14 @@ page_title: "rustrak_alert_channel Resource - Rustrak"
 subcategory: ""
 description: |-
   An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the integrations permissions.
-  Secrets are write-only attributes https://opentofu.org/docs/language/ephemerality/write-only-attributes/: they are sent to Rustrak on every create and update but never stored in state, and the provider never reads them back. Because their changes cannot be detected, change secrets_wo_version to send new values. A secret left out of the configuration is cleared on the next update; after importing a channel, add its secrets to the configuration before changing anything else.
+  Secrets are write-only attributes https://opentofu.org/docs/language/ephemerality/write-only-attributes/: they are never stored in state and the provider never reads them back. They are sent when the channel is created and whenever secrets_wo_version changes; any other update leaves the stored secrets as they are. To rotate a secret, change it and secrets_wo_version; to remove one, delete it from the configuration and change secrets_wo_version.
 ---
 
 # rustrak_alert_channel (Resource)
 
 An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the `integrations` permissions.
 
-Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): they are sent to Rustrak on every create and update but never stored in state, and the provider never reads them back. Because their changes cannot be detected, change `secrets_wo_version` to send new values. A secret left out of the configuration is cleared on the next update; after importing a channel, add its secrets to the configuration before changing anything else.
+Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): they are never stored in state and the provider never reads them back. They are sent when the channel is created and whenever `secrets_wo_version` changes; any other update leaves the stored secrets as they are. To rotate a secret, change it and `secrets_wo_version`; to remove one, delete it from the configuration and change `secrets_wo_version`.
 
 ## Example Usage
 
@@ -73,7 +73,7 @@ variable "slack_bot_token" {
 - `custom_webhook` (Attributes) Deliver a request body rendered from a [Minijinja](https://docs.rs/minijinja) template over the alert payload. The rendered body must be valid JSON. (see [below for nested schema](#nestedatt--custom_webhook))
 - `email` (Attributes) Deliver alerts by email. Leave the SMTP settings out to use the instance's `SMTP_*` settings; the recipients are set per alert rule. (see [below for nested schema](#nestedatt--email))
 - `enabled` (Boolean) Whether alerts go out through this channel. Defaults to `true`.
-- `secrets_wo_version` (Number) Change this number to send the write-only secrets again, for example after rotating them. Any other change to the channel sends them too.
+- `secrets_wo_version` (Number) Change this number to send the write-only secrets: after rotating one, or to remove one deleted from the configuration. Other updates leave the stored secrets as they are.
 - `slack_bot` (Attributes) Deliver alerts to Slack with a bot token (`chat.postMessage`). (see [below for nested schema](#nestedatt--slack_bot))
 - `slack_webhook` (Attributes) Deliver alerts to Slack through an incoming webhook. (see [below for nested schema](#nestedatt--slack_webhook))
 - `webhook` (Attributes) Deliver Rustrak's JSON alert payload with an HTTP POST. (see [below for nested schema](#nestedatt--webhook))
@@ -91,8 +91,8 @@ Required:
 
 Optional:
 
-- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; change `secrets_wo_version` to send new values. Leaving them out clears them on the next update.
-- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; change `secrets_wo_version` to send a new value. Leaving it out clears it on the next update.
+- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; sent on create and when `secrets_wo_version` changes.
+- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; sent on create and when `secrets_wo_version` changes.
 - `url` (String) Target URL. May be left out when every alert rule sets its own URL.
 
 
@@ -103,7 +103,7 @@ Optional:
 
 - `from_address` (String) Sender address.
 - `smtp_host` (String) SMTP server. Required unless the instance has a global SMTP server.
-- `smtp_password_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. SMTP password. Not stored in state; change `secrets_wo_version` to send a new value. Leaving it out clears it on the next update.
+- `smtp_password_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. SMTP password. Not stored in state; sent on create and when `secrets_wo_version` changes.
 - `smtp_port` (Number) SMTP port.
 - `smtp_username` (String) SMTP user name.
 
@@ -113,7 +113,7 @@ Optional:
 
 Required:
 
-- `token_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Bot token (`xoxb-…`).
+- `token_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Bot token (`xoxb-…`). Sent on create, when `secrets_wo_version` changes and when the channel switches from `slack_webhook`.
 
 Optional:
 
@@ -135,8 +135,8 @@ Required:
 
 Optional:
 
-- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; change `secrets_wo_version` to send new values. Leaving them out clears them on the next update.
-- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; change `secrets_wo_version` to send a new value. Leaving it out clears it on the next update.
+- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; sent on create and when `secrets_wo_version` changes.
+- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; sent on create and when `secrets_wo_version` changes.
 - `url` (String) Target URL. May be left out when every alert rule sets its own URL.
 
 ## Import
@@ -171,8 +171,7 @@ import {
 Or import from the command line with `tofu import` (or `terraform import`):
 
 ```shell
-# Import a channel by its numeric ID. Write-only secrets cannot be imported:
-# add them to the configuration before the next change, which would otherwise
-# clear them, and bump secrets_wo_version once to send them.
+# Import a channel by its numeric ID. Its secrets stay as they are in Rustrak:
+# they are only sent once secrets_wo_version is set or changed.
 tofu import rustrak_alert_channel.slack 3
 ```

@@ -86,11 +86,33 @@ resource "rustrak_alert_channel" "test" {
 			},
 			Check: storedSecret(t, "secret", "second-secret"),
 		},
-		// Leaving the secret out clears it.
+		// Without a new secrets_wo_version, an update leaves the stored
+		// secrets alone, even when the configuration no longer has them
+		// (as after importing a channel).
 		resource.TestStep{
 			Config: fmt.Sprintf(`
 resource "rustrak_alert_channel" "test" {
-  name               = "%s-renamed"
+  name               = "%s-again"
+  enabled            = false
+  secrets_wo_version = 2
+
+  webhook = {
+    url = "https://hooks.example.com/other"
+  }
+}
+`, name),
+			ConfigPlanChecks: expectAction(plancheck.ResourceActionUpdate),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				storedSecret(t, "secret", "second-secret"),
+				storedSecret(t, "headers", "Bearer second"),
+			),
+		},
+		// A new secrets_wo_version sends the configuration's secrets: none,
+		// so the stored ones are removed.
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+resource "rustrak_alert_channel" "test" {
+  name               = "%s-again"
   enabled            = false
   secrets_wo_version = 3
 
@@ -99,7 +121,10 @@ resource "rustrak_alert_channel" "test" {
   }
 }
 `, name),
-			Check: storedSecret(t, "secret", ""),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				storedSecret(t, "secret", ""),
+				storedSecret(t, "headers", ""),
+			),
 		},
 		resource.TestStep{
 			ResourceName:            address,
@@ -272,18 +297,32 @@ func storedSecret(t *testing.T, key, want string) resource.TestCheckFunc {
 			return err
 		}
 
-		got, _ := channel.Credentials[key].(string)
+		stored := isStored(channel.Credentials[key])
 
 		switch {
-		case want == "" && got != "":
-			return fmt.Errorf("credentials.%s = %q, want it cleared", key, got)
+		case want == "" && stored:
+			return fmt.Errorf("credentials.%s = %v, want it cleared", key, channel.Credentials[key])
 
-		case want != "" && got != secretMask:
-			return fmt.Errorf("credentials.%s = %q, want the mask of a stored secret", key, got)
+		case want != "" && !stored:
+			return fmt.Errorf("credentials.%s = %v, want the mask of a stored secret", key, channel.Credentials[key])
 		}
 
 		return nil
 	}
+}
+
+// isStored reports whether a credential holds a masked secret: a string
+// secret, or headers whose values are masked.
+func isStored(value any) bool {
+	switch typed := value.(type) {
+	case string:
+		return typed == secretMask
+
+	case map[string]any:
+		return len(typed) > 0
+	}
+
+	return false
 }
 
 func channelID(state *terraform.State) (int32, error) {

@@ -61,10 +61,10 @@ func (r *channelResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the " +
 			"channels they notify. Managing channels needs the `integrations` permissions.\n\n" +
 			"Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): " +
-			"they are sent to Rustrak on every create and update but never stored in state, and the provider never " +
-			"reads them back. Because their changes cannot be detected, change `secrets_wo_version` to send new " +
-			"values. A secret left out of the configuration is cleared on the next update; after importing a channel, " +
-			"add its secrets to the configuration before changing anything else.",
+			"they are never stored in state and the provider never reads them back. They are sent when the channel " +
+			"is created and whenever `secrets_wo_version` changes; any other update leaves the stored secrets as " +
+			"they are. To rotate a secret, change it and `secrets_wo_version`; to remove one, delete it from the " +
+			"configuration and change `secrets_wo_version`.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.Int64Attribute{
 				MarkdownDescription: "Numeric channel ID, referenced by alert rules.",
@@ -88,8 +88,8 @@ func (r *channelResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"slack_webhook":  slackWebhookSchema(),
 			"slack_bot":      slackBotSchema(),
 			"secrets_wo_version": schema.Int64Attribute{
-				MarkdownDescription: "Change this number to send the write-only secrets again, for example after " +
-					"rotating them. Any other change to the channel sends them too.",
+				MarkdownDescription: "Change this number to send the write-only secrets: after rotating one, or to " +
+					"remove one deleted from the configuration. Other updates leave the stored secrets as they are.",
 				Optional: true,
 			},
 		},
@@ -178,10 +178,11 @@ func slackBotSchema() schema.SingleNestedAttribute {
 		Optional:            true,
 		Attributes: map[string]schema.Attribute{
 			"token_wo": schema.StringAttribute{
-				MarkdownDescription: "Write-only. Bot token (`xoxb-…`).",
-				Required:            true,
-				WriteOnly:           true,
-				Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
+				MarkdownDescription: "Write-only. Bot token (`xoxb-…`). Sent on create, when `secrets_wo_version` " +
+					"changes and when the channel switches from `slack_webhook`.",
+				Required:   true,
+				WriteOnly:  true,
+				Validators: []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
 			"channel": schema.StringAttribute{
 				MarkdownDescription: "Default channel; alert rules can override it.",
@@ -211,17 +212,16 @@ func urlAttribute(description string) schema.StringAttribute {
 
 func secretAttribute(description string) schema.StringAttribute {
 	return schema.StringAttribute{
-		MarkdownDescription: description + " Not stored in state; change `secrets_wo_version` to send a new value. " +
-			"Leaving it out clears it on the next update.",
-		Optional:  true,
-		WriteOnly: true,
+		MarkdownDescription: description + " Not stored in state; sent on create and when `secrets_wo_version` changes.",
+		Optional:            true,
+		WriteOnly:           true,
 	}
 }
 
 func headersAttribute() schema.MapAttribute {
 	return schema.MapAttribute{
 		MarkdownDescription: "Write-only. Extra request headers, usually carrying tokens. Not stored in state; " +
-			"change `secrets_wo_version` to send new values. Leaving them out clears them on the next update.",
+			"sent on create and when `secrets_wo_version` changes.",
 		ElementType: types.StringType,
 		Optional:    true,
 		WriteOnly:   true,
@@ -280,7 +280,7 @@ func (r *channelResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	creds, diags := credentials(ctx, plan, config)
+	creds, diags := credentials(ctx, plan, config, true)
 	if !common.Append(&resp.Diagnostics, diags) {
 		return
 	}
@@ -347,12 +347,17 @@ func (r *channelResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
+	var state resourceModel
+	if !common.Append(&resp.Diagnostics, req.State.Get(ctx, &state)) {
+		return
+	}
+
 	id, ok := common.StateID(plan.ID, &resp.Diagnostics)
 	if !ok {
 		return
 	}
 
-	creds, diags := credentials(ctx, plan, config)
+	creds, diags := credentials(ctx, plan, config, sendSecrets(plan, state))
 	if !common.Append(&resp.Diagnostics, diags) {
 		return
 	}
