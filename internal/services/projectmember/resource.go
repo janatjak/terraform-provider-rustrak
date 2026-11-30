@@ -75,11 +75,13 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			"project_id": schema.Int64Attribute{
 				MarkdownDescription: "ID of the project. Changing it replaces the membership.",
 				Required:            true,
+				Validators:          []validator.Int64{common.IDValidator()},
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.RequiresReplace()},
 			},
 			"user_id": schema.Int64Attribute{
 				MarkdownDescription: "ID of the user. Changing it replaces the membership.",
 				Required:            true,
+				Validators:          []validator.Int64{common.IDValidator()},
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.RequiresReplace()},
 			},
 			"role_ids": schema.SetAttribute{
@@ -87,7 +89,10 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 					"resource to take them all away.",
 				ElementType: types.Int64Type,
 				Required:    true,
-				Validators:  []validator.Set{setvalidator.SizeAtLeast(1)},
+				Validators: []validator.Set{
+					setvalidator.SizeAtLeast(1),
+					setvalidator.ValueInt64sAre(common.IDValidator()),
+				},
 			},
 			"email": schema.StringAttribute{
 				MarkdownDescription: "Email address of the user.",

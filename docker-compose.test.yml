@@ -16,6 +16,8 @@ services:
       RUSTRAK_BOOTSTRAP_TOKEN: 0123456789abcdef0123456789abcdef01234567
       # The instance's owner. Some actions, such as inviting people, need a
       # token that belongs to a user; tests sign in as the owner to get one.
-      CREATE_SUPERUSER: owner@example.com:acceptance-tests-only-owner-password
+      # Same default as RUSTRAK_ACC_OWNER in the GNUmakefile; after changing
+      # it, recreate the container with `make rustrak-down rustrak-up`.
+      CREATE_SUPERUSER: ${RUSTRAK_ACC_OWNER:-owner@example.com:acceptance-tests-only-owner-password}
       PUBLIC_URL: http://localhost:${RUSTRAK_PORT:-18080}
       RUSTRAK_TELEMETRY: "off"

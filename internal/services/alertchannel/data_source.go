@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
@@ -51,6 +52,7 @@ func (d *channelDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				MarkdownDescription: "Numeric channel ID. Set exactly one of `id` and `name`.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.Int64{common.IDValidator()},
 			},
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Channel name. Set exactly one of `id` and `name`.",

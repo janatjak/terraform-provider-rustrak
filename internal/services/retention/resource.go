@@ -81,6 +81,7 @@ func (r *retentionResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 						"project_id": schema.Int64Attribute{
 							MarkdownDescription: "ID of the project.",
 							Required:            true,
+							Validators:          []validator.Int64{common.IDValidator()},
 						},
 						"events_days":       daysAttribute("Days the project keeps error events."),
 						"transactions_days": daysAttribute("Days the project keeps transactions."),

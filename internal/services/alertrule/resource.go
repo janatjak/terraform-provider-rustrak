@@ -76,6 +76,7 @@ func (r *ruleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			"project_id": schema.Int64Attribute{
 				MarkdownDescription: "ID of the project the rule belongs to. Changing it replaces the rule.",
 				Required:            true,
+				Validators:          []validator.Int64{common.IDValidator()},
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.RequiresReplace()},
 			},
 			"name": schema.StringAttribute{
@@ -120,7 +121,7 @@ func (r *ruleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				Optional:   true,
 				Computed:   true,
 				Default:    int64default.StaticInt64(0),
-				Validators: []validator.Int64{int64validator.AtLeast(0)},
+				Validators: []validator.Int64{int64validator.Between(0, common.MaxInt32)},
 			},
 			"channels": channelsSchema(),
 		},
@@ -139,6 +140,7 @@ func channelsSchema() schema.SetNestedAttribute {
 				"channel_id": schema.Int64Attribute{
 					MarkdownDescription: "ID of a `rustrak_alert_channel`.",
 					Required:            true,
+					Validators:          []validator.Int64{common.IDValidator()},
 				},
 				"email": schema.SingleNestedAttribute{
 					MarkdownDescription: "Routing for an email channel. Required for email channels.",

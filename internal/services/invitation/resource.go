@@ -103,6 +103,7 @@ func (r *invitationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				MarkdownDescription: "ID of a role to give on acceptance: on `project_id`, or on every project when " +
 					"that is not set.",
 				Optional:      true,
+				Validators:    []validator.Int64{common.IDValidator()},
 				PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()},
 			},
 			"project_id": schema.Int64Attribute{
@@ -110,6 +111,7 @@ func (r *invitationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				Optional:            true,
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.RequiresReplace()},
 				Validators: []validator.Int64{
+					common.IDValidator(),
 					int64validator.AlsoRequires(path.MatchRoot("role_id")),
 				},
 			},

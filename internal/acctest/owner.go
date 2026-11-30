@@ -37,6 +37,7 @@ var (
 // binary by signing in as the owner.
 func OwnerToken(t *testing.T) string {
 	t.Helper()
+	requireInstance(t)
 
 	ownerTokenOnce.Do(func() {
 		ownerTokenValue, errOwnerToken = createOwnerToken(context.Background())
@@ -70,6 +71,7 @@ func OwnerClient(t *testing.T) *client.Client {
 // refuses any other with "You cannot grant permissions you do not hold".
 func RestrictedToken(t *testing.T, permissions []rustrakapi.Permission, projectIDs []int32) string {
 	t.Helper()
+	requireInstance(t)
 
 	email, password, found := strings.Cut(os.Getenv(EnvOwner), ":")
 	if !found {

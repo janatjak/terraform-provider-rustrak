@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
@@ -44,6 +45,7 @@ func (d *projectDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				MarkdownDescription: "Numeric project ID. Set exactly one of `id` and `slug`.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.Int64{common.IDValidator()},
 			},
 			"slug": schema.StringAttribute{
 				MarkdownDescription: "Project slug. Set exactly one of `id` and `slug`.",
