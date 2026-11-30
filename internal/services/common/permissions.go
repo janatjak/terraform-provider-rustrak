@@ -3,21 +3,68 @@
 package common
 
 import (
+	"slices"
+
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
-// PermissionResources are the resources a Rustrak permission can name.
-var PermissionResources = []string{
-	"projects", "users", "invitations", "roles", "api-tokens", "integrations", "github-app", "storage", "mcp",
-	"telemetry", "issues", "performance", "logs", "sessions", "releases", "source-maps", "alert-rules", "monitors",
-	"project", "client-keys", "project-members", "project-github",
+// permissionActions lists, per resource, the actions Rustrak lets a
+// permission grant (models/rbac.rs). Seeing a project needs no permission,
+// so `project` has no `read`.
+var permissionActions = map[string][]string{
+	"projects":        {"create"},
+	"users":           {"read", "update", "delete"},
+	"invitations":     {"read", "create", "delete"},
+	"roles":           {"read", "create", "update", "delete"},
+	"api-tokens":      {"read", "create", "delete"},
+	"integrations":    {"read", "create", "update", "delete"},
+	"github-app":      {"read", "update"},
+	"storage":         {"read", "update", "delete"},
+	"mcp":             {"update"},
+	"telemetry":       {"read"},
+	"issues":          {"read", "update", "delete"},
+	"performance":     {"read"},
+	"logs":            {"read"},
+	"sessions":        {"read"},
+	"releases":        {"read", "create", "update", "delete"},
+	"source-maps":     {"read", "create"},
+	"alert-rules":     {"read", "create", "update", "delete"},
+	"monitors":        {"read", "create", "update", "delete"},
+	"project":         {"update", "delete"},
+	"client-keys":     {"read"},
+	"project-members": {"read", "update"},
+	"project-github":  {"read", "update"},
 }
+
+// PermissionResources are the resources a Rustrak permission can name.
+var PermissionResources = func() []string {
+	resources := make([]string, 0, len(permissionActions))
+	for resource := range permissionActions {
+		resources = append(resources, resource)
+	}
+
+	slices.Sort(resources)
+
+	return resources
+}()
 
 // PermissionActions are the actions a Rustrak permission can grant.
 var PermissionActions = []string{"read", "create", "update", "delete"}
+
+// PermissionAllowed reports whether Rustrak lets a permission grant action
+// on resource.
+func PermissionAllowed(resource, action string) bool {
+	return slices.Contains(permissionActions[resource], action)
+}
+
+// AllowedActions lists the actions Rustrak lets a permission on resource
+// grant.
+func AllowedActions(resource string) []string {
+	return permissionActions[resource]
+}
 
 // PermissionModel is one (resource, action) grant.
 type PermissionModel struct {

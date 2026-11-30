@@ -25,7 +25,7 @@ Rustrak grants permissions per resource and action (`<resource>:<action>`). What
 
 | Provider resource | Rustrak permissions |
 | --- | --- |
-| `rustrak_project` | `projects:create` to create, `project:read`, `project:update` and `project:delete` on the project; `client-keys:read` to see the DSN |
+| `rustrak_project` | `projects:create` to create, `project:update` and `project:delete` on the project (seeing it needs no permission); `client-keys:read` to see the DSN |
 | `rustrak_alert_channel` | `integrations:read`, `integrations:create`, `integrations:update`, `integrations:delete` |
 | `rustrak_alert_rule` | `alert-rules:*` on the project; a routing URL other than the channel's own also needs `integrations:update` |
 | `rustrak_monitor` | `monitors:*` on the project |

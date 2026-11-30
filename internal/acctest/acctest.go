@@ -127,6 +127,9 @@ func ErrorPattern(message string) *regexp.Regexp {
 	return regexp.MustCompile(strings.Join(words, `\s+`))
 }
 
+// testUserPassword is the password of every user CreateUser creates.
+const testUserPassword = "acceptance-test-password"
+
 // User is a user created for a test.
 type User struct {
 	ID    int32
@@ -158,7 +161,7 @@ func CreateUser(t *testing.T) User {
 		t.Fatalf("the invitation of %s came back without its token", email)
 	}
 
-	if _, err := owner.AcceptInvitation(ctx, token, "acceptance-test-password"); err != nil {
+	if _, err := owner.AcceptInvitation(ctx, token, testUserPassword); err != nil {
 		t.Fatalf("accepting the invitation of %s: %s", email, err)
 	}
 

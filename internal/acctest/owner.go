@@ -64,43 +64,88 @@ func OwnerClient(t *testing.T) *client.Client {
 	return c
 }
 
-// createOwnerToken signs in with a session, the way the dashboard does, and
-// creates an API token with it.
+// RestrictedToken returns a token of the instance's owner that holds only
+// permissions, on projectIDs, for tests of what the provider does with less
+// access. Every permission must be one its resource supports: Rustrak
+// refuses any other with "You cannot grant permissions you do not hold".
+func RestrictedToken(t *testing.T, permissions []rustrakapi.Permission, projectIDs []int32) string {
+	t.Helper()
+
+	email, password, found := strings.Cut(os.Getenv(EnvOwner), ":")
+	if !found {
+		t.Fatalf("%s must be set to <email>:<password>", EnvOwner)
+	}
+
+	ctx := context.Background()
+
+	api, err := signIn(ctx, email, password)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	token, err := createToken(ctx, api, rustrakapi.CreateAuthToken{
+		Description: nullable.NewNullableWithValue("terraform-provider-rustrak acceptance tests, restricted"),
+		Permissions: nullable.NewNullableWithValue(permissions),
+		ProjectIds:  nullable.NewNullableWithValue(projectIDs),
+	})
+	if err != nil {
+		t.Fatalf("creating the restricted token: %s", err)
+	}
+
+	return token
+}
+
+// createOwnerToken creates a token with everything the owner may do.
 func createOwnerToken(ctx context.Context) (string, error) {
 	email, password, found := strings.Cut(os.Getenv(EnvOwner), ":")
 	if !found {
 		return "", fmt.Errorf("%s must be set to <email>:<password>", EnvOwner)
 	}
 
-	jar, err := cookiejar.New(nil)
+	api, err := signIn(ctx, email, password)
 	if err != nil {
 		return "", err
+	}
+
+	return createToken(ctx, api, rustrakapi.CreateAuthToken{
+		Description: nullable.NewNullableWithValue("terraform-provider-rustrak acceptance tests"),
+	})
+}
+
+// signIn starts a session the way the dashboard does. Rustrak creates API
+// tokens only from a signed-in session.
+func signIn(ctx context.Context, email, password string) (*rustrakapi.ClientWithResponses, error) {
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		return nil, err
 	}
 
 	api, err := rustrakapi.NewClientWithResponses(os.Getenv(provider.EnvEndpoint),
 		rustrakapi.WithHTTPClient(&http.Client{Jar: jar, Timeout: 30 * time.Second}))
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
 	login, err := api.AuthLoginWithResponse(ctx, rustrakapi.LoginRequest{Email: email, Password: password})
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
 	if err := client.Check(login.HTTPResponse, login.Body, http.StatusOK); err != nil {
-		return "", fmt.Errorf("signing in as %s: %w", email, err)
+		return nil, fmt.Errorf("signing in as %s: %w", email, err)
 	}
 
-	created, err := api.TokensCreateWithResponse(ctx, rustrakapi.CreateAuthToken{
-		Description: nullable.NewNullableWithValue("terraform-provider-rustrak acceptance tests"),
-	})
+	return api, nil
+}
+
+func createToken(ctx context.Context, api *rustrakapi.ClientWithResponses, body rustrakapi.CreateAuthToken) (string, error) {
+	created, err := api.TokensCreateWithResponse(ctx, body)
 	if err != nil {
 		return "", err
 	}
 
 	if err := client.Check(created.HTTPResponse, created.Body, http.StatusCreated); err != nil {
-		return "", fmt.Errorf("creating a token as %s: %w", email, err)
+		return "", fmt.Errorf("creating a token: %w", err)
 	}
 
 	if created.JSON201 == nil || created.JSON201.Token == "" {

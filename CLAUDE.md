@@ -71,6 +71,10 @@ Verified against the server source (`apps/server/src/models`, `apps/server/src/r
 - **Alert rules** are always created enabled; `routing_override` does not say which provider type it is for, so the kind is recognised from its keys.
 - **Monitors**: an update keeps any config field left out, so send them all; values outside the ranges are clamped, so validate the ranges client-side. Rules and monitors are addressed by project ID plus rule ID or slug.
 - **Retention**: an override replaces the defaults whole (a missing window means forever); `plugins` is not managed and must be carried over on every PUT.
+- **Access**: a role assignment is on one project or on every project (`project_id` null). `rustrak_project_member` owns only the per-project ones; the members list marks the others `inherited`. `PUT /api/users/{id}/assignments` replaces everything a user holds, which is why the provider does not use it.
+- **Permissions** support only some actions per resource (`common.permissionActions`, from `models/rbac.rs`); Rustrak stores other combinations but ignores them. Seeing a project needs no permission.
+- **Who can do what**: API tokens can only be created from a signed-in session (so there is no token resource), invitations need a token that belongs to a user (the bootstrap token belongs to nobody), and a permission its resource does not support is silently dropped from a role but refused for a token with a misleading 403 ("You cannot grant permissions you do not hold"). Tests get user-owned tokens, full or restricted, by signing in as the container's owner (`RUSTRAK_ACC_OWNER`, `acctest.OwnerToken`, `acctest.RestrictedToken`).
+- **Invitations**: the list holds every status; only a pending one can be revoked; an accepted one must never leave state, or the next apply re-invites a real person.
 
 ## Testing with OpenTofu
 
