@@ -13,6 +13,29 @@ reviews:
   in_progress_fortune: false
   sequence_diagrams: false
 
+  # Extras that cost review time without helping a single-maintainer
+  # repository: effort estimates, searches for related issues and pull
+  # requests, label and reviewer suggestions.
+  estimate_code_review_effort: false
+  related_issues: false
+  related_prs: false
+  assess_linked_issues: false
+  suggested_labels: false
+  suggested_reviewers: false
+  slop_detection:
+    enabled: false
+
+  # Title, description and docstring checks are left to the author.
+  pre_merge_checks:
+    title:
+      mode: "off"
+    description:
+      mode: "off"
+    docstrings:
+      mode: "off"
+    issue_assessment:
+      mode: "off"
+
   auto_review:
     enabled: true
     drafts: false
@@ -59,10 +82,12 @@ reviews:
       instructions: |
         Third-party actions are pinned by full commit SHA with the version in a trailing comment.
 
+  # golangci-lint is left to CI, which runs it with the same configuration;
+  # in CodeRabbit it first has to download and build the module. The
+  # remaining tools are quick.
   tools:
     golangci-lint:
-      enabled: true
-      config_file: .golangci.yml
+      enabled: false
     gitleaks:
       enabled: true
     actionlint:
@@ -71,6 +96,8 @@ reviews:
       enabled: true
 
 knowledge_base:
+  web_search:
+    enabled: false
   code_guidelines:
     enabled: true
     filePatterns:
