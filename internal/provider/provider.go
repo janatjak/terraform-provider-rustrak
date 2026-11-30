@@ -17,6 +17,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/project"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/server"
 )
 
@@ -74,9 +76,7 @@ func (p *rustrakProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 
 func (p *rustrakProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
 	var config providerModel
-	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
-
-	if resp.Diagnostics.HasError() {
+	if !common.Append(&resp.Diagnostics, req.Config.Get(ctx, &config)) {
 		return
 	}
 
@@ -142,11 +142,14 @@ func (p *rustrakProvider) Configure(ctx context.Context, req provider.ConfigureR
 }
 
 func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resource {
-	return nil
+	return []func() resource.Resource{
+		project.NewResource,
+	}
 }
 
 func (p *rustrakProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
+		project.NewDataSource,
 		server.NewDataSource,
 	}
 }

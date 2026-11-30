@@ -15,14 +15,17 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
 	goversion "github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 
+	"github.com/janatjak/terraform-provider-rustrak/internal/client"
 	"github.com/janatjak/terraform-provider-rustrak/internal/provider"
 )
 
@@ -72,6 +75,40 @@ func isLocal(endpoint string) bool {
 	}
 
 	return false
+}
+
+// RandomName returns a unique name for a test object, starting with
+// ResourcePrefix. It is also a valid slug.
+func RandomName() string {
+	return ResourcePrefix + sdkacctest.RandStringFromCharSet(10, sdkacctest.CharSetAlphaNum)
+}
+
+// Client returns an API client for the instance under test, for checks and
+// out-of-band changes that bypass the provider.
+func Client(t *testing.T) *client.Client {
+	t.Helper()
+
+	c, err := client.New(client.Config{
+		Endpoint: os.Getenv(provider.EnvEndpoint),
+		Token:    os.Getenv(provider.EnvToken),
+	})
+	if err != nil {
+		t.Fatalf("creating API client: %s", err)
+	}
+
+	return c
+}
+
+// ErrorPattern matches message in CLI output. OpenTofu and Terraform wrap long
+// diagnostics, so any run of whitespace in message matches any whitespace,
+// line breaks included.
+func ErrorPattern(message string) *regexp.Regexp {
+	words := strings.Fields(message)
+	for i, word := range words {
+		words[i] = regexp.QuoteMeta(word)
+	}
+
+	return regexp.MustCompile(strings.Join(words, `\s+`))
 }
 
 // UsingOpenTofu reports whether the tests run with the tofu binary.
