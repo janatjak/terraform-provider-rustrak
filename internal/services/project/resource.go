@@ -12,9 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/resource/identityschema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
@@ -22,7 +20,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
-	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
@@ -161,14 +158,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 }
 
 func (r *projectResource) IdentitySchema(_ context.Context, _ resource.IdentitySchemaRequest, resp *resource.IdentitySchemaResponse) {
-	resp.IdentitySchema = identityschema.Schema{
-		Attributes: map[string]identityschema.Attribute{
-			"id": identityschema.Int64Attribute{
-				Description:       "Numeric project ID.",
-				RequiredForImport: true,
-			},
-		},
-	}
+	resp.IdentitySchema = common.IDIdentitySchema("Numeric project ID.")
 }
 
 func (r *projectResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
@@ -210,7 +200,7 @@ func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest
 
 	resp.Diagnostics.Append(plan.readFrom(ctx, project)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
-	resp.Diagnostics.Append(setIdentity(ctx, resp.Identity, plan.ID)...)
+	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity(plan.ID))...)
 }
 
 // rollbackCreate deletes a project whose follow-up configuration failed, so
@@ -234,7 +224,7 @@ func (r *projectResource) Read(ctx context.Context, req resource.ReadRequest, re
 		return
 	}
 
-	id, ok := projectID(state.ID, &resp.Diagnostics)
+	id, ok := common.StateID(state.ID, &resp.Diagnostics)
 	if !ok {
 		return
 	}
@@ -257,7 +247,7 @@ func (r *projectResource) Read(ctx context.Context, req resource.ReadRequest, re
 
 	resp.Diagnostics.Append(state.readFrom(ctx, project)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
-	resp.Diagnostics.Append(setIdentity(ctx, resp.Identity, state.ID)...)
+	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity(state.ID))...)
 }
 
 func (r *projectResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -270,7 +260,7 @@ func (r *projectResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	id, ok := projectID(plan.ID, &resp.Diagnostics)
+	id, ok := common.StateID(plan.ID, &resp.Diagnostics)
 	if !ok {
 		return
 	}
@@ -288,7 +278,7 @@ func (r *projectResource) Update(ctx context.Context, req resource.UpdateRequest
 
 	resp.Diagnostics.Append(plan.readFrom(ctx, project)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
-	resp.Diagnostics.Append(setIdentity(ctx, resp.Identity, plan.ID)...)
+	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity(plan.ID))...)
 }
 
 func (r *projectResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -309,7 +299,7 @@ func (r *projectResource) Delete(ctx context.Context, req resource.DeleteRequest
 		return
 	}
 
-	id, ok := projectID(state.ID, &resp.Diagnostics)
+	id, ok := common.StateID(state.ID, &resp.Diagnostics)
 	if !ok {
 		return
 	}
@@ -322,59 +312,12 @@ func (r *projectResource) Delete(ctx context.Context, req resource.DeleteRequest
 // ImportState accepts the numeric project ID, either as the import ID
 // (`tofu import rustrak_project.api 42`) or through the resource identity.
 func (r *projectResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	id, diags := importedID(ctx, req)
-	if !common.Append(&resp.Diagnostics, diags) {
-		return
-	}
-
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), id)...)
-	resp.Diagnostics.Append(setIdentity(ctx, resp.Identity, types.Int64Value(id))...)
+	common.ImportByID(ctx, "a project", req, resp)
 }
 
-func importedID(ctx context.Context, req resource.ImportStateRequest) (int64, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	if req.ID != "" {
-		id, err := common.ParseID32(req.ID)
-		if err != nil {
-			diags.AddError("Invalid import ID", "Import a project by its numeric ID: "+err.Error())
-		}
-
-		return int64(id), diags
-	}
-
-	if req.Identity == nil {
-		diags.AddError("Missing import ID", "Import a project by its numeric ID.")
-		return 0, diags
-	}
-
-	var identity identityModel
-
-	diags.Append(req.Identity.Get(ctx, &identity)...)
-
-	return identity.ID.ValueInt64(), diags
-}
-
-// projectID converts the ID from state or plan, reporting a diagnostic when
-// it is not a valid Rustrak ID.
-func projectID(value types.Int64, diags *diag.Diagnostics) (int32, bool) {
-	id, err := common.ID32(value)
-	if err != nil {
-		diags.AddAttributeError(path.Root("id"), "Invalid "+errorSummary+" ID", err.Error())
-		return 0, false
-	}
-
-	return id, true
-}
-
-// setIdentity stores the project's identity when the client supports
-// resource identity (OpenTofu and Terraform 1.12 and later).
-func setIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity, id types.Int64) diag.Diagnostics {
-	if identity == nil {
-		return nil
-	}
-
-	return identity.Set(ctx, identityModel{ID: id})
+// identity returns the resource identity of the project with id.
+func identity(id types.Int64) common.IDIdentity {
+	return common.IDIdentity{ID: id}
 }
 
 // describe turns an API error into a diagnostic detail, with a hint for the

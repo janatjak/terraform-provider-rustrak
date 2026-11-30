@@ -35,11 +35,6 @@ type resourceModel struct {
 	DeletionProtection types.Bool `tfsdk:"deletion_protection"`
 }
 
-// identityModel identifies a project for import blocks and resource identity.
-type identityModel struct {
-	ID types.Int64 `tfsdk:"id"`
-}
-
 // readFrom copies a project returned by the API into a.
 func (a *projectAttributes) readFrom(ctx context.Context, project *rustrakapi.ProjectResponse) diag.Diagnostics {
 	a.ID = types.Int64Value(int64(project.Id))

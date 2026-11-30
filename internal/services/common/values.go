@@ -63,6 +63,17 @@ func StringPointer(value types.String) *string {
 	return &s
 }
 
+// Int64Pointer returns nil for a null or unknown value.
+func Int64Pointer(value types.Int64) *int64 {
+	if value.IsNull() || value.IsUnknown() {
+		return nil
+	}
+
+	n := value.ValueInt64()
+
+	return &n
+}
+
 // ID32 converts a numeric object ID from state into the int32 Rustrak uses.
 func ID32(value types.Int64) (int32, error) {
 	id := value.ValueInt64()

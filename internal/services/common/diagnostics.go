@@ -2,7 +2,16 @@
 
 package common
 
-import "github.com/hashicorp/terraform-plugin-framework/diag"
+import (
+	"context"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+)
+
+// Reader is implemented by tfsdk.Plan, tfsdk.State and tfsdk.Config.
+type Reader interface {
+	Get(ctx context.Context, target any) diag.Diagnostics
+}
 
 // Append adds more to diags and reports whether diags is still free of
 // errors. Reading a plan, state or configuration and checking the result
