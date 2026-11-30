@@ -15,23 +15,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
-	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
 )
 
 const address = "rustrak_project.test"
-
-func testCase(t *testing.T, steps ...resource.TestStep) resource.TestCase {
-	t.Helper()
-
-	return resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(t) },
-		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{acctest.MinimumCoreVersion()},
-		Steps:                    steps,
-	}
-}
 
 func expectAttribute(path string, value knownvalue.Check) statecheck.StateCheck {
 	return statecheck.ExpectKnownValue(address, tfjsonpath.New(path), value)
@@ -41,7 +29,7 @@ func TestAccProjectResource(t *testing.T) {
 	name := acctest.RandomName()
 	renamed := name + "-renamed"
 
-	resource.ParallelTest(t, testCase(t,
+	resource.ParallelTest(t, acctest.TestCase(t,
 		// Create with only a name: the slug is derived from it.
 		resource.TestStep{
 			Config: fmt.Sprintf(`
@@ -139,7 +127,7 @@ resource "rustrak_project" "test" {
 func TestAccProjectResource_createWithSettings(t *testing.T) {
 	name := acctest.RandomName()
 
-	resource.ParallelTest(t, testCase(t,
+	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
 			Config: fmt.Sprintf(`
 resource "rustrak_project" "test" {
@@ -170,7 +158,7 @@ resource "rustrak_project" "test" {
 }
 `, name)
 
-	resource.ParallelTest(t, testCase(t,
+	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
 			Config:            protected,
 			ConfigStateChecks: []statecheck.StateCheck{expectAttribute("deletion_protection", knownvalue.Bool(true))},
@@ -203,7 +191,7 @@ resource "rustrak_project" "test" {
 
 	var id int32
 
-	resource.ParallelTest(t, testCase(t,
+	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
 			Config: config,
 			Check:  storeID(&id),
@@ -228,7 +216,7 @@ resource "rustrak_project" "test" {
 func TestAccProjectResource_slugConflict(t *testing.T) {
 	name := acctest.RandomName()
 
-	resource.ParallelTest(t, testCase(t,
+	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
 			Config: fmt.Sprintf(`
 resource "rustrak_project" "first" {
@@ -279,7 +267,7 @@ func TestAccProjectResource_validation(t *testing.T) {
 
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
-			resource.ParallelTest(t, testCase(t,
+			resource.ParallelTest(t, acctest.TestCase(t,
 				resource.TestStep{
 					Config:      fmt.Sprintf("resource \"rustrak_project\" \"test\" {\n%s\n}\n", tc.body),
 					PlanOnly:    true,

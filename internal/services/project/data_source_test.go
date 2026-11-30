@@ -20,7 +20,7 @@ func TestAccProjectDataSource(t *testing.T) {
 	name := acctest.RandomName()
 	slug := acctest.RandomName()
 
-	resource.ParallelTest(t, testCase(t,
+	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
 			Config: fmt.Sprintf(`
 resource "rustrak_project" "test" {
@@ -53,7 +53,7 @@ data "rustrak_project" "by_slug" {
 }
 
 func TestAccProjectDataSource_errors(t *testing.T) {
-	resource.ParallelTest(t, testCase(t,
+	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
 			Config:      `data "rustrak_project" "test" {}`,
 			ExpectError: acctest.ErrorPattern(`Missing Attribute Configuration`),

@@ -23,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
@@ -75,6 +76,19 @@ func isLocal(endpoint string) bool {
 	}
 
 	return false
+}
+
+// TestCase returns an acceptance test case against the instance under test,
+// skipped on OpenTofu and Terraform versions the provider does not support.
+func TestCase(t *testing.T, steps ...resource.TestStep) resource.TestCase {
+	t.Helper()
+
+	return resource.TestCase{
+		PreCheck:                 func() { PreCheck(t) },
+		ProtoV6ProviderFactories: ProtoV6ProviderFactories,
+		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{MinimumCoreVersion()},
+		Steps:                    steps,
+	}
 }
 
 // RandomName returns a unique name for a test object, starting with

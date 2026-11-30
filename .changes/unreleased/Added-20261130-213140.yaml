@@ -1,0 +1,3 @@
+kind: Added
+body: '`rustrak_alert_channel` resource (webhook, custom webhook, email, Slack webhook, Slack bot) with write-only secrets, and the `rustrak_alert_channel` data source.'
+time: 2026-11-30T21:31:40.831173+01:00

@@ -1,0 +1,300 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package alertchannel_test
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+
+	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
+)
+
+const address = "rustrak_alert_channel.test"
+
+// secretMask marks a masked secret: Rustrak 0.36.1 and later return "****"
+// for every secret, 0.36.0 "xoxb-****" for a Slack bot token.
+const secretMask = "****"
+
+func expectAttribute(attributePath tfjsonpath.Path, value knownvalue.Check) statecheck.StateCheck {
+	return statecheck.ExpectKnownValue(address, attributePath, value)
+}
+
+func expectAction(action plancheck.ResourceActionType) resource.ConfigPlanChecks {
+	return resource.ConfigPlanChecks{
+		PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, action)},
+	}
+}
+
+func webhookConfig(name, url, extra string) string {
+	return fmt.Sprintf(`
+resource "rustrak_alert_channel" "test" {
+  name = %q
+
+  webhook = {
+    url = %q
+    %s
+  }
+}
+`, name, url, extra)
+}
+
+func TestAccAlertChannelResource_webhook(t *testing.T) {
+	name := acctest.RandomName()
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: webhookConfig(name, "https://hooks.example.com/rustrak", `
+    secret_wo  = "first-secret"
+    headers_wo = { Authorization = "Bearer first" }`),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("enabled"), knownvalue.Bool(true)),
+				expectAttribute(tfjsonpath.New("webhook").AtMapKey("url"), knownvalue.StringExact("https://hooks.example.com/rustrak")),
+				expectAttribute(tfjsonpath.New("webhook").AtMapKey("secret_wo"), knownvalue.Null()),
+				expectAttribute(tfjsonpath.New("webhook").AtMapKey("headers_wo"), knownvalue.Null()),
+				statecheck.ExpectIdentityValueMatchesState(address, tfjsonpath.New("id")),
+			},
+			Check: storedSecret(t, "secret", "first-secret"),
+		},
+		// Rotating the secret needs a new secrets_wo_version.
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+resource "rustrak_alert_channel" "test" {
+  name               = "%s-renamed"
+  enabled            = false
+  secrets_wo_version = 2
+
+  webhook = {
+    url        = "https://hooks.example.com/other"
+    secret_wo  = "second-secret"
+    headers_wo = { Authorization = "Bearer second" }
+  }
+}
+`, name),
+			ConfigPlanChecks: expectAction(plancheck.ResourceActionUpdate),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("name"), knownvalue.StringExact(name+"-renamed")),
+				expectAttribute(tfjsonpath.New("enabled"), knownvalue.Bool(false)),
+				expectAttribute(tfjsonpath.New("webhook").AtMapKey("url"), knownvalue.StringExact("https://hooks.example.com/other")),
+			},
+			Check: storedSecret(t, "secret", "second-secret"),
+		},
+		// Leaving the secret out clears it.
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+resource "rustrak_alert_channel" "test" {
+  name               = "%s-renamed"
+  enabled            = false
+  secrets_wo_version = 3
+
+  webhook = {
+    url = "https://hooks.example.com/other"
+  }
+}
+`, name),
+			Check: storedSecret(t, "secret", ""),
+		},
+		resource.TestStep{
+			ResourceName:            address,
+			ImportState:             true,
+			ImportStateVerify:       true,
+			ImportStateVerifyIgnore: []string{"secrets_wo_version"},
+		},
+	))
+}
+
+func TestAccAlertChannelResource_kinds(t *testing.T) {
+	name := acctest.RandomName()
+	channel := func(body string) string {
+		return fmt.Sprintf("resource \"rustrak_alert_channel\" \"test\" {\n  name = %q\n%s\n}\n", name, body)
+	}
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: channel(`
+  custom_webhook = {
+    url      = "https://hooks.example.com/custom"
+    template = "{\"alert\": \"{{ alert_id }}\"}"
+  }`),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("custom_webhook").AtMapKey("template"), knownvalue.StringExact(`{"alert": "{{ alert_id }}"}`)),
+			},
+		},
+		// Another provider type replaces the channel.
+		resource.TestStep{
+			Config: channel(`
+  email = {
+    smtp_host        = "smtp.example.com"
+    smtp_port        = 587
+    smtp_username    = "rustrak"
+    smtp_password_wo = "pw"
+    from_address     = "alerts@example.com"
+  }`),
+			ConfigPlanChecks: expectAction(plancheck.ResourceActionReplace),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("email").AtMapKey("smtp_port"), knownvalue.Int64Exact(587)),
+				expectAttribute(tfjsonpath.New("custom_webhook"), knownvalue.Null()),
+			},
+			Check: storedSecret(t, "smtp_password", "pw"),
+		},
+		resource.TestStep{
+			Config: channel(`
+  slack_webhook = {
+    webhook_url = "https://hooks.slack.com/services/T000/B000/XXXX"
+  }`),
+			ConfigPlanChecks: expectAction(plancheck.ResourceActionReplace),
+		},
+		// Both Slack methods are the same provider type: an in-place update.
+		resource.TestStep{
+			Config: channel(`
+  slack_bot = {
+    token_wo   = "xoxb-test"
+    channel    = "#alerts"
+    icon_emoji = ":rotating_light:"
+  }`),
+			ConfigPlanChecks: expectAction(plancheck.ResourceActionUpdate),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("slack_bot").AtMapKey("channel"), knownvalue.StringExact("#alerts")),
+				expectAttribute(tfjsonpath.New("slack_webhook"), knownvalue.Null()),
+			},
+			Check: storedSecret(t, "token", "xoxb-test"),
+		},
+	))
+}
+
+func TestAccAlertChannelResource_disappears(t *testing.T) {
+	name := acctest.RandomName()
+	config := webhookConfig(name, "https://hooks.example.com/rustrak", "")
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: config,
+		},
+		resource.TestStep{
+			PreConfig: func() {
+				client := acctest.Client(t)
+
+				channel, err := client.FindAlertChannelByName(context.Background(), name)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				if err := client.DeleteAlertChannel(context.Background(), channel.Id); err != nil {
+					t.Fatalf("deleting the channel out of band: %s", err)
+				}
+			},
+			Config:           config,
+			ConfigPlanChecks: expectAction(plancheck.ResourceActionCreate),
+		},
+	))
+}
+
+func TestAccAlertChannelResource_nameConflict(t *testing.T) {
+	name := acctest.RandomName()
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+resource "rustrak_alert_channel" "first" {
+  name    = %[1]q
+  webhook = {}
+}
+
+resource "rustrak_alert_channel" "test" {
+  name    = %[1]q
+  webhook = {}
+
+  depends_on = [rustrak_alert_channel.first]
+}
+`, name),
+			ExpectError: acctest.ErrorPattern("Another alert channel already uses this"),
+		},
+	))
+}
+
+func TestAccAlertChannelResource_validation(t *testing.T) {
+	tests := map[string]struct {
+		body  string
+		error string
+	}{
+		"no kind": {
+			body:  ``,
+			error: "Missing Attribute Configuration",
+		},
+		"two kinds": {
+			body:  `webhook = {}` + "\n" + `email = {}`,
+			error: "Invalid Attribute Combination",
+		},
+		"slack webhook outside slack": {
+			body:  `slack_webhook = { webhook_url = "https://example.com/hook" }`,
+			error: "must be an https://hooks.slack.com/ URL",
+		},
+		"webhook url without scheme": {
+			body:  `webhook = { url = "example.com" }`,
+			error: "must be an http:// or https:// URL",
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			resource.ParallelTest(t, acctest.TestCase(t,
+				resource.TestStep{
+					Config:      fmt.Sprintf("resource \"rustrak_alert_channel\" \"test\" {\n  name = \"x\"\n  %s\n}\n", tc.body),
+					PlanOnly:    true,
+					ExpectError: acctest.ErrorPattern(tc.error),
+				},
+			))
+		})
+	}
+}
+
+// storedSecret checks through the API that the channel holds a secret under
+// key: Rustrak returns either the value or a mask, depending on the version
+// and the secret. An empty want means the secret must be cleared.
+func storedSecret(t *testing.T, key, want string) resource.TestCheckFunc {
+	t.Helper()
+
+	return func(state *terraform.State) error {
+		id, err := channelID(state)
+		if err != nil {
+			return err
+		}
+
+		channel, err := acctest.Client(t).GetAlertChannel(context.Background(), id)
+		if err != nil {
+			return err
+		}
+
+		got, _ := channel.Credentials[key].(string)
+
+		switch {
+		case want == "" && got != "":
+			return fmt.Errorf("credentials.%s = %q, want it cleared", key, got)
+
+		case want != "" && got != want && !strings.Contains(got, secretMask):
+			return fmt.Errorf("credentials.%s = %q, want %q or the mask", key, got, want)
+		}
+
+		return nil
+	}
+}
+
+func channelID(state *terraform.State) (int32, error) {
+	res, ok := state.RootModule().Resources[address]
+	if !ok {
+		return 0, fmt.Errorf("%s not found in state", address)
+	}
+
+	id, err := strconv.ParseInt(res.Primary.Attributes["id"], 10, 32)
+
+	return int32(id), err
+}
