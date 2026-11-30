@@ -20,6 +20,7 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/alertchannel"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/alertrule"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/monitor"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/project"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/server"
 )
@@ -147,6 +148,7 @@ func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resourc
 	return []func() resource.Resource{
 		alertchannel.NewResource,
 		alertrule.NewResource,
+		monitor.NewResource,
 		project.NewResource,
 	}
 }
