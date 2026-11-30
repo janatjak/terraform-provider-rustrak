@@ -6,7 +6,6 @@ package alertchannel
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -178,7 +177,7 @@ func credentials(ctx context.Context, plan, config resourceModel) (map[string]an
 		return nil, diags
 	}
 
-	object, err := toObject(value)
+	object, err := common.ToObject(value)
 	if err != nil {
 		diags.AddError("Unable to encode the alert channel credentials", err.Error())
 	}
@@ -233,7 +232,7 @@ func (m *resourceModel) readCredentials(providerType rustrakapi.ProviderType, ob
 	switch providerType {
 	case rustrakapi.ProviderTypeWebhook:
 		var value webhookCredentials
-		if err := fromObject(object, &value); err != nil {
+		if err := common.FromObject(object, &value); err != nil {
 			return err
 		}
 
@@ -245,7 +244,7 @@ func (m *resourceModel) readCredentials(providerType rustrakapi.ProviderType, ob
 
 	case rustrakapi.ProviderTypeCustomWebhook:
 		var value webhookCredentials
-		if err := fromObject(object, &value); err != nil {
+		if err := common.FromObject(object, &value); err != nil {
 			return err
 		}
 
@@ -258,7 +257,7 @@ func (m *resourceModel) readCredentials(providerType rustrakapi.ProviderType, ob
 
 	case rustrakapi.ProviderTypeEmail:
 		var value emailCredentials
-		if err := fromObject(object, &value); err != nil {
+		if err := common.FromObject(object, &value); err != nil {
 			return err
 		}
 
@@ -282,7 +281,7 @@ func (m *resourceModel) readCredentials(providerType rustrakapi.ProviderType, ob
 
 func (m *resourceModel) readSlack(object map[string]any) error {
 	var value slackCredentials
-	if err := fromObject(object, &value); err != nil {
+	if err := common.FromObject(object, &value); err != nil {
 		return err
 	}
 
@@ -299,24 +298,4 @@ func (m *resourceModel) readSlack(object map[string]any) error {
 	}
 
 	return nil
-}
-
-func toObject(value any) (map[string]any, error) {
-	data, err := json.Marshal(value)
-	if err != nil {
-		return nil, err
-	}
-
-	var object map[string]any
-
-	return object, json.Unmarshal(data, &object)
-}
-
-func fromObject(object map[string]any, target any) error {
-	data, err := json.Marshal(object)
-	if err != nil {
-		return err
-	}
-
-	return json.Unmarshal(data, target)
 }

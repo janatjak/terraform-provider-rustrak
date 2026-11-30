@@ -18,6 +18,7 @@ import (
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/alertchannel"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/alertrule"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/project"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/server"
@@ -145,6 +146,7 @@ func (p *rustrakProvider) Configure(ctx context.Context, req provider.ConfigureR
 func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		alertchannel.NewResource,
+		alertrule.NewResource,
 		project.NewResource,
 	}
 }

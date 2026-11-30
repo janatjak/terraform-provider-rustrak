@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package alertrule
+
+import (
+	"context"
+	"encoding/json"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
+)
+
+func TestCreateRequest(t *testing.T) {
+	t.Parallel()
+
+	plan := resourceModel{
+		Name:            types.StringValue("New errors"),
+		AlertType:       types.StringValue("new_issue"),
+		Enabled:         types.BoolValue(true),
+		MinLevel:        types.StringValue("error"),
+		Environments:    types.SetValueMust(types.StringType, []attr.Value{types.StringValue("production")}),
+		MinEvents:       types.Int64Null(),
+		CooldownMinutes: types.Int64Value(30),
+		Channels: []channelModel{
+			{
+				ChannelID: types.Int64Value(4),
+				Email: &emailRouting{Recipients: types.SetValueMust(types.StringType, []attr.Value{
+					types.StringValue("ops@example.com"),
+				})},
+			},
+			{
+				ChannelID: types.Int64Value(5),
+				Slack: &slackRouting{
+					Channel: types.StringValue("#api"), Username: types.StringNull(), IconEmoji: types.StringNull(),
+				},
+			},
+			{ChannelID: types.Int64Value(6)},
+		},
+	}
+
+	body, diags := createRequest(context.Background(), plan)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	got, _ := json.Marshal(body)
+	want := `{"alert_type":"new_issue","channels":[` +
+		`{"integration_id":4,"routing_override":{"recipients":["ops@example.com"]}},` +
+		`{"integration_id":5,"routing_override":{"channel":"#api"}},` +
+		`{"integration_id":6,"routing_override":{}}],` +
+		`"conditions":{"environments":["production"],"min_level":"error"},` +
+		`"cooldown_minutes":30,"name":"New errors"}`
+
+	if string(got) != want {
+		t.Errorf("createRequest() =\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestChannelFromAPIDetectsTheRoutingKind(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		routing map[string]any
+		check   func(channelModel) bool
+	}{
+		"email":   {map[string]any{"recipients": []any{"a@example.com"}}, func(c channelModel) bool { return c.Email != nil }},
+		"slack":   {map[string]any{"icon_emoji": ":fire:"}, func(c channelModel) bool { return c.Slack != nil }},
+		"webhook": {map[string]any{"extra_headers": map[string]any{"X": "1"}}, func(c channelModel) bool { return c.Webhook != nil }},
+		"none": {map[string]any{}, func(c channelModel) bool {
+			return c.Email == nil && c.Slack == nil && c.Webhook == nil
+		}},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			model, err := channelFromAPI(rustrakapi.AlertRuleChannelInput{IntegrationId: 1, RoutingOverride: &tc.routing})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if !tc.check(model) {
+				t.Errorf("routing %v was read as %+v", tc.routing, model)
+			}
+		})
+	}
+}
