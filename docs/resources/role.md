@@ -46,7 +46,7 @@ resource "rustrak_role" "developer" {
 
 Required:
 
-- `action` (String) `read`, `create`, `update` or `delete`.
+- `action` (String) `read`, `create`, `update` or `delete`, as far as the resource supports it. Seeing a project needs no permission, so `project` supports only `update` and `delete`.
 - `resource` (String) What the permission is for, such as `issues`, `alert-rules` or `project-members`.
 
 ## Import

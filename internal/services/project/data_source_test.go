@@ -3,6 +3,7 @@
 package project_test
 
 import (
+	"context"
 	"fmt"
 	"testing"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
 func TestAccProjectDataSource(t *testing.T) {
@@ -61,6 +63,41 @@ func TestAccProjectDataSource_errors(t *testing.T) {
 		resource.TestStep{
 			Config:      fmt.Sprintf(`data "rustrak_project" "test" { slug = %q }`, acctest.RandomName()),
 			ExpectError: acctest.ErrorPattern(`no project with slug`),
+		},
+	))
+}
+
+// A token without client-keys:read sees the project but not its DSN.
+func TestAccProjectDataSource_withoutClientKeys(t *testing.T) {
+	name := acctest.RandomName()
+
+	project, err := acctest.Client(t).CreateProject(context.Background(), rustrakapi.CreateProject{Name: name})
+	if err != nil {
+		t.Fatalf("creating the project: %s", err)
+	}
+
+	t.Cleanup(func() { _ = acctest.Client(t).DeleteProject(context.Background(), project.Id) })
+
+	restricted := acctest.RestrictedToken(t,
+		[]rustrakapi.Permission{{Resource: rustrakapi.ResourceIssues, Action: rustrakapi.ActionRead}},
+		[]int32{project.Id})
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+provider "rustrak" {
+  token = %q
+}
+
+data "rustrak_project" "test" {
+  id = %d
+}
+`, restricted, project.Id),
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.ExpectKnownValue("data.rustrak_project.test", tfjsonpath.New("name"), knownvalue.StringExact(name)),
+				statecheck.ExpectKnownValue("data.rustrak_project.test", tfjsonpath.New("dsn"), knownvalue.Null()),
+				statecheck.ExpectKnownValue("data.rustrak_project.test", tfjsonpath.New("sentry_key"), knownvalue.Null()),
+			},
 		},
 	))
 }

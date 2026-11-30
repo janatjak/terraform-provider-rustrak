@@ -13,6 +13,10 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 | `rustrak_alert_rule` | | When a project notifies which channels |
 | `rustrak_monitor` | | Cron monitors |
 | `rustrak_retention` | | Retention windows and the cleanup schedule |
+| `rustrak_role` | `rustrak_role` | Roles: named sets of permissions |
+| `rustrak_project_member` | | The roles a person holds on a project |
+| `rustrak_invitation` | | Invitations, the way people join the instance |
+| | `rustrak_team_member` | A user by email address |
 | | `rustrak_server` | Version of the connected instance |
 
 Start with the [getting started guide](docs/guides/getting-started.md).

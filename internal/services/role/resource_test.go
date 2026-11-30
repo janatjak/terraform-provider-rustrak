@@ -138,16 +138,23 @@ data "rustrak_role" "by_name" {
 }
 
 func TestAccRoleResource_validation(t *testing.T) {
-	resource.ParallelTest(t, acctest.TestCase(t,
-		resource.TestStep{
-			Config: `
-resource "rustrak_role" "test" {
-  name        = "x"
-  permissions = [{ resource = "everything", action = "read" }]
-}
-`,
-			PlanOnly:    true,
-			ExpectError: acctest.ErrorPattern("value must be one of"),
-		},
-	))
+	tests := map[string]struct {
+		permission string
+		error      string
+	}{
+		"unknown resource":   {`{ resource = "everything", action = "read" }`, "value must be one of"},
+		"unsupported action": {`{ resource = "project", action = "read" }`, `Rustrak does not support "read" on "project"`},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			resource.ParallelTest(t, acctest.TestCase(t,
+				resource.TestStep{
+					Config:      fmt.Sprintf("resource \"rustrak_role\" \"test\" {\n  name = \"x\"\n  permissions = [%s]\n}\n", tc.permission),
+					PlanOnly:    true,
+					ExpectError: acctest.ErrorPattern(tc.error),
+				},
+			))
+		})
+	}
 }
