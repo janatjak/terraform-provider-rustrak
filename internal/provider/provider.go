@@ -22,8 +22,11 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/monitor"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/project"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/projectmember"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/retention"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/role"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/server"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/teammember"
 )
 
 // Environment variables read when the provider block leaves the matching
@@ -151,7 +154,9 @@ func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resourc
 		alertrule.NewResource,
 		monitor.NewResource,
 		project.NewResource,
+		projectmember.NewResource,
 		retention.NewResource,
+		role.NewResource,
 	}
 }
 
@@ -159,7 +164,9 @@ func (p *rustrakProvider) DataSources(_ context.Context) []func() datasource.Dat
 	return []func() datasource.DataSource{
 		alertchannel.NewDataSource,
 		project.NewDataSource,
+		role.NewDataSource,
 		server.NewDataSource,
+		teammember.NewDataSource,
 	}
 }
 

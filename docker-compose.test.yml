@@ -14,5 +14,8 @@ services:
       SESSION_SECRET_KEY: acceptance-tests-only-session-secret-0123456789abcdef0123456789ab
       # Becomes an instance API token with every permission (40 lowercase hex).
       RUSTRAK_BOOTSTRAP_TOKEN: 0123456789abcdef0123456789abcdef01234567
+      # The instance's owner. Some actions, such as inviting people, need a
+      # token that belongs to a user; tests sign in as the owner to get one.
+      CREATE_SUPERUSER: owner@example.com:acceptance-tests-only-owner-password
       PUBLIC_URL: http://localhost:${RUSTRAK_PORT:-18080}
       RUSTRAK_TELEMETRY: "off"

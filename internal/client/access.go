@@ -1,0 +1,319 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package client
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"strings"
+
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
+)
+
+// ListRoles returns every role of the instance. Rustrak has no endpoint for
+// a single role.
+func (c *Client) ListRoles(ctx context.Context) ([]rustrakapi.Role, error) {
+	resp, err := c.API.RolesListWithResponse(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	return decodedList(resp.JSON200, "GET /api/roles")
+}
+
+// GetRole returns the role with id, or an *APIError with status 404.
+func (c *Client) GetRole(ctx context.Context, id int32) (*rustrakapi.Role, error) {
+	roles, err := c.ListRoles(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range roles {
+		if roles[i].Id == id {
+			return &roles[i], nil
+		}
+	}
+
+	return nil, notFound("/api/roles", fmt.Sprintf("no role with id %d", id))
+}
+
+// FindRoleByName returns the role called name (names are unique), or an
+// *APIError with status 404.
+func (c *Client) FindRoleByName(ctx context.Context, name string) (*rustrakapi.Role, error) {
+	roles, err := c.ListRoles(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range roles {
+		if roles[i].Name == name {
+			return &roles[i], nil
+		}
+	}
+
+	return nil, notFound("/api/roles", fmt.Sprintf("no role named %q", name))
+}
+
+// CreateRole creates a role.
+func (c *Client) CreateRole(ctx context.Context, body rustrakapi.RoleInput) (*rustrakapi.Role, error) {
+	resp, err := c.API.RolesCreateWithResponse(ctx, body)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusCreated); err != nil {
+		return nil, err
+	}
+
+	return decoded(resp.JSON201, "POST /api/roles")
+}
+
+// UpdateRole replaces a role's name, description and permissions. Plugin
+// permissions left out of body keep their current value.
+func (c *Client) UpdateRole(ctx context.Context, id int32, body rustrakapi.RoleInput) (*rustrakapi.Role, error) {
+	resp, err := c.API.RolesUpdateWithResponse(ctx, id, body)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	return decoded(resp.JSON200, "PUT /api/roles/{id}")
+}
+
+// DeleteRole deletes a role nobody holds.
+func (c *Client) DeleteRole(ctx context.Context, id int32) error {
+	resp, err := c.API.RolesDeleteWithResponse(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
+}
+
+// GetProjectMember returns the user's entry among the project's members, or
+// an *APIError with status 404 when the user holds no role there.
+func (c *Client) GetProjectMember(ctx context.Context, projectID, userID int32) (*rustrakapi.ProjectMember, error) {
+	resp, err := c.API.MembersListWithResponse(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	members, err := decodedList(resp.JSON200, "GET /api/projects/{project_id}/members")
+	if err != nil {
+		return nil, err
+	}
+
+	return findMember(members, projectID, userID)
+}
+
+// SetProjectMember sets the roles the user holds on the project; an empty
+// list removes them.
+func (c *Client) SetProjectMember(ctx context.Context, projectID, userID int32, roleIDs []int32) (*rustrakapi.ProjectMember, error) {
+	resp, err := c.API.MembersUpsertWithResponse(ctx, projectID, rustrakapi.SetProjectMember{
+		UserId:  userID,
+		RoleIds: roleIDs,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	members, err := decodedList(resp.JSON200, "PUT /api/projects/{project_id}/members")
+	if err != nil {
+		return nil, err
+	}
+
+	return findMember(members, projectID, userID)
+}
+
+// RemoveProjectMember removes the roles the user holds on the project.
+// Roles held on every project and personal permissions stay.
+func (c *Client) RemoveProjectMember(ctx context.Context, projectID, userID int32) error {
+	resp, err := c.API.MembersRemoveWithResponse(ctx, projectID, userID)
+	if err != nil {
+		return err
+	}
+
+	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
+}
+
+func findMember(members []rustrakapi.ProjectMember, projectID, userID int32) (*rustrakapi.ProjectMember, error) {
+	for i := range members {
+		if members[i].UserId == userID {
+			return &members[i], nil
+		}
+	}
+
+	return nil, notFound("/api/projects/{project_id}/members",
+		fmt.Sprintf("user %d holds no role on project %d", userID, projectID))
+}
+
+// FindTeamMemberByEmail returns the user with email, compared without
+// regard to case, or an *APIError with status 404.
+func (c *Client) FindTeamMemberByEmail(ctx context.Context, email string) (*rustrakapi.TeamMemberResponse, error) {
+	resp, err := c.API.TeamListWithResponse(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	members, err := decodedList(resp.JSON200, "GET /api/team")
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range members {
+		if strings.EqualFold(members[i].Email, email) {
+			return &members[i], nil
+		}
+	}
+
+	return nil, notFound("/api/team", fmt.Sprintf("no user with email %q", email))
+}
+
+// CreateToken creates an API token. The response is the only one that holds
+// the token's value.
+func (c *Client) CreateToken(ctx context.Context, body rustrakapi.CreateAuthToken) (*rustrakapi.AuthTokenCreatedResponse, error) {
+	resp, err := c.API.TokensCreateWithResponse(ctx, body)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusCreated); err != nil {
+		return nil, err
+	}
+
+	return decoded(resp.JSON201, "POST /api/tokens")
+}
+
+// GetToken returns an API token without its value.
+func (c *Client) GetToken(ctx context.Context, id int32) (*rustrakapi.AuthTokenResponse, error) {
+	resp, err := c.API.TokensGetWithResponse(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	return decoded(resp.JSON200, "GET /api/tokens/{id}")
+}
+
+// DeleteToken revokes an API token.
+func (c *Client) DeleteToken(ctx context.Context, id int32) error {
+	resp, err := c.API.TokensDeleteWithResponse(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
+}
+
+// GetInvitation returns the invitation with id, whatever its status, or an
+// *APIError with status 404. Rustrak has no endpoint for a single
+// invitation.
+func (c *Client) GetInvitation(ctx context.Context, id string) (*rustrakapi.InvitationResponse, error) {
+	resp, err := c.API.InvitationsListWithResponse(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	invitations, err := decodedList(resp.JSON200, "GET /api/invitations")
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range invitations {
+		if invitations[i].Id == id {
+			return &invitations[i], nil
+		}
+	}
+
+	return nil, notFound("/api/invitations", fmt.Sprintf("no invitation with id %q", id))
+}
+
+// CreateInvitation invites someone to the instance.
+func (c *Client) CreateInvitation(ctx context.Context, body rustrakapi.CreateInvitation) (*rustrakapi.InvitationResponse, error) {
+	resp, err := c.API.InvitationsCreateWithResponse(ctx, body)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusCreated); err != nil {
+		return nil, err
+	}
+
+	return decoded(resp.JSON201, "POST /api/invitations")
+}
+
+// RevokeInvitation revokes a pending invitation; any other one is a 404.
+func (c *Client) RevokeInvitation(ctx context.Context, id string) error {
+	resp, err := c.API.InvitationsRevokeWithResponse(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
+}
+
+// AcceptInvitation creates the invited user with password. It needs no API
+// token; acceptance tests use it to get users into a fresh instance.
+func (c *Client) AcceptInvitation(ctx context.Context, token, password string) (*rustrakapi.AcceptInvitationResponse, error) {
+	resp, err := c.API.AuthAcceptInvitationWithResponse(ctx, rustrakapi.AcceptInvitation{
+		Token:    token,
+		Password: password,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusCreated); err != nil {
+		return nil, err
+	}
+
+	return decoded(resp.JSON201, "POST /auth/accept-invitation")
+}
+
+// decodedList returns the list the generated client decoded.
+func decodedList[T any](value *[]T, operation string) ([]T, error) {
+	list, err := decoded(value, operation)
+	if err != nil {
+		return nil, err
+	}
+
+	return *list, nil
+}
+
+// notFound is the error of a lookup that found nothing, shaped like a 404
+// from the API so IsNotFound recognises it.
+func notFound(path, message string) *APIError {
+	return &APIError{
+		Method:     http.MethodGet,
+		Path:       path,
+		StatusCode: http.StatusNotFound,
+		Message:    message,
+	}
+}

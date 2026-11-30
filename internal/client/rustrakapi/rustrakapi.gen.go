@@ -18,6 +18,30 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for Action.
+const (
+	ActionCreate Action = "create"
+	ActionDelete Action = "delete"
+	ActionRead   Action = "read"
+	ActionUpdate Action = "update"
+)
+
+// Valid indicates whether the value is a known member of the Action enum.
+func (e Action) Valid() bool {
+	switch e {
+	case ActionCreate:
+		return true
+	case ActionDelete:
+		return true
+	case ActionRead:
+		return true
+	case ActionUpdate:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AlertType.
 const (
 	AlertTypeNewFeedback AlertType = "new_feedback"
@@ -249,6 +273,84 @@ func (e ProviderType) Valid() bool {
 	}
 }
 
+// Defines values for Resource.
+const (
+	ResourceAlertRules     Resource = "alert-rules"
+	ResourceApiTokens      Resource = "api-tokens"
+	ResourceClientKeys     Resource = "client-keys"
+	ResourceGithubApp      Resource = "github-app"
+	ResourceIntegrations   Resource = "integrations"
+	ResourceInvitations    Resource = "invitations"
+	ResourceIssues         Resource = "issues"
+	ResourceLogs           Resource = "logs"
+	ResourceMcp            Resource = "mcp"
+	ResourceMonitors       Resource = "monitors"
+	ResourcePerformance    Resource = "performance"
+	ResourceProject        Resource = "project"
+	ResourceProjectGithub  Resource = "project-github"
+	ResourceProjectMembers Resource = "project-members"
+	ResourceProjects       Resource = "projects"
+	ResourceReleases       Resource = "releases"
+	ResourceRoles          Resource = "roles"
+	ResourceSessions       Resource = "sessions"
+	ResourceSourceMaps     Resource = "source-maps"
+	ResourceStorage        Resource = "storage"
+	ResourceTelemetry      Resource = "telemetry"
+	ResourceUsers          Resource = "users"
+)
+
+// Valid indicates whether the value is a known member of the Resource enum.
+func (e Resource) Valid() bool {
+	switch e {
+	case ResourceAlertRules:
+		return true
+	case ResourceApiTokens:
+		return true
+	case ResourceClientKeys:
+		return true
+	case ResourceGithubApp:
+		return true
+	case ResourceIntegrations:
+		return true
+	case ResourceInvitations:
+		return true
+	case ResourceIssues:
+		return true
+	case ResourceLogs:
+		return true
+	case ResourceMcp:
+		return true
+	case ResourceMonitors:
+		return true
+	case ResourcePerformance:
+		return true
+	case ResourceProject:
+		return true
+	case ResourceProjectGithub:
+		return true
+	case ResourceProjectMembers:
+		return true
+	case ResourceProjects:
+		return true
+	case ResourceReleases:
+		return true
+	case ResourceRoles:
+		return true
+	case ResourceSessions:
+		return true
+	case ResourceSourceMaps:
+		return true
+	case ResourceStorage:
+		return true
+	case ResourceTelemetry:
+		return true
+	case ResourceUsers:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Schedule0Type.
 const (
 	Schedule0TypeCrontab Schedule0Type = "crontab"
@@ -297,6 +399,39 @@ func (e SortOrder) Valid() bool {
 	}
 }
 
+// Defines values for UserRole.
+const (
+	UserRoleAdmin  UserRole = "admin"
+	UserRoleMember UserRole = "member"
+)
+
+// Valid indicates whether the value is a known member of the UserRole enum.
+func (e UserRole) Valid() bool {
+	switch e {
+	case UserRoleAdmin:
+		return true
+	case UserRoleMember:
+		return true
+	default:
+		return false
+	}
+}
+
+// AcceptInvitation defines model for AcceptInvitation.
+type AcceptInvitation struct {
+	Password string `json:"password"`
+	Token    string `json:"token"`
+}
+
+// AcceptInvitationResponse defines model for AcceptInvitationResponse.
+type AcceptInvitationResponse struct {
+	SignedIn bool         `json:"signed_in"`
+	User     UserResponse `json:"user"`
+}
+
+// Action defines model for Action.
+type Action string
+
 // AlertIntegration defines model for AlertIntegration.
 type AlertIntegration struct {
 	CreatedAt          time.Time                    `json:"created_at"`
@@ -336,6 +471,43 @@ type AlertRuleResponse struct {
 
 // AlertType defines model for AlertType.
 type AlertType string
+
+// AssignmentInput defines model for AssignmentInput.
+type AssignmentInput struct {
+	ProjectId nullable.Nullable[int32] `json:"project_id,omitempty"`
+	RoleId    int32                    `json:"role_id"`
+}
+
+// AuthResponse defines model for AuthResponse.
+type AuthResponse struct {
+	User UserResponse `json:"user"`
+}
+
+// AuthTokenCreatedResponse defines model for AuthTokenCreatedResponse.
+type AuthTokenCreatedResponse struct {
+	CreatedAt         time.Time                       `json:"created_at"`
+	Description       nullable.Nullable[string]       `json:"description"`
+	ExpiresAt         nullable.Nullable[time.Time]    `json:"expires_at"`
+	Id                int32                           `json:"id"`
+	Permissions       nullable.Nullable[[]Permission] `json:"permissions"`
+	PluginPermissions []PluginGrant                   `json:"plugin_permissions"`
+	ProjectIds        nullable.Nullable[[]int32]      `json:"project_ids"`
+	Token             string                          `json:"token"`
+}
+
+// AuthTokenResponse defines model for AuthTokenResponse.
+type AuthTokenResponse struct {
+	CreatedAt         time.Time                       `json:"created_at"`
+	Description       nullable.Nullable[string]       `json:"description"`
+	ExpiresAt         nullable.Nullable[time.Time]    `json:"expires_at"`
+	Id                int32                           `json:"id"`
+	LastUsedAt        nullable.Nullable[time.Time]    `json:"last_used_at"`
+	Permissions       nullable.Nullable[[]Permission] `json:"permissions"`
+	PluginPermissions []PluginGrant                   `json:"plugin_permissions"`
+	ProjectIds        nullable.Nullable[[]int32]      `json:"project_ids"`
+	TokenPrefix       string                          `json:"token_prefix"`
+	UserId            nullable.Nullable[int32]        `json:"user_id"`
+}
 
 // CheckInResponse defines model for CheckInResponse.
 type CheckInResponse struct {
@@ -382,6 +554,24 @@ type CreateAlertRule struct {
 	Name            string                   `json:"name"`
 }
 
+// CreateAuthToken defines model for CreateAuthToken.
+type CreateAuthToken struct {
+	Description       nullable.Nullable[string]       `json:"description,omitempty"`
+	ExpiresAt         nullable.Nullable[time.Time]    `json:"expires_at,omitempty"`
+	Permissions       nullable.Nullable[[]Permission] `json:"permissions,omitempty"`
+	PluginPermissions *[]PluginGrant                  `json:"plugin_permissions,omitempty"`
+	ProjectIds        nullable.Nullable[[]int32]      `json:"project_ids,omitempty"`
+}
+
+// CreateInvitation defines model for CreateInvitation.
+type CreateInvitation struct {
+	Email     string                   `json:"email"`
+	ProjectId nullable.Nullable[int32] `json:"project_id,omitempty"`
+	Role      UserRole                 `json:"role"`
+	RoleId    nullable.Nullable[int32] `json:"role_id,omitempty"`
+	SendEmail *bool                    `json:"send_email,omitempty"`
+}
+
 // CreateMonitor defines model for CreateMonitor.
 type CreateMonitor struct {
 	Config MonitorConfigInput        `json:"config"`
@@ -421,6 +611,33 @@ type FieldErrorCode string
 
 // IntervalUnit defines model for IntervalUnit.
 type IntervalUnit string
+
+// InvitationResponse defines model for InvitationResponse.
+type InvitationResponse struct {
+	CreatedAt   time.Time                    `json:"created_at"`
+	Email       string                       `json:"email"`
+	EmailSentAt nullable.Nullable[time.Time] `json:"email_sent_at"`
+	ExpiresAt   time.Time                    `json:"expires_at"`
+	Id          string                       `json:"id"`
+	ProjectId   nullable.Nullable[int32]     `json:"project_id"`
+	Role        UserRole                     `json:"role"`
+	RoleId      nullable.Nullable[int32]     `json:"role_id"`
+	Status      string                       `json:"status"`
+	Token       nullable.Nullable[string]    `json:"token"`
+}
+
+// LoginRequest defines model for LoginRequest.
+type LoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+// MemberRole defines model for MemberRole.
+type MemberRole struct {
+	Id        int32  `json:"id"`
+	Inherited bool   `json:"inherited"`
+	Name      string `json:"name"`
+}
 
 // MetricDelta defines model for MetricDelta.
 type MetricDelta struct {
@@ -473,6 +690,25 @@ type MonitorResponse struct {
 	Slug         string                       `json:"slug"`
 }
 
+// Permission defines model for Permission.
+type Permission struct {
+	Action   Action   `json:"action"`
+	Resource Resource `json:"resource"`
+}
+
+// PersonalAccess defines model for PersonalAccess.
+type PersonalAccess struct {
+	Permissions       []Permission                     `json:"permissions"`
+	PluginPermissions nullable.Nullable[[]PluginGrant] `json:"plugin_permissions,omitempty"`
+	ProjectIds        nullable.Nullable[[]int32]       `json:"project_ids,omitempty"`
+}
+
+// PluginGrant defines model for PluginGrant.
+type PluginGrant struct {
+	Action   Action `json:"action"`
+	Resource string `json:"resource"`
+}
+
 // Product defines model for Product.
 type Product string
 
@@ -483,6 +719,13 @@ type ProjectListStats struct {
 	NewIssues   MetricDelta `json:"new_issues"`
 	OpenIssues  int64       `json:"open_issues"`
 	Trend       []int64     `json:"trend"`
+}
+
+// ProjectMember defines model for ProjectMember.
+type ProjectMember struct {
+	Email  string       `json:"email"`
+	Roles  []MemberRole `json:"roles"`
+	UserId int32        `json:"user_id"`
 }
 
 // ProjectResponse defines model for ProjectResponse.
@@ -520,6 +763,9 @@ type ProjectSort string
 // ProviderType defines model for ProviderType.
 type ProviderType string
 
+// Resource defines model for Resource.
+type Resource string
+
 // RetentionResponse defines model for RetentionResponse.
 type RetentionResponse struct {
 	LastRun   nullable.Nullable[RetentionRun] `json:"last_run"`
@@ -553,6 +799,36 @@ type RetentionWindows struct {
 	TransactionsDays nullable.Nullable[int64] `json:"transactions_days"`
 }
 
+// Role defines model for Role.
+type Role struct {
+	AssignmentCount   int64         `json:"assignment_count"`
+	CreatedAt         time.Time     `json:"created_at"`
+	Description       string        `json:"description"`
+	Id                int32         `json:"id"`
+	Name              string        `json:"name"`
+	Permissions       []Permission  `json:"permissions"`
+	PluginPermissions []PluginGrant `json:"plugin_permissions"`
+}
+
+// RoleAssignment defines model for RoleAssignment.
+type RoleAssignment struct {
+	CreatedAt  time.Time                `json:"created_at"`
+	Id         int32                    `json:"id"`
+	IsPersonal bool                     `json:"is_personal"`
+	ProjectId  nullable.Nullable[int32] `json:"project_id"`
+	RoleId     int32                    `json:"role_id"`
+	RoleName   string                   `json:"role_name"`
+	UserId     int32                    `json:"user_id"`
+}
+
+// RoleInput defines model for RoleInput.
+type RoleInput struct {
+	Description       *string                          `json:"description,omitempty"`
+	Name              string                           `json:"name"`
+	Permissions       []Permission                     `json:"permissions"`
+	PluginPermissions nullable.Nullable[[]PluginGrant] `json:"plugin_permissions,omitempty"`
+}
+
 // Schedule defines model for Schedule.
 type Schedule struct {
 	union json.RawMessage
@@ -577,8 +853,31 @@ type Schedule1 struct {
 // Schedule1Type defines model for Schedule.1.Type.
 type Schedule1Type string
 
+// SetAccess defines model for SetAccess.
+type SetAccess struct {
+	Assignments []AssignmentInput                 `json:"assignments"`
+	Personal    nullable.Nullable[PersonalAccess] `json:"personal,omitempty"`
+}
+
+// SetProjectMember defines model for SetProjectMember.
+type SetProjectMember struct {
+	RoleIds []int32 `json:"role_ids"`
+	UserId  int32   `json:"user_id"`
+}
+
 // SortOrder defines model for SortOrder.
 type SortOrder string
+
+// TeamMemberResponse defines model for TeamMemberResponse.
+type TeamMemberResponse struct {
+	CreatedAt time.Time                    `json:"created_at"`
+	Email     string                       `json:"email"`
+	Id        int32                        `json:"id"`
+	IsActive  bool                         `json:"is_active"`
+	IsPrimary bool                         `json:"is_primary"`
+	LastLogin nullable.Nullable[time.Time] `json:"last_login"`
+	Role      UserRole                     `json:"role"`
+}
 
 // UpdateAlertIntegration defines model for UpdateAlertIntegration.
 type UpdateAlertIntegration struct {
@@ -616,6 +915,27 @@ type UpdateProject struct {
 	Slug               nullable.Nullable[string]    `json:"slug,omitempty"`
 }
 
+// UserAccess defines model for UserAccess.
+type UserAccess struct {
+	Assignments               []RoleAssignment `json:"assignments"`
+	PersonalPermissions       []Permission     `json:"personal_permissions"`
+	PersonalPluginPermissions []PluginGrant    `json:"personal_plugin_permissions"`
+}
+
+// UserResponse defines model for UserResponse.
+type UserResponse struct {
+	Clock24h nullable.Nullable[bool]   `json:"clock_24h"`
+	Email    string                    `json:"email"`
+	Id       int32                     `json:"id"`
+	IsAdmin  bool                      `json:"is_admin"`
+	Language nullable.Nullable[string] `json:"language"`
+	Role     UserRole                  `json:"role"`
+	Timezone nullable.Nullable[string] `json:"timezone"`
+}
+
+// UserRole defines model for UserRole.
+type UserRole string
+
 // VersionResponse defines model for VersionResponse.
 type VersionResponse struct {
 	Version string `json:"version"`
@@ -637,6 +957,9 @@ type AlertChannelsCreateJSONRequestBody = CreateAlertIntegration
 // AlertChannelsUpdateJSONRequestBody defines body for AlertChannelsUpdate for application/json ContentType.
 type AlertChannelsUpdateJSONRequestBody = UpdateAlertIntegration
 
+// InvitationsCreateJSONRequestBody defines body for InvitationsCreate for application/json ContentType.
+type InvitationsCreateJSONRequestBody = CreateInvitation
+
 // ProjectsCreateJSONRequestBody defines body for ProjectsCreate for application/json ContentType.
 type ProjectsCreateJSONRequestBody = CreateProject
 
@@ -649,14 +972,35 @@ type AlertRulesCreateJSONRequestBody = CreateAlertRule
 // AlertRulesUpdateJSONRequestBody defines body for AlertRulesUpdate for application/json ContentType.
 type AlertRulesUpdateJSONRequestBody = UpdateAlertRule
 
+// MembersUpsertJSONRequestBody defines body for MembersUpsert for application/json ContentType.
+type MembersUpsertJSONRequestBody = SetProjectMember
+
 // MonitorsCreateJSONRequestBody defines body for MonitorsCreate for application/json ContentType.
 type MonitorsCreateJSONRequestBody = CreateMonitor
 
 // MonitorsUpdateJSONRequestBody defines body for MonitorsUpdate for application/json ContentType.
 type MonitorsUpdateJSONRequestBody = UpdateMonitor
 
+// RolesCreateJSONRequestBody defines body for RolesCreate for application/json ContentType.
+type RolesCreateJSONRequestBody = RoleInput
+
+// RolesUpdateJSONRequestBody defines body for RolesUpdate for application/json ContentType.
+type RolesUpdateJSONRequestBody = RoleInput
+
 // StorageUpdateRetentionJSONRequestBody defines body for StorageUpdateRetention for application/json ContentType.
 type StorageUpdateRetentionJSONRequestBody = RetentionSettings
+
+// TokensCreateJSONRequestBody defines body for TokensCreate for application/json ContentType.
+type TokensCreateJSONRequestBody = CreateAuthToken
+
+// UsersSetAssignmentsJSONRequestBody defines body for UsersSetAssignments for application/json ContentType.
+type UsersSetAssignmentsJSONRequestBody = SetAccess
+
+// AuthAcceptInvitationJSONRequestBody defines body for AuthAcceptInvitation for application/json ContentType.
+type AuthAcceptInvitationJSONRequestBody = AcceptInvitation
+
+// AuthLoginJSONRequestBody defines body for AuthLogin for application/json ContentType.
+type AuthLoginJSONRequestBody = LoginRequest
 
 // AsSchedule0 returns the union data inside the Schedule as a Schedule0
 func (t Schedule) AsSchedule0() (Schedule0, error) {
@@ -819,6 +1163,20 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	AlertChannelsUpdate(ctx context.Context, id int32, body AlertChannelsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// InvitationsList performs a GET /api/invitations (the `InvitationsList` operationId) request.
+	InvitationsList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InvitationsCreateWithBody performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
+	// with any type of body and a specified content type.
+	InvitationsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InvitationsCreate performs a POST /api/invitations (the `InvitationsCreate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	InvitationsCreate(ctx context.Context, body InvitationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InvitationsRevoke performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
+	InvitationsRevoke(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ProjectsList performs a GET /api/projects (the `ProjectsList` operationId) request.
 	ProjectsList(ctx context.Context, params *ProjectsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -869,6 +1227,20 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	AlertRulesUpdate(ctx context.Context, projectId int32, ruleId int32, body AlertRulesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// MembersList performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
+	MembersList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MembersUpsertWithBody performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request,
+	// with any type of body and a specified content type.
+	MembersUpsertWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MembersUpsert performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request.
+	// Takes a body of the `application/json` content type.
+	MembersUpsert(ctx context.Context, projectId int32, body MembersUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MembersRemove performs a DELETE /api/projects/{project_id}/members/{user_id} (the `MembersRemove` operationId) request.
+	MembersRemove(ctx context.Context, projectId int32, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// MonitorsList performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
 	MonitorsList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -894,6 +1266,28 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	MonitorsUpdate(ctx context.Context, projectId int32, slug string, body MonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RolesList performs a GET /api/roles (the `RolesList` operationId) request.
+	RolesList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RolesCreateWithBody performs a POST /api/roles (the `RolesCreate` operationId) request,
+	// with any type of body and a specified content type.
+	RolesCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RolesCreate performs a POST /api/roles (the `RolesCreate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	RolesCreate(ctx context.Context, body RolesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RolesDelete performs a DELETE /api/roles/{id} (the `RolesDelete` operationId) request.
+	RolesDelete(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RolesUpdateWithBody performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request,
+	// with any type of body and a specified content type.
+	RolesUpdateWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RolesUpdate performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	RolesUpdate(ctx context.Context, id int32, body RolesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// StorageGetRetention performs a GET /api/storage/retention (the `StorageGetRetention` operationId) request.
 	StorageGetRetention(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -904,6 +1298,50 @@ type ClientInterface interface {
 	// StorageUpdateRetention performs a PUT /api/storage/retention (the `StorageUpdateRetention` operationId) request.
 	// Takes a body of the `application/json` content type.
 	StorageUpdateRetention(ctx context.Context, body StorageUpdateRetentionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TeamList performs a GET /api/team (the `TeamList` operationId) request.
+	TeamList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TokensList performs a GET /api/tokens (the `TokensList` operationId) request.
+	TokensList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TokensCreateWithBody performs a POST /api/tokens (the `TokensCreate` operationId) request,
+	// with any type of body and a specified content type.
+	TokensCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TokensCreate performs a POST /api/tokens (the `TokensCreate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	TokensCreate(ctx context.Context, body TokensCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TokensDelete performs a DELETE /api/tokens/{id} (the `TokensDelete` operationId) request.
+	TokensDelete(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TokensGet performs a GET /api/tokens/{id} (the `TokensGet` operationId) request.
+	TokensGet(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UsersSetAssignmentsWithBody performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request,
+	// with any type of body and a specified content type.
+	UsersSetAssignmentsWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UsersSetAssignments performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request.
+	// Takes a body of the `application/json` content type.
+	UsersSetAssignments(ctx context.Context, id int32, body UsersSetAssignmentsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AuthAcceptInvitationWithBody performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request,
+	// with any type of body and a specified content type.
+	AuthAcceptInvitationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AuthAcceptInvitation performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request.
+	// Takes a body of the `application/json` content type.
+	AuthAcceptInvitation(ctx context.Context, body AuthAcceptInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AuthLoginWithBody performs a POST /auth/login (the `AuthLogin` operationId) request,
+	// with any type of body and a specified content type.
+	AuthLoginWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AuthLogin performs a POST /auth/login (the `AuthLogin` operationId) request.
+	// Takes a body of the `application/json` content type.
+	AuthLogin(ctx context.Context, body AuthLoginJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// HealthVersion performs a GET /health/version (the `HealthVersion` operationId) request.
 	HealthVersion(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -994,6 +1432,60 @@ func (c *Client) AlertChannelsUpdateWithBody(ctx context.Context, id int32, cont
 // Takes a body of the `application/json` content type.
 func (c *Client) AlertChannelsUpdate(ctx context.Context, id int32, body AlertChannelsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAlertChannelsUpdateRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InvitationsList performs a GET /api/invitations (the `InvitationsList` operationId) request.
+func (c *Client) InvitationsList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInvitationsListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InvitationsCreateWithBody performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) InvitationsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInvitationsCreateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InvitationsCreate performs a POST /api/invitations (the `InvitationsCreate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) InvitationsCreate(ctx context.Context, body InvitationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInvitationsCreateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// InvitationsRevoke performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
+func (c *Client) InvitationsRevoke(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInvitationsRevokeRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -1194,6 +1686,60 @@ func (c *Client) AlertRulesUpdate(ctx context.Context, projectId int32, ruleId i
 	return c.Client.Do(req)
 }
 
+// MembersList performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
+func (c *Client) MembersList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMembersListRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MembersUpsertWithBody performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) MembersUpsertWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMembersUpsertRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MembersUpsert performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) MembersUpsert(ctx context.Context, projectId int32, body MembersUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMembersUpsertRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MembersRemove performs a DELETE /api/projects/{project_id}/members/{user_id} (the `MembersRemove` operationId) request.
+func (c *Client) MembersRemove(ctx context.Context, projectId int32, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMembersRemoveRequest(c.Server, projectId, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // MonitorsList performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
 func (c *Client) MonitorsList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewMonitorsListRequest(c.Server, projectId)
@@ -1289,6 +1835,88 @@ func (c *Client) MonitorsUpdate(ctx context.Context, projectId int32, slug strin
 	return c.Client.Do(req)
 }
 
+// RolesList performs a GET /api/roles (the `RolesList` operationId) request.
+func (c *Client) RolesList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRolesListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RolesCreateWithBody performs a POST /api/roles (the `RolesCreate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) RolesCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRolesCreateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RolesCreate performs a POST /api/roles (the `RolesCreate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) RolesCreate(ctx context.Context, body RolesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRolesCreateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RolesDelete performs a DELETE /api/roles/{id} (the `RolesDelete` operationId) request.
+func (c *Client) RolesDelete(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRolesDeleteRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RolesUpdateWithBody performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) RolesUpdateWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRolesUpdateRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RolesUpdate performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) RolesUpdate(ctx context.Context, id int32, body RolesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRolesUpdateRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // StorageGetRetention performs a GET /api/storage/retention (the `StorageGetRetention` operationId) request.
 func (c *Client) StorageGetRetention(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStorageGetRetentionRequest(c.Server)
@@ -1320,6 +1948,170 @@ func (c *Client) StorageUpdateRetentionWithBody(ctx context.Context, contentType
 // Takes a body of the `application/json` content type.
 func (c *Client) StorageUpdateRetention(ctx context.Context, body StorageUpdateRetentionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStorageUpdateRetentionRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TeamList performs a GET /api/team (the `TeamList` operationId) request.
+func (c *Client) TeamList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTeamListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TokensList performs a GET /api/tokens (the `TokensList` operationId) request.
+func (c *Client) TokensList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTokensListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TokensCreateWithBody performs a POST /api/tokens (the `TokensCreate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) TokensCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTokensCreateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TokensCreate performs a POST /api/tokens (the `TokensCreate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) TokensCreate(ctx context.Context, body TokensCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTokensCreateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TokensDelete performs a DELETE /api/tokens/{id} (the `TokensDelete` operationId) request.
+func (c *Client) TokensDelete(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTokensDeleteRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TokensGet performs a GET /api/tokens/{id} (the `TokensGet` operationId) request.
+func (c *Client) TokensGet(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTokensGetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UsersSetAssignmentsWithBody performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) UsersSetAssignmentsWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersSetAssignmentsRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UsersSetAssignments performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) UsersSetAssignments(ctx context.Context, id int32, body UsersSetAssignmentsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersSetAssignmentsRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AuthAcceptInvitationWithBody performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) AuthAcceptInvitationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthAcceptInvitationRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AuthAcceptInvitation performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) AuthAcceptInvitation(ctx context.Context, body AuthAcceptInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthAcceptInvitationRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AuthLoginWithBody performs a POST /auth/login (the `AuthLogin` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) AuthLoginWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthLoginRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AuthLogin performs a POST /auth/login (the `AuthLogin` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) AuthLogin(ctx context.Context, body AuthLoginJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthLoginRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1521,6 +2313,107 @@ func NewAlertChannelsUpdateRequestWithBody(server string, id int32, contentType 
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewInvitationsListRequest constructs an http.Request for the InvitationsList method
+func NewInvitationsListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/invitations"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewInvitationsCreateRequest calls the generic InvitationsCreate builder with application/json body
+func NewInvitationsCreateRequest(server string, body InvitationsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewInvitationsCreateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewInvitationsCreateRequestWithBody constructs an http.Request for the InvitationsCreate method, with any body, and a specified content type
+func NewInvitationsCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/invitations"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewInvitationsRevokeRequest constructs an http.Request for the InvitationsRevoke method
+func NewInvitationsRevokeRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/invitations/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -2011,6 +2904,128 @@ func NewAlertRulesUpdateRequestWithBody(server string, projectId int32, ruleId i
 	return req, nil
 }
 
+// NewMembersListRequest constructs an http.Request for the MembersList method
+func NewMembersListRequest(server string, projectId int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/members"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewMembersUpsertRequest calls the generic MembersUpsert builder with application/json body
+func NewMembersUpsertRequest(server string, projectId int32, body MembersUpsertJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMembersUpsertRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewMembersUpsertRequestWithBody constructs an http.Request for the MembersUpsert method, with any body, and a specified content type
+func NewMembersUpsertRequestWithBody(server string, projectId int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/members"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewMembersRemoveRequest constructs an http.Request for the MembersRemove method
+func NewMembersRemoveRequest(server string, projectId int32, userId int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/members/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewMonitorsListRequest constructs an http.Request for the MonitorsList method
 func NewMonitorsListRequest(server string, projectId int32) (*http.Request, error) {
 	var err error
@@ -2228,6 +3243,154 @@ func NewMonitorsUpdateRequestWithBody(server string, projectId int32, slug strin
 	return req, nil
 }
 
+// NewRolesListRequest constructs an http.Request for the RolesList method
+func NewRolesListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/roles"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRolesCreateRequest calls the generic RolesCreate builder with application/json body
+func NewRolesCreateRequest(server string, body RolesCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRolesCreateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewRolesCreateRequestWithBody constructs an http.Request for the RolesCreate method, with any body, and a specified content type
+func NewRolesCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/roles"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRolesDeleteRequest constructs an http.Request for the RolesDelete method
+func NewRolesDeleteRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/roles/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRolesUpdateRequest calls the generic RolesUpdate builder with application/json body
+func NewRolesUpdateRequest(server string, id int32, body RolesUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRolesUpdateRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewRolesUpdateRequestWithBody constructs an http.Request for the RolesUpdate method, with any body, and a specified content type
+func NewRolesUpdateRequestWithBody(server string, id int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/roles/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewStorageGetRetentionRequest constructs an http.Request for the StorageGetRetention method
 func NewStorageGetRetentionRequest(server string) (*http.Request, error) {
 	var err error
@@ -2286,6 +3449,295 @@ func NewStorageUpdateRetentionRequestWithBody(server string, contentType string,
 	}
 
 	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewTeamListRequest constructs an http.Request for the TeamList method
+func NewTeamListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/team"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewTokensListRequest constructs an http.Request for the TokensList method
+func NewTokensListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/tokens"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewTokensCreateRequest calls the generic TokensCreate builder with application/json body
+func NewTokensCreateRequest(server string, body TokensCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewTokensCreateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewTokensCreateRequestWithBody constructs an http.Request for the TokensCreate method, with any body, and a specified content type
+func NewTokensCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/tokens"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewTokensDeleteRequest constructs an http.Request for the TokensDelete method
+func NewTokensDeleteRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/tokens/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewTokensGetRequest constructs an http.Request for the TokensGet method
+func NewTokensGetRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/tokens/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUsersSetAssignmentsRequest calls the generic UsersSetAssignments builder with application/json body
+func NewUsersSetAssignmentsRequest(server string, id int32, body UsersSetAssignmentsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUsersSetAssignmentsRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUsersSetAssignmentsRequestWithBody constructs an http.Request for the UsersSetAssignments method, with any body, and a specified content type
+func NewUsersSetAssignmentsRequestWithBody(server string, id int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/users/" + pathParam0 + "/assignments"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAuthAcceptInvitationRequest calls the generic AuthAcceptInvitation builder with application/json body
+func NewAuthAcceptInvitationRequest(server string, body AuthAcceptInvitationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAuthAcceptInvitationRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewAuthAcceptInvitationRequestWithBody constructs an http.Request for the AuthAcceptInvitation method, with any body, and a specified content type
+func NewAuthAcceptInvitationRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/auth/accept-invitation"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAuthLoginRequest calls the generic AuthLogin builder with application/json body
+func NewAuthLoginRequest(server string, body AuthLoginJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAuthLoginRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewAuthLoginRequestWithBody constructs an http.Request for the AuthLogin method, with any body, and a specified content type
+func NewAuthLoginRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/auth/login"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -2401,6 +3853,26 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	AlertChannelsUpdateWithResponse(ctx context.Context, id int32, body AlertChannelsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertChannelsUpdateResponse, error)
 
+	// InvitationsListWithResponse performs a GET /api/invitations (the `InvitationsList` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	InvitationsListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*InvitationsListResponse, error)
+
+	// InvitationsCreateWithBodyWithResponse performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	InvitationsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InvitationsCreateResponse, error)
+
+	// InvitationsCreateWithResponse performs a POST /api/invitations (the `InvitationsCreate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	InvitationsCreateWithResponse(ctx context.Context, body InvitationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*InvitationsCreateResponse, error)
+
+	// InvitationsRevokeWithResponse performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	InvitationsRevokeWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*InvitationsRevokeResponse, error)
+
 	// ProjectsListWithResponse performs a GET /api/projects (the `ProjectsList` operationId) request.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -2471,6 +3943,26 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	AlertRulesUpdateWithResponse(ctx context.Context, projectId int32, ruleId int32, body AlertRulesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertRulesUpdateResponse, error)
 
+	// MembersListWithResponse performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	MembersListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*MembersListResponse, error)
+
+	// MembersUpsertWithBodyWithResponse performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	MembersUpsertWithBodyWithResponse(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MembersUpsertResponse, error)
+
+	// MembersUpsertWithResponse performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	MembersUpsertWithResponse(ctx context.Context, projectId int32, body MembersUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*MembersUpsertResponse, error)
+
+	// MembersRemoveWithResponse performs a DELETE /api/projects/{project_id}/members/{user_id} (the `MembersRemove` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	MembersRemoveWithResponse(ctx context.Context, projectId int32, userId int32, reqEditors ...RequestEditorFn) (*MembersRemoveResponse, error)
+
 	// MonitorsListWithResponse performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -2506,6 +3998,36 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	MonitorsUpdateWithResponse(ctx context.Context, projectId int32, slug string, body MonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*MonitorsUpdateResponse, error)
 
+	// RolesListWithResponse performs a GET /api/roles (the `RolesList` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	RolesListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*RolesListResponse, error)
+
+	// RolesCreateWithBodyWithResponse performs a POST /api/roles (the `RolesCreate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	RolesCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RolesCreateResponse, error)
+
+	// RolesCreateWithResponse performs a POST /api/roles (the `RolesCreate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	RolesCreateWithResponse(ctx context.Context, body RolesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*RolesCreateResponse, error)
+
+	// RolesDeleteWithResponse performs a DELETE /api/roles/{id} (the `RolesDelete` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	RolesDeleteWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*RolesDeleteResponse, error)
+
+	// RolesUpdateWithBodyWithResponse performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	RolesUpdateWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RolesUpdateResponse, error)
+
+	// RolesUpdateWithResponse performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	RolesUpdateWithResponse(ctx context.Context, id int32, body RolesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*RolesUpdateResponse, error)
+
 	// StorageGetRetentionWithResponse performs a GET /api/storage/retention (the `StorageGetRetention` operationId) request.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -2520,6 +4042,66 @@ type ClientWithResponsesInterface interface {
 	// StorageUpdateRetentionWithResponse performs a PUT /api/storage/retention (the `StorageUpdateRetention` operationId) request.
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	StorageUpdateRetentionWithResponse(ctx context.Context, body StorageUpdateRetentionJSONRequestBody, reqEditors ...RequestEditorFn) (*StorageUpdateRetentionResponse, error)
+
+	// TeamListWithResponse performs a GET /api/team (the `TeamList` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	TeamListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*TeamListResponse, error)
+
+	// TokensListWithResponse performs a GET /api/tokens (the `TokensList` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	TokensListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*TokensListResponse, error)
+
+	// TokensCreateWithBodyWithResponse performs a POST /api/tokens (the `TokensCreate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	TokensCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TokensCreateResponse, error)
+
+	// TokensCreateWithResponse performs a POST /api/tokens (the `TokensCreate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	TokensCreateWithResponse(ctx context.Context, body TokensCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*TokensCreateResponse, error)
+
+	// TokensDeleteWithResponse performs a DELETE /api/tokens/{id} (the `TokensDelete` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	TokensDeleteWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*TokensDeleteResponse, error)
+
+	// TokensGetWithResponse performs a GET /api/tokens/{id} (the `TokensGet` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	TokensGetWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*TokensGetResponse, error)
+
+	// UsersSetAssignmentsWithBodyWithResponse performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	UsersSetAssignmentsWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersSetAssignmentsResponse, error)
+
+	// UsersSetAssignmentsWithResponse performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	UsersSetAssignmentsWithResponse(ctx context.Context, id int32, body UsersSetAssignmentsJSONRequestBody, reqEditors ...RequestEditorFn) (*UsersSetAssignmentsResponse, error)
+
+	// AuthAcceptInvitationWithBodyWithResponse performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	AuthAcceptInvitationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AuthAcceptInvitationResponse, error)
+
+	// AuthAcceptInvitationWithResponse performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	AuthAcceptInvitationWithResponse(ctx context.Context, body AuthAcceptInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*AuthAcceptInvitationResponse, error)
+
+	// AuthLoginWithBodyWithResponse performs a POST /auth/login (the `AuthLogin` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	AuthLoginWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AuthLoginResponse, error)
+
+	// AuthLoginWithResponse performs a POST /auth/login (the `AuthLogin` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	AuthLoginWithResponse(ctx context.Context, body AuthLoginJSONRequestBody, reqEditors ...RequestEditorFn) (*AuthLoginResponse, error)
 
 	// HealthVersionWithResponse performs a GET /health/version (the `HealthVersion` operationId) request.
 	//
@@ -2782,6 +4364,185 @@ func (r AlertChannelsUpdateResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r AlertChannelsUpdateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InvitationsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]InvitationResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r InvitationsListResponse) GetJSON200() *[]InvitationResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r InvitationsListResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r InvitationsListResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r InvitationsListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r InvitationsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InvitationsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InvitationsListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InvitationsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *InvitationResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r InvitationsCreateResponse) GetJSON201() *InvitationResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r InvitationsCreateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r InvitationsCreateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r InvitationsCreateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r InvitationsCreateResponse) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r InvitationsCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r InvitationsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InvitationsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InvitationsCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InvitationsRevokeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r InvitationsRevokeResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r InvitationsRevokeResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r InvitationsRevokeResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r InvitationsRevokeResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r InvitationsRevokeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InvitationsRevokeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InvitationsRevokeResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -3386,6 +5147,192 @@ func (r AlertRulesUpdateResponse) ContentType() string {
 	return ""
 }
 
+type MembersListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]ProjectMember
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MembersListResponse) GetJSON200() *[]ProjectMember {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MembersListResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MembersListResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MembersListResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r MembersListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MembersListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MembersListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MembersListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MembersUpsertResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]ProjectMember
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MembersUpsertResponse) GetJSON200() *[]ProjectMember {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r MembersUpsertResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MembersUpsertResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MembersUpsertResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MembersUpsertResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r MembersUpsertResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MembersUpsertResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MembersUpsertResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MembersUpsertResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MembersRemoveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MembersRemoveResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MembersRemoveResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MembersRemoveResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r MembersRemoveResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MembersRemoveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MembersRemoveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MembersRemoveResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type MonitorsListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -3668,6 +5615,268 @@ func (r MonitorsUpdateResponse) ContentType() string {
 	return ""
 }
 
+type RolesListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]Role
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RolesListResponse) GetJSON200() *[]Role {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RolesListResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RolesListResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r RolesListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RolesListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RolesListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RolesListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RolesCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *Role
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r RolesCreateResponse) GetJSON201() *Role {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RolesCreateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RolesCreateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RolesCreateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RolesCreateResponse) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r RolesCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RolesCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RolesCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RolesCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RolesDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RolesDeleteResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RolesDeleteResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RolesDeleteResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RolesDeleteResponse) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r RolesDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RolesDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RolesDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RolesDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RolesUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Role
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RolesUpdateResponse) GetJSON200() *Role {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RolesUpdateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RolesUpdateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RolesUpdateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RolesUpdateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RolesUpdateResponse) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r RolesUpdateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RolesUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RolesUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RolesUpdateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type StorageGetRetentionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -3779,6 +5988,474 @@ func (r StorageUpdateRetentionResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r StorageUpdateRetentionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TeamListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]TeamMemberResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r TeamListResponse) GetJSON200() *[]TeamMemberResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r TeamListResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r TeamListResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r TeamListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TeamListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TeamListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TeamListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TokensListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]AuthTokenResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r TokensListResponse) GetJSON200() *[]AuthTokenResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r TokensListResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r TokensListResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r TokensListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TokensListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TokensListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TokensListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TokensCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AuthTokenCreatedResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r TokensCreateResponse) GetJSON201() *AuthTokenCreatedResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r TokensCreateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r TokensCreateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r TokensCreateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r TokensCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TokensCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TokensCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TokensCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TokensDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r TokensDeleteResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r TokensDeleteResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r TokensDeleteResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r TokensDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TokensDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TokensDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TokensDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TokensGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AuthTokenResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r TokensGetResponse) GetJSON200() *AuthTokenResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r TokensGetResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r TokensGetResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r TokensGetResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r TokensGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TokensGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TokensGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TokensGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UsersSetAssignmentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UserAccess
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UsersSetAssignmentsResponse) GetJSON200() *UserAccess {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UsersSetAssignmentsResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UsersSetAssignmentsResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UsersSetAssignmentsResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UsersSetAssignmentsResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UsersSetAssignmentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UsersSetAssignmentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UsersSetAssignmentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UsersSetAssignmentsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AuthAcceptInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AcceptInvitationResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r AuthAcceptInvitationResponse) GetJSON201() *AcceptInvitationResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AuthAcceptInvitationResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r AuthAcceptInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AuthAcceptInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AuthAcceptInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AuthAcceptInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AuthLoginResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AuthResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AuthLoginResponse) GetJSON200() *AuthResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AuthLoginResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AuthLoginResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r AuthLoginResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r AuthLoginResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AuthLoginResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AuthLoginResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AuthLoginResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -3908,6 +6585,50 @@ func (c *ClientWithResponses) AlertChannelsUpdateWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseAlertChannelsUpdateResponse(rsp)
+}
+
+// InvitationsListWithResponse performs a GET /api/invitations (the `InvitationsList` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) InvitationsListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*InvitationsListResponse, error) {
+	rsp, err := c.InvitationsList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInvitationsListResponse(rsp)
+}
+
+// InvitationsCreateWithBodyWithResponse performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) InvitationsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InvitationsCreateResponse, error) {
+	rsp, err := c.InvitationsCreateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInvitationsCreateResponse(rsp)
+}
+
+// InvitationsCreateWithResponse performs a POST /api/invitations (the `InvitationsCreate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) InvitationsCreateWithResponse(ctx context.Context, body InvitationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*InvitationsCreateResponse, error) {
+	rsp, err := c.InvitationsCreate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInvitationsCreateResponse(rsp)
+}
+
+// InvitationsRevokeWithResponse performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) InvitationsRevokeWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*InvitationsRevokeResponse, error) {
+	rsp, err := c.InvitationsRevoke(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInvitationsRevokeResponse(rsp)
 }
 
 // ProjectsListWithResponse performs a GET /api/projects (the `ProjectsList` operationId) request.
@@ -4064,6 +6785,50 @@ func (c *ClientWithResponses) AlertRulesUpdateWithResponse(ctx context.Context, 
 	return ParseAlertRulesUpdateResponse(rsp)
 }
 
+// MembersListWithResponse performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MembersListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*MembersListResponse, error) {
+	rsp, err := c.MembersList(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMembersListResponse(rsp)
+}
+
+// MembersUpsertWithBodyWithResponse performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MembersUpsertWithBodyWithResponse(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MembersUpsertResponse, error) {
+	rsp, err := c.MembersUpsertWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMembersUpsertResponse(rsp)
+}
+
+// MembersUpsertWithResponse performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MembersUpsertWithResponse(ctx context.Context, projectId int32, body MembersUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*MembersUpsertResponse, error) {
+	rsp, err := c.MembersUpsert(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMembersUpsertResponse(rsp)
+}
+
+// MembersRemoveWithResponse performs a DELETE /api/projects/{project_id}/members/{user_id} (the `MembersRemove` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MembersRemoveWithResponse(ctx context.Context, projectId int32, userId int32, reqEditors ...RequestEditorFn) (*MembersRemoveResponse, error) {
+	rsp, err := c.MembersRemove(ctx, projectId, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMembersRemoveResponse(rsp)
+}
+
 // MonitorsListWithResponse performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -4141,6 +6906,72 @@ func (c *ClientWithResponses) MonitorsUpdateWithResponse(ctx context.Context, pr
 	return ParseMonitorsUpdateResponse(rsp)
 }
 
+// RolesListWithResponse performs a GET /api/roles (the `RolesList` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) RolesListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*RolesListResponse, error) {
+	rsp, err := c.RolesList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRolesListResponse(rsp)
+}
+
+// RolesCreateWithBodyWithResponse performs a POST /api/roles (the `RolesCreate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) RolesCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RolesCreateResponse, error) {
+	rsp, err := c.RolesCreateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRolesCreateResponse(rsp)
+}
+
+// RolesCreateWithResponse performs a POST /api/roles (the `RolesCreate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) RolesCreateWithResponse(ctx context.Context, body RolesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*RolesCreateResponse, error) {
+	rsp, err := c.RolesCreate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRolesCreateResponse(rsp)
+}
+
+// RolesDeleteWithResponse performs a DELETE /api/roles/{id} (the `RolesDelete` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) RolesDeleteWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*RolesDeleteResponse, error) {
+	rsp, err := c.RolesDelete(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRolesDeleteResponse(rsp)
+}
+
+// RolesUpdateWithBodyWithResponse performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) RolesUpdateWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RolesUpdateResponse, error) {
+	rsp, err := c.RolesUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRolesUpdateResponse(rsp)
+}
+
+// RolesUpdateWithResponse performs a PUT /api/roles/{id} (the `RolesUpdate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) RolesUpdateWithResponse(ctx context.Context, id int32, body RolesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*RolesUpdateResponse, error) {
+	rsp, err := c.RolesUpdate(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRolesUpdateResponse(rsp)
+}
+
 // StorageGetRetentionWithResponse performs a GET /api/storage/retention (the `StorageGetRetention` operationId) request.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -4172,6 +7003,138 @@ func (c *ClientWithResponses) StorageUpdateRetentionWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseStorageUpdateRetentionResponse(rsp)
+}
+
+// TeamListWithResponse performs a GET /api/team (the `TeamList` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) TeamListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*TeamListResponse, error) {
+	rsp, err := c.TeamList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTeamListResponse(rsp)
+}
+
+// TokensListWithResponse performs a GET /api/tokens (the `TokensList` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) TokensListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*TokensListResponse, error) {
+	rsp, err := c.TokensList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTokensListResponse(rsp)
+}
+
+// TokensCreateWithBodyWithResponse performs a POST /api/tokens (the `TokensCreate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) TokensCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TokensCreateResponse, error) {
+	rsp, err := c.TokensCreateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTokensCreateResponse(rsp)
+}
+
+// TokensCreateWithResponse performs a POST /api/tokens (the `TokensCreate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) TokensCreateWithResponse(ctx context.Context, body TokensCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*TokensCreateResponse, error) {
+	rsp, err := c.TokensCreate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTokensCreateResponse(rsp)
+}
+
+// TokensDeleteWithResponse performs a DELETE /api/tokens/{id} (the `TokensDelete` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) TokensDeleteWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*TokensDeleteResponse, error) {
+	rsp, err := c.TokensDelete(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTokensDeleteResponse(rsp)
+}
+
+// TokensGetWithResponse performs a GET /api/tokens/{id} (the `TokensGet` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) TokensGetWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*TokensGetResponse, error) {
+	rsp, err := c.TokensGet(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTokensGetResponse(rsp)
+}
+
+// UsersSetAssignmentsWithBodyWithResponse performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UsersSetAssignmentsWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersSetAssignmentsResponse, error) {
+	rsp, err := c.UsersSetAssignmentsWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersSetAssignmentsResponse(rsp)
+}
+
+// UsersSetAssignmentsWithResponse performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UsersSetAssignmentsWithResponse(ctx context.Context, id int32, body UsersSetAssignmentsJSONRequestBody, reqEditors ...RequestEditorFn) (*UsersSetAssignmentsResponse, error) {
+	rsp, err := c.UsersSetAssignments(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersSetAssignmentsResponse(rsp)
+}
+
+// AuthAcceptInvitationWithBodyWithResponse performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) AuthAcceptInvitationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AuthAcceptInvitationResponse, error) {
+	rsp, err := c.AuthAcceptInvitationWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthAcceptInvitationResponse(rsp)
+}
+
+// AuthAcceptInvitationWithResponse performs a POST /auth/accept-invitation (the `AuthAcceptInvitation` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) AuthAcceptInvitationWithResponse(ctx context.Context, body AuthAcceptInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*AuthAcceptInvitationResponse, error) {
+	rsp, err := c.AuthAcceptInvitation(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthAcceptInvitationResponse(rsp)
+}
+
+// AuthLoginWithBodyWithResponse performs a POST /auth/login (the `AuthLogin` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) AuthLoginWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AuthLoginResponse, error) {
+	rsp, err := c.AuthLoginWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthLoginResponse(rsp)
+}
+
+// AuthLoginWithResponse performs a POST /auth/login (the `AuthLogin` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) AuthLoginWithResponse(ctx context.Context, body AuthLoginJSONRequestBody, reqEditors ...RequestEditorFn) (*AuthLoginResponse, error) {
+	rsp, err := c.AuthLogin(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthLoginResponse(rsp)
 }
 
 // HealthVersionWithResponse performs a GET /health/version (the `HealthVersion` operationId) request.
@@ -4361,6 +7324,143 @@ func ParseAlertChannelsUpdateResponse(rsp *http.Response) (*AlertChannelsUpdateR
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInvitationsListResponse parses an HTTP response from a InvitationsListWithResponse call
+func ParseInvitationsListResponse(rsp *http.Response) (*InvitationsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InvitationsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []InvitationResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInvitationsCreateResponse parses an HTTP response from a InvitationsCreateWithResponse call
+func ParseInvitationsCreateResponse(rsp *http.Response) (*InvitationsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InvitationsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest InvitationResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInvitationsRevokeResponse parses an HTTP response from a InvitationsRevokeWithResponse call
+func ParseInvitationsRevokeResponse(rsp *http.Response) (*InvitationsRevokeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InvitationsRevokeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -4804,6 +7904,150 @@ func ParseAlertRulesUpdateResponse(rsp *http.Response) (*AlertRulesUpdateRespons
 	return response, nil
 }
 
+// ParseMembersListResponse parses an HTTP response from a MembersListWithResponse call
+func ParseMembersListResponse(rsp *http.Response) (*MembersListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MembersListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []ProjectMember
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMembersUpsertResponse parses an HTTP response from a MembersUpsertWithResponse call
+func ParseMembersUpsertResponse(rsp *http.Response) (*MembersUpsertResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MembersUpsertResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []ProjectMember
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMembersRemoveResponse parses an HTTP response from a MembersRemoveWithResponse call
+func ParseMembersRemoveResponse(rsp *http.Response) (*MembersRemoveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MembersRemoveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseMonitorsListResponse parses an HTTP response from a MonitorsListWithResponse call
 func ParseMonitorsListResponse(rsp *http.Response) (*MonitorsListResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -5014,6 +8258,211 @@ func ParseMonitorsUpdateResponse(rsp *http.Response) (*MonitorsUpdateResponse, e
 	return response, nil
 }
 
+// ParseRolesListResponse parses an HTTP response from a RolesListWithResponse call
+func ParseRolesListResponse(rsp *http.Response) (*RolesListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RolesListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []Role
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRolesCreateResponse parses an HTTP response from a RolesCreateWithResponse call
+func ParseRolesCreateResponse(rsp *http.Response) (*RolesCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RolesCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Role
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRolesDeleteResponse parses an HTTP response from a RolesDeleteWithResponse call
+func ParseRolesDeleteResponse(rsp *http.Response) (*RolesDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RolesDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRolesUpdateResponse parses an HTTP response from a RolesUpdateWithResponse call
+func ParseRolesUpdateResponse(rsp *http.Response) (*RolesUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RolesUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Role
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseStorageGetRetentionResponse parses an HTTP response from a StorageGetRetentionWithResponse call
 func ParseStorageGetRetentionResponse(rsp *http.Response) (*StorageGetRetentionResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -5095,6 +8544,357 @@ func ParseStorageUpdateRetentionResponse(rsp *http.Response) (*StorageUpdateRete
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTeamListResponse parses an HTTP response from a TeamListWithResponse call
+func ParseTeamListResponse(rsp *http.Response) (*TeamListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TeamListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []TeamMemberResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTokensListResponse parses an HTTP response from a TokensListWithResponse call
+func ParseTokensListResponse(rsp *http.Response) (*TokensListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TokensListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []AuthTokenResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTokensCreateResponse parses an HTTP response from a TokensCreateWithResponse call
+func ParseTokensCreateResponse(rsp *http.Response) (*TokensCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TokensCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AuthTokenCreatedResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTokensDeleteResponse parses an HTTP response from a TokensDeleteWithResponse call
+func ParseTokensDeleteResponse(rsp *http.Response) (*TokensDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TokensDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTokensGetResponse parses an HTTP response from a TokensGetWithResponse call
+func ParseTokensGetResponse(rsp *http.Response) (*TokensGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TokensGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AuthTokenResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUsersSetAssignmentsResponse parses an HTTP response from a UsersSetAssignmentsWithResponse call
+func ParseUsersSetAssignmentsResponse(rsp *http.Response) (*UsersSetAssignmentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UsersSetAssignmentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UserAccess
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAuthAcceptInvitationResponse parses an HTTP response from a AuthAcceptInvitationWithResponse call
+func ParseAuthAcceptInvitationResponse(rsp *http.Response) (*AuthAcceptInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AuthAcceptInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AcceptInvitationResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAuthLoginResponse parses an HTTP response from a AuthLoginWithResponse call
+func ParseAuthLoginResponse(rsp *http.Response) (*AuthLoginResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AuthLoginResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AuthResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	}
 
