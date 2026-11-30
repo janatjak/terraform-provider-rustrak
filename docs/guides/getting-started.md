@@ -102,6 +102,8 @@ Rustrak applies `rustrak.toml` at every start. Projects and tokens declared ther
 
 ## Secrets
 
-Alert channel secrets (webhook signing secrets and headers, SMTP passwords, Slack bot tokens) are write-only attributes: they are sent to Rustrak but never stored in state, and Rustrak does not return them. Because a change to a secret cannot be detected, change `secrets_wo_version` whenever you rotate one.
+Alert channel secrets (webhook signing secrets and headers, SMTP passwords, Slack bot tokens) are write-only attributes: they are sent to Rustrak on every create and update but never stored in state, and the provider never reads them back (Rustrak 0.36.1 and later no longer return them at all). Because a change to a secret cannot be detected, change `secrets_wo_version` whenever you rotate one.
+
+The configuration is the only source of the secrets: a secret left out of it is cleared on the next update of the channel. After importing a channel, add its secrets to the configuration before changing anything else about it.
 
 Everything else the provider stores in state is not secret, except that state files also hold your project DSNs. Use [state encryption](https://opentofu.org/docs/language/state/encryption/) if your state is stored where others can read it.
