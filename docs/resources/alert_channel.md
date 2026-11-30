@@ -3,14 +3,14 @@ page_title: "rustrak_alert_channel Resource - Rustrak"
 subcategory: ""
 description: |-
   An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the integrations permissions.
-  Secrets are write-only attributes https://opentofu.org/docs/language/ephemerality/write-only-attributes/: they are sent to Rustrak but never stored in state, and Rustrak never returns them. Because their changes cannot be detected, change secrets_wo_version to send new values.
+  Secrets are write-only attributes https://opentofu.org/docs/language/ephemerality/write-only-attributes/: they are sent to Rustrak on every create and update but never stored in state, and the provider never reads them back. Because their changes cannot be detected, change secrets_wo_version to send new values. A secret left out of the configuration is cleared on the next update; after importing a channel, add its secrets to the configuration before changing anything else.
 ---
 
 # rustrak_alert_channel (Resource)
 
 An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the `integrations` permissions.
 
-Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): they are sent to Rustrak but never stored in state, and Rustrak never returns them. Because their changes cannot be detected, change `secrets_wo_version` to send new values.
+Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): they are sent to Rustrak on every create and update but never stored in state, and the provider never reads them back. Because their changes cannot be detected, change `secrets_wo_version` to send new values. A secret left out of the configuration is cleared on the next update; after importing a channel, add its secrets to the configuration before changing anything else.
 
 ## Example Usage
 
@@ -91,8 +91,8 @@ Required:
 
 Optional:
 
-- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; change `secrets_wo_version` to send new values.
-- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; change `secrets_wo_version` to send a new value.
+- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; change `secrets_wo_version` to send new values. Leaving them out clears them on the next update.
+- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; change `secrets_wo_version` to send a new value. Leaving it out clears it on the next update.
 - `url` (String) Target URL. May be left out when every alert rule sets its own URL.
 
 
@@ -103,7 +103,7 @@ Optional:
 
 - `from_address` (String) Sender address.
 - `smtp_host` (String) SMTP server. Required unless the instance has a global SMTP server.
-- `smtp_password_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. SMTP password. Not stored in state; change `secrets_wo_version` to send a new value.
+- `smtp_password_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. SMTP password. Not stored in state; change `secrets_wo_version` to send a new value. Leaving it out clears it on the next update.
 - `smtp_port` (Number) SMTP port.
 - `smtp_username` (String) SMTP user name.
 
@@ -135,8 +135,8 @@ Required:
 
 Optional:
 
-- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; change `secrets_wo_version` to send new values.
-- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; change `secrets_wo_version` to send a new value.
+- `headers_wo` (Map of String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Extra request headers, usually carrying tokens. Not stored in state; change `secrets_wo_version` to send new values. Leaving them out clears them on the next update.
+- `secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only. Key Rustrak signs each request with. Not stored in state; change `secrets_wo_version` to send a new value. Leaving it out clears it on the next update.
 - `url` (String) Target URL. May be left out when every alert rule sets its own URL.
 
 ## Import
@@ -171,7 +171,8 @@ import {
 Or import from the command line with `tofu import` (or `terraform import`):
 
 ```shell
-# Import a channel by its numeric ID. Write-only secrets cannot be imported;
-# bump secrets_wo_version once to send them from the configuration.
+# Import a channel by its numeric ID. Write-only secrets cannot be imported:
+# add them to the configuration before the next change, which would otherwise
+# clear them, and bump secrets_wo_version once to send them.
 tofu import rustrak_alert_channel.slack 3
 ```

@@ -61,8 +61,10 @@ func (r *channelResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the " +
 			"channels they notify. Managing channels needs the `integrations` permissions.\n\n" +
 			"Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): " +
-			"they are sent to Rustrak but never stored in state, and Rustrak never returns them. Because their changes " +
-			"cannot be detected, change `secrets_wo_version` to send new values.",
+			"they are sent to Rustrak on every create and update but never stored in state, and the provider never " +
+			"reads them back. Because their changes cannot be detected, change `secrets_wo_version` to send new " +
+			"values. A secret left out of the configuration is cleared on the next update; after importing a channel, " +
+			"add its secrets to the configuration before changing anything else.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.Int64Attribute{
 				MarkdownDescription: "Numeric channel ID, referenced by alert rules.",
@@ -209,16 +211,17 @@ func urlAttribute(description string) schema.StringAttribute {
 
 func secretAttribute(description string) schema.StringAttribute {
 	return schema.StringAttribute{
-		MarkdownDescription: description + " Not stored in state; change `secrets_wo_version` to send a new value.",
-		Optional:            true,
-		WriteOnly:           true,
+		MarkdownDescription: description + " Not stored in state; change `secrets_wo_version` to send a new value. " +
+			"Leaving it out clears it on the next update.",
+		Optional:  true,
+		WriteOnly: true,
 	}
 }
 
 func headersAttribute() schema.MapAttribute {
 	return schema.MapAttribute{
 		MarkdownDescription: "Write-only. Extra request headers, usually carrying tokens. Not stored in state; " +
-			"change `secrets_wo_version` to send new values.",
+			"change `secrets_wo_version` to send new values. Leaving them out clears them on the next update.",
 		ElementType: types.StringType,
 		Optional:    true,
 		WriteOnly:   true,
