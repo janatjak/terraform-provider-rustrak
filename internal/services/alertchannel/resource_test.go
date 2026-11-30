@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -21,8 +20,7 @@ import (
 
 const address = "rustrak_alert_channel.test"
 
-// secretMask marks a masked secret: Rustrak 0.36.1 and later return "****"
-// for every secret, 0.36.0 "xoxb-****" for a Slack bot token.
+// secretMask is what Rustrak returns in place of every stored secret.
 const secretMask = "****"
 
 func expectAttribute(attributePath tfjsonpath.Path, value knownvalue.Check) statecheck.StateCheck {
@@ -257,9 +255,9 @@ func TestAccAlertChannelResource_validation(t *testing.T) {
 	}
 }
 
-// storedSecret checks through the API that the channel holds a secret under
-// key: Rustrak returns either the value or a mask, depending on the version
-// and the secret. An empty want means the secret must be cleared.
+// storedSecret checks through the API whether the channel holds a secret
+// under key. Rustrak never returns a secret, only the mask, so the value
+// itself cannot be compared. An empty want means the secret must be cleared.
 func storedSecret(t *testing.T, key, want string) resource.TestCheckFunc {
 	t.Helper()
 
@@ -280,8 +278,8 @@ func storedSecret(t *testing.T, key, want string) resource.TestCheckFunc {
 		case want == "" && got != "":
 			return fmt.Errorf("credentials.%s = %q, want it cleared", key, got)
 
-		case want != "" && got != want && !strings.Contains(got, secretMask):
-			return fmt.Errorf("credentials.%s = %q, want %q or the mask", key, got, want)
+		case want != "" && got != secretMask:
+			return fmt.Errorf("credentials.%s = %q, want the mask of a stored secret", key, got)
 		}
 
 		return nil

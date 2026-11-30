@@ -67,7 +67,7 @@ jobs:
         core:
           - { name: tofu, version: "~1.13.0" }
           - { name: terraform, version: "~1.17.0" }
-        rustrak: [v0.36.0]
+        rustrak: [v0.36.1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
