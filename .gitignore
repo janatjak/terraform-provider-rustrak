@@ -1,0 +1,21 @@
+# Binaries and release output
+/terraform-provider-rustrak
+/dist/
+
+# Downloaded Rustrak OpenAPI document (AGPL-3.0-only, never committed) and
+# other generated scratch files
+/.cache/
+
+# OpenTofu / Terraform working files from trying out examples
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Editors and local tool settings
+.idea/
+.vscode/
+.DS_Store
+.claude/settings.local.json

@@ -1,0 +1,18 @@
+# Disposable Rustrak instance for acceptance tests: `make rustrak-up`.
+#
+# The secrets below are public test values for a container that only listens
+# on localhost. Its data lives in an anonymous volume that `make rustrak-down`
+# removes. Never reuse these values elsewhere.
+name: terraform-provider-rustrak-test
+
+services:
+  rustrak:
+    image: rustrak/rustrak-server:${RUSTRAK_VERSION:-v0.36.0}
+    ports:
+      - "127.0.0.1:${RUSTRAK_PORT:-18080}:8080"
+    environment:
+      SESSION_SECRET_KEY: acceptance-tests-only-session-secret-0123456789abcdef0123456789ab
+      # Becomes an instance API token with every permission (40 lowercase hex).
+      RUSTRAK_BOOTSTRAP_TOKEN: 0123456789abcdef0123456789abcdef01234567
+      PUBLIC_URL: http://localhost:${RUSTRAK_PORT:-18080}
+      RUSTRAK_TELEMETRY: "off"

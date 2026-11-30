@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package client
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+	"strings"
+
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
+)
+
+// APIError is a response from Rustrak with an unexpected status code.
+type APIError struct {
+	Method     string
+	Path       string
+	StatusCode int
+	// Type and Message come from Rustrak's error body when it has one.
+	Type    string
+	Message string
+	// Fields lists per-field validation errors as "field: message".
+	Fields []string
+}
+
+func (e *APIError) Error() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s %s: HTTP %d", e.Method, e.Path, e.StatusCode)
+
+	if e.Message != "" {
+		fmt.Fprintf(&b, ": %s", e.Message)
+	}
+
+	if len(e.Fields) > 0 {
+		fmt.Fprintf(&b, " (%s)", strings.Join(e.Fields, "; "))
+	}
+
+	return b.String()
+}
+
+// IsNotFound reports whether err is a 404 from Rustrak.
+func IsNotFound(err error) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound
+}
+
+// IsConflict reports whether err is a 409 from Rustrak.
+func IsConflict(err error) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict
+}
+
+// Check returns an *APIError unless the response has one of the expected
+// status codes. The body is parsed as Rustrak's ErrorResponse when possible.
+func Check(resp *http.Response, body []byte, expected ...int) error {
+	if resp == nil {
+		return errors.New("rustrak: no response")
+	}
+
+	if slices.Contains(expected, resp.StatusCode) {
+		return nil
+	}
+
+	apiErr := &APIError{StatusCode: resp.StatusCode}
+
+	if resp.Request != nil {
+		apiErr.Method = resp.Request.Method
+		apiErr.Path = resp.Request.URL.Path
+	}
+
+	if !apiErr.readErrorResponse(body) {
+		apiErr.Message = truncate(strings.TrimSpace(string(body)), maxBodyInError)
+	}
+
+	return apiErr
+}
+
+// maxBodyInError limits how much of a non-JSON error body ends up in an error.
+const maxBodyInError = 512
+
+// readErrorResponse fills e from Rustrak's ErrorResponse JSON and reports
+// whether body was one.
+func (e *APIError) readErrorResponse(body []byte) bool {
+	var parsed rustrakapi.ErrorResponse
+
+	if err := json.Unmarshal(body, &parsed); err != nil || parsed.Error.Message == "" {
+		return false
+	}
+
+	e.Type = parsed.Error.Type
+	e.Message = parsed.Error.Message
+
+	if parsed.Error.Fields == nil {
+		return true
+	}
+
+	for _, field := range *parsed.Error.Fields {
+		message := string(field.Code)
+		if field.Message != nil && *field.Message != "" {
+			message = *field.Message
+		}
+
+		e.Fields = append(e.Fields, field.Field+": "+message)
+	}
+
+	return true
+}
+
+// truncate shortens s to at most limit bytes without splitting a character.
+func truncate(s string, limit int) string {
+	if len(s) <= limit {
+		return s
+	}
+
+	return strings.ToValidUTF8(s[:limit], "") + "…"
+}

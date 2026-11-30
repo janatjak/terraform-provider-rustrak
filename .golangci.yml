@@ -1,0 +1,91 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    # Correctness
+    - copyloopvar
+    - durationcheck
+    - errcheck
+    - errorlint
+    - forcetypeassert
+    - govet
+    - ineffassign
+    - makezero
+    - nilerr
+    - staticcheck
+    - unused
+    - usetesting
+
+    # Readability and structure
+    - gocognit
+    - gocritic
+    - godot
+    - misspell
+    - nestif
+    - nolintlint
+    - predeclared
+    - revive
+    - unconvert
+    - unparam
+    - whitespace
+    - wsl_v5
+
+    # Project rules
+    - depguard
+
+  settings:
+    depguard:
+      rules:
+        main:
+          list-mode: lax
+          deny:
+            - pkg: "github.com/hashicorp/terraform-plugin-sdk/v2"
+              desc: "Use terraform-plugin-framework; SDKv2 is not used in this provider"
+            - pkg: "github.com/hashicorp/terraform-plugin-codegen-framework"
+              desc: "HashiCorp codegen is a tech preview and not used in this provider"
+    gocognit:
+      min-complexity: 20
+    nestif:
+      min-complexity: 4
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    wsl_v5:
+      # A lone statement may open a block without a blank line before it.
+      allow-first-in-block: true
+      # Short if/for/switch blocks (two lines) may end without a blank line
+      # before the next statement; longer ones must be followed by one.
+      branch-max-lines: 2
+
+  exclusions:
+    # The generated API client (internal/client/rustrakapi) is not linted.
+    generated: strict
+    presets:
+      - common-false-positives
+      - legacy
+      - std-error-handling
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gci
+    - gofumpt
+  settings:
+    gci:
+      # Imports in three groups: standard library, third party, this module.
+      sections:
+        - standard
+        - default
+        - localmodule
+    gofumpt:
+      extra:
+        # func f(a, b string) instead of func f(a string, b string)
+        group-params: true
+        # no naked returns
+        clothe-returns: true
+  exclusions:
+    generated: strict

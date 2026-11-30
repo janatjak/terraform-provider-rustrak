@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package client
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestNormalizeEndpoint(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		in      string
+		want    string
+		wantErr string
+	}{
+		"plain":            {in: "https://rustrak.example.com", want: "https://rustrak.example.com"},
+		"trailing slash":   {in: "https://rustrak.example.com/", want: "https://rustrak.example.com"},
+		"with path prefix": {in: "http://localhost:8080/rustrak/", want: "http://localhost:8080/rustrak"},
+		"empty":            {in: "", wantErr: "must not be empty"},
+		"no scheme":        {in: "rustrak.example.com", wantErr: "must start with http"},
+		"other scheme":     {in: "ftp://rustrak.example.com", wantErr: "must start with http"},
+		"query":            {in: "https://rustrak.example.com/?a=b", wantErr: "query or fragment"},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := NormalizeEndpoint(tc.in)
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("NormalizeEndpoint(%q) error = %v, want one containing %q", tc.in, err, tc.wantErr)
+				}
+
+				return
+			}
+
+			if err != nil || got != tc.want {
+				t.Fatalf("NormalizeEndpoint(%q) = %q, %v; want %q", tc.in, got, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestVersionSupported(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]bool{
+		MinServerVersion: true,
+		"0.36.1":         true,
+		"1.0.0":          true,
+		"v0.37.0":        true,
+		"0.35.9":         false,
+		"0.19.1":         false,
+		"dev":            true,
+	}
+	for version, want := range tests {
+		if got := VersionSupported(version); got != want {
+			t.Errorf("VersionSupported(%q) = %v, want %v", version, got, want)
+		}
+	}
+}
+
+func TestServerVersionSendsTokenAndUserAgent(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/health/version" {
+			http.NotFound(w, r)
+			return
+		}
+
+		if got := r.Header.Get("Authorization"); got != "Bearer secret-token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":{"type":"unauthorized","message":"bad token"}}`))
+
+			return
+		}
+
+		if got := r.Header.Get("User-Agent"); got != "test-agent" {
+			t.Errorf("User-Agent = %q, want test-agent", got)
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"version":"0.36.0"}`))
+	}))
+	defer srv.Close()
+
+	c, err := New(Config{Endpoint: srv.URL + "/", Token: "secret-token", UserAgent: "test-agent"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := c.ServerVersion(context.Background())
+	if err != nil || got != "0.36.0" {
+		t.Fatalf("ServerVersion() = %q, %v; want 0.36.0", got, err)
+	}
+
+	bad, err := New(Config{Endpoint: srv.URL, Token: "wrong"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = bad.ServerVersion(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "HTTP 401: bad token") {
+		t.Fatalf("ServerVersion() with a wrong token error = %v, want HTTP 401: bad token", err)
+	}
+}
+
+func TestCheckParsesFieldErrors(t *testing.T) {
+	t.Parallel()
+
+	req := httptest.NewRequest(http.MethodPost, "/api/projects", nil)
+	resp := &http.Response{StatusCode: http.StatusBadRequest, Request: req}
+	body := []byte(`{"error":{"type":"validation","message":"Invalid input","fields":[{"field":"slug","code":"invalid","message":"too long"},{"field":"name","code":"required"}]}}`)
+
+	err := Check(resp, body, http.StatusCreated)
+
+	want := "POST /api/projects: HTTP 400: Invalid input (slug: too long; name: required)"
+	if err == nil || err.Error() != want {
+		t.Fatalf("Check() = %v, want %q", err, want)
+	}
+
+	if IsNotFound(err) || IsConflict(err) {
+		t.Fatal("a 400 must not count as not found or conflict")
+	}
+
+	if Check(&http.Response{StatusCode: http.StatusCreated}, nil, http.StatusCreated) != nil {
+		t.Fatal("an expected status must not be an error")
+	}
+}

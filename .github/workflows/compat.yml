@@ -1,0 +1,50 @@
+name: Rustrak compatibility
+
+# Weekly check against the newest Rustrak release: acceptance tests, and a
+# diff of its API against the pinned OpenAPI document.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-diff:
+    name: API changes since the pinned version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: make api-diff
+      - if: failure()
+        run: |
+          {
+            echo '## Rustrak API changed'
+            echo '```diff'
+            head -c 60000 .cache/openapi.diff
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  acceptance-latest:
+    name: Acceptance against the latest Rustrak
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+      - run: make rustrak-up RUSTRAK_VERSION=latest
+      - run: make testacc-tofu
+      - if: failure()
+        run: docker compose -f docker-compose.test.yml logs

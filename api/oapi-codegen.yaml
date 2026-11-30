@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/HEAD/configuration-schema.json
+package: rustrakapi
+output: internal/client/rustrakapi/rustrakapi.gen.go
+generate:
+  models: true
+  client: true
+compatibility:
+  always-prefix-enum-values: true
+output-options:
+  nullable-type: true
+  include-operation-ids:
+    - health.version
+    - projects.list
+    - projects.create
+    - projects.get
+    - projects.update
+    - projects.delete
+    - alertChannels.list
+    - alertChannels.create
+    - alertChannels.get
+    - alertChannels.update
+    - alertChannels.delete
+    - alertRules.list
+    - alertRules.create
+    - alertRules.get
+    - alertRules.update
+    - alertRules.delete
+    - monitors.list
+    - monitors.create
+    - monitors.get
+    - monitors.update
+    - monitors.delete
+    - storage.getRetention
+    - storage.updateRetention

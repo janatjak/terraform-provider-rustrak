@@ -1,0 +1,67 @@
+# Rustrak provider for OpenTofu and Terraform
+
+Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (the Sentry-compatible error tracker) as code.
+
+- **OpenTofu first:** developed and tested primarily with OpenTofu 1.12 or later; Terraform 1.12 or later works too.
+- **Rustrak 0.36.0 or later.** The provider checks the server version and warns on older servers.
+- Built on [terraform-plugin-framework](https://github.com/hashicorp/terraform-plugin-framework), plugin protocol 6.
+
+> **Status:** early development. The provider is not published to a registry yet.
+
+## Usage
+
+```hcl
+terraform {
+  required_providers {
+    rustrak = {
+      source  = "janatjak/rustrak"
+      version = "~> 0.1"
+    }
+  }
+}
+
+provider "rustrak" {
+  endpoint = "https://rustrak.example.com" # or RUSTRAK_ENDPOINT
+  # token from RUSTRAK_TOKEN
+}
+
+data "rustrak_server" "this" {}
+```
+
+The documentation for every resource and data source lives in [`docs/`](docs/) and will be on the OpenTofu and Terraform registries.
+
+## Development
+
+Tool versions are pinned in [`mise.toml`](mise.toml) (Go, golangci-lint, GoReleaser, changie, OpenTofu). Run `mise install` once; prefix commands with `mise x --` if mise is not activated in your shell.
+
+| Command | What it does |
+| --- | --- |
+| `make build` | Builds the provider. |
+| `make lint` | Runs golangci-lint. |
+| `make test` | Unit tests (they start the provider through `tofu` too). |
+| `make rustrak-up` / `make rustrak-down` | Starts / removes a disposable Rustrak container for acceptance tests (`docker-compose.test.yml`). |
+| `make testacc` | Acceptance tests with OpenTofu against that container. `make testacc-terraform` runs them with Terraform. |
+| `make generate` | Regenerates the API client and the docs. CI fails when the committed files differ. |
+| `make api-pin RUSTRAK_TAG=vX.Y.Z` | Moves to a newer Rustrak API and regenerates the client. |
+
+Run a single test with `go test`, for example:
+
+```sh
+make rustrak-up
+TF_ACC=1 TF_ACC_TERRAFORM_PATH=$(command -v tofu) TF_ACC_PROVIDER_HOST=registry.opentofu.org \
+  TF_ACC_PROVIDER_NAMESPACE=janatjak RUSTRAK_ENDPOINT=http://localhost:18080 \
+  RUSTRAK_TOKEN=0123456789abcdef0123456789abcdef01234567 \
+  go test ./internal/services/server -run TestAccServerDataSource -v
+```
+
+### The Rustrak API client
+
+`internal/client/rustrakapi` is generated with [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) from Rustrak's OpenAPI document. That document is licensed AGPL-3.0-only, so it is **not** part of this repository: [`api/openapi.url`](api/openapi.url) points to it at a pinned Rustrak tag, [`api/openapi.sha256`](api/openapi.sha256) verifies the download, and descriptions and examples are stripped before generation, so the generated code holds only names and types.
+
+### Changelog and releases
+
+Every user-facing change gets an entry: `changie new`. A release is `changie batch <version>`, `changie merge`, a commit, and a pushed `vX.Y.Z` tag; the release workflow builds and signs the artifacts with GoReleaser.
+
+## License
+
+[MPL-2.0](LICENSE).
