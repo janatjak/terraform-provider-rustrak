@@ -69,26 +69,7 @@ func (r *roleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			"permissions": schema.SetNestedAttribute{
 				MarkdownDescription: "The permissions the role gives.",
 				Required:            true,
-				NestedObject:        permissionObject(),
-			},
-		},
-	}
-}
-
-func permissionObject() schema.NestedAttributeObject {
-	return schema.NestedAttributeObject{
-		Validators: []validator.Object{common.PermissionValidator()},
-		Attributes: map[string]schema.Attribute{
-			"resource": schema.StringAttribute{
-				MarkdownDescription: "What the permission is for, such as `issues`, `alert-rules` or `project-members`.",
-				Required:            true,
-				Validators:          []validator.String{stringvalidator.OneOf(common.PermissionResources...)},
-			},
-			"action": schema.StringAttribute{
-				MarkdownDescription: "`read`, `create`, `update` or `delete`, as far as the resource supports it. " +
-					"Seeing a project needs no permission, so `project` supports only `update` and `delete`.",
-				Required:   true,
-				Validators: []validator.String{stringvalidator.OneOf(common.PermissionActions...)},
+				NestedObject:        common.PermissionNestedObject(),
 			},
 		},
 	}

@@ -46,6 +46,12 @@ func IsNotFound(err error) bool {
 	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound
 }
 
+// IsForbidden reports whether err is a 403 from Rustrak.
+func IsForbidden(err error) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusForbidden
+}
+
 // IsConflict reports whether err is a 409 from Rustrak.
 func IsConflict(err error) bool {
 	var apiErr *APIError

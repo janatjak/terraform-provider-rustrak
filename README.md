@@ -16,6 +16,7 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 | `rustrak_role` | `rustrak_role` | Roles: named sets of permissions |
 | `rustrak_project_member` | | The roles a person holds on a project |
 | `rustrak_invitation` | | Invitations, the way people join the instance |
+| `rustrak_api_token` | | API tokens for CI and other tools, created by the provider's token |
 | | `rustrak_team_member` | A user by email address |
 | | `rustrak_server` | Version of the connected instance |
 

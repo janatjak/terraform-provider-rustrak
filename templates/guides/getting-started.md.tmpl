@@ -2,7 +2,7 @@
 page_title: "Getting started with a self-hosted Rustrak"
 subcategory: ""
 description: |-
-  Give the provider an API token, set up projects, alerting, cron monitors and retention, and avoid fighting rustrak.toml.
+  Give the provider an API token, set up projects, alerting, cron monitors, retention and tokens for other tools, and avoid fighting rustrak.toml.
 ---
 
 # Getting started with a self-hosted Rustrak
@@ -30,6 +30,7 @@ Rustrak grants permissions per resource and action (`<resource>:<action>`). What
 | `rustrak_alert_rule` | `alert-rules:*` on the project; a routing URL other than the channel's own also needs `integrations:update` |
 | `rustrak_monitor` | `monitors:*` on the project |
 | `rustrak_retention` | `storage:read` and `storage:update` |
+| `rustrak_api_token` | `api-tokens:create`, `api-tokens:read` and `api-tokens:delete`, plus every permission and project the new token gets |
 
 ## A complete example
 
@@ -38,6 +39,31 @@ Rustrak grants permissions per resource and action (`<resource>:<action>`). What
 ## rustrak.toml and this provider
 
 Rustrak applies `rustrak.toml` at every start. Projects and tokens declared there are put back the way the file says, whatever the provider changed. Manage each object in one place: either in `rustrak.toml` or with this provider, never both.
+
+## API tokens for other tools
+
+`rustrak_api_token` creates tokens for CI jobs and other tools. The token the provider uses creates them, which shapes how they behave:
+
+- A new token never holds more than the provider's token. Permissions, projects and an expiry it leaves out are taken from it.
+- Revoking or rotating the provider's token, including a token rotated in `rustrak.toml`, revokes every token it created. The next apply creates new ones, with new values.
+- A token created through the bootstrap token belongs to nobody, like the bootstrap token itself, so it cannot invite people.
+- Rustrak shows a token's value only when it creates it, so the value is kept in state.
+
+Rustrak cannot change a token: any change to its attributes replaces it. To rotate one on a schedule, derive its expiry from a `time_rotating` resource. When the rotation is due, the new expiry replaces the token:
+
+```terraform
+resource "time_rotating" "ci" {
+  rotation_days = 90
+}
+
+resource "rustrak_api_token" "ci" {
+  description = "CI uploads"
+  permissions = [{ resource = "source-maps", action = "create" }]
+
+  # Still valid for a week if no apply runs when the rotation is due.
+  expires_at = timeadd(time_rotating.ci.rotation_rfc3339, "168h")
+}
+```
 
 ## Secrets
 
@@ -71,4 +97,4 @@ output "webhook_secret" {
 
 `random_password` keeps its result in state; that is what makes the output possible.
 
-Everything else the provider stores in state is not secret, except that state files also hold your project DSNs. Use [state encryption](https://opentofu.org/docs/language/state/encryption/) if your state is stored where others can read it.
+Everything else the provider stores in state is not secret, except that state files also hold your project DSNs and the values of `rustrak_api_token`. Use [state encryption](https://opentofu.org/docs/language/state/encryption/) if your state is stored where others can read it.
