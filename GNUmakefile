@@ -9,7 +9,7 @@ SPEC_SHA256 := $(shell cat api/openapi.sha256)
 CACHE       := .cache
 
 # Acceptance tests run against docker-compose.test.yml.
-RUSTRAK_VERSION ?= v0.36.1
+RUSTRAK_VERSION ?= v0.37.0
 RUSTRAK_PORT    ?= 18080
 export RUSTRAK_ENDPOINT ?= http://localhost:$(RUSTRAK_PORT)
 export RUSTRAK_TOKEN    ?= 0123456789abcdef0123456789abcdef01234567

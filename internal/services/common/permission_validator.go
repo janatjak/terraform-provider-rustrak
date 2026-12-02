@@ -12,8 +12,8 @@ import (
 )
 
 // PermissionValidator checks that a permission object grants an action its
-// resource supports. Rustrak stores any combination but ignores the ones it
-// does not support, so `project` with `read` would silently give nothing.
+// resource supports, such as `project` with `read`. Rustrak refuses those on
+// apply; this reports them at plan time.
 func PermissionValidator() validator.Object {
 	return permissionValidator{}
 }

@@ -70,6 +70,9 @@ func (r *retentionResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			"events_days":       daysAttribute("Days to keep error events and the issues they leave empty."),
 			"transactions_days": daysAttribute("Days to keep transactions with their spans."),
 			"logs_days":         daysAttribute("Days to keep logs."),
+			"uptime_days":       daysAttribute("Days to keep the results of uptime checks."),
+			"crons_days": daysAttribute("Days to keep cron monitor check-ins. The newest 720 of each monitor and " +
+				"environment are kept regardless, so a failure threshold can still count them."),
 			"project_overrides": schema.SetNestedAttribute{
 				MarkdownDescription: "Projects that keep their data for other windows. An override replaces the " +
 					"defaults whole: a window it leaves out keeps that kind forever. Defaults to none.",
@@ -86,6 +89,8 @@ func (r *retentionResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 						"events_days":       daysAttribute("Days the project keeps error events."),
 						"transactions_days": daysAttribute("Days the project keeps transactions."),
 						"logs_days":         daysAttribute("Days the project keeps logs."),
+						"uptime_days":       daysAttribute("Days the project keeps the results of uptime checks."),
+						"crons_days":        daysAttribute("Days the project keeps cron monitor check-ins."),
 					},
 				},
 			},
@@ -128,6 +133,8 @@ func overrideObjectType() types.ObjectType {
 		"events_days":       types.Int64Type,
 		"transactions_days": types.Int64Type,
 		"logs_days":         types.Int64Type,
+		"uptime_days":       types.Int64Type,
+		"crons_days":        types.Int64Type,
 	}}
 }
 
