@@ -402,6 +402,75 @@ func (e SortOrder) Valid() bool {
 	}
 }
 
+// Defines values for UptimeMethod.
+const (
+	UptimeMethodDELETE  UptimeMethod = "DELETE"
+	UptimeMethodGET     UptimeMethod = "GET"
+	UptimeMethodHEAD    UptimeMethod = "HEAD"
+	UptimeMethodOPTIONS UptimeMethod = "OPTIONS"
+	UptimeMethodPATCH   UptimeMethod = "PATCH"
+	UptimeMethodPOST    UptimeMethod = "POST"
+	UptimeMethodPUT     UptimeMethod = "PUT"
+)
+
+// Valid indicates whether the value is a known member of the UptimeMethod enum.
+func (e UptimeMethod) Valid() bool {
+	switch e {
+	case UptimeMethodDELETE:
+		return true
+	case UptimeMethodGET:
+		return true
+	case UptimeMethodHEAD:
+		return true
+	case UptimeMethodOPTIONS:
+		return true
+	case UptimeMethodPATCH:
+		return true
+	case UptimeMethodPOST:
+		return true
+	case UptimeMethodPUT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UptimeMonitorStatus.
+const (
+	UptimeMonitorStatusActive   UptimeMonitorStatus = "active"
+	UptimeMonitorStatusDisabled UptimeMonitorStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the UptimeMonitorStatus enum.
+func (e UptimeMonitorStatus) Valid() bool {
+	switch e {
+	case UptimeMonitorStatusActive:
+		return true
+	case UptimeMonitorStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UptimeStatus.
+const (
+	UptimeStatusFailed UptimeStatus = "failed"
+	UptimeStatusOk     UptimeStatus = "ok"
+)
+
+// Valid indicates whether the value is a known member of the UptimeStatus enum.
+func (e UptimeStatus) Valid() bool {
+	switch e {
+	case UptimeStatusFailed:
+		return true
+	case UptimeStatusOk:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UserRole.
 const (
 	UserRoleAdmin  UserRole = "admin"
@@ -590,6 +659,13 @@ type CreateProject struct {
 	Name     string                    `json:"name"`
 	Platform nullable.Nullable[string] `json:"platform,omitempty"`
 	Slug     nullable.Nullable[string] `json:"slug,omitempty"`
+}
+
+// CreateUptimeMonitor defines model for CreateUptimeMonitor.
+type CreateUptimeMonitor struct {
+	Config      UptimeConfigInput         `json:"config"`
+	Environment nullable.Nullable[string] `json:"environment,omitempty"`
+	Name        string                    `json:"name"`
 }
 
 // ErrorDetail defines model for ErrorDetail.
@@ -925,6 +1001,62 @@ type UpdateProject struct {
 	Slug               nullable.Nullable[string]    `json:"slug,omitempty"`
 }
 
+// UpdateUptimeMonitor defines model for UpdateUptimeMonitor.
+type UpdateUptimeMonitor struct {
+	Config      nullable.Nullable[UptimeConfigInput]   `json:"config,omitempty"`
+	Environment nullable.Nullable[string]              `json:"environment,omitempty"`
+	Name        nullable.Nullable[string]              `json:"name,omitempty"`
+	Status      nullable.Nullable[UptimeMonitorStatus] `json:"status,omitempty"`
+}
+
+// UptimeConfig defines model for UptimeConfig.
+type UptimeConfig struct {
+	Body              nullable.Nullable[string] `json:"body"`
+	DowntimeThreshold int32                     `json:"downtime_threshold"`
+	Headers           [][]any                   `json:"headers"`
+	IntervalSeconds   int32                     `json:"interval_seconds"`
+	Method            UptimeMethod              `json:"method"`
+	RecoveryThreshold int32                     `json:"recovery_threshold"`
+	TimeoutMs         int32                     `json:"timeout_ms"`
+	TraceSampling     bool                      `json:"trace_sampling"`
+	Url               string                    `json:"url"`
+}
+
+// UptimeConfigInput defines model for UptimeConfigInput.
+type UptimeConfigInput struct {
+	Body              nullable.Nullable[string]       `json:"body,omitempty"`
+	DowntimeThreshold nullable.Nullable[int32]        `json:"downtime_threshold,omitempty"`
+	Headers           nullable.Nullable[[][]any]      `json:"headers,omitempty"`
+	IntervalSeconds   nullable.Nullable[int32]        `json:"interval_seconds,omitempty"`
+	Method            nullable.Nullable[UptimeMethod] `json:"method,omitempty"`
+	RecoveryThreshold nullable.Nullable[int32]        `json:"recovery_threshold,omitempty"`
+	TimeoutMs         nullable.Nullable[int32]        `json:"timeout_ms,omitempty"`
+	TraceSampling     nullable.Nullable[bool]         `json:"trace_sampling,omitempty"`
+	Url               nullable.Nullable[string]       `json:"url,omitempty"`
+}
+
+// UptimeMethod defines model for UptimeMethod.
+type UptimeMethod string
+
+// UptimeMonitorResponse defines model for UptimeMonitorResponse.
+type UptimeMonitorResponse struct {
+	Config        UptimeConfig                 `json:"config"`
+	CreatedAt     time.Time                    `json:"created_at"`
+	Environment   string                       `json:"environment"`
+	Id            openapi_types.UUID           `json:"id"`
+	LastCheckedAt nullable.Nullable[time.Time] `json:"last_checked_at"`
+	Name          string                       `json:"name"`
+	NextCheckAt   nullable.Nullable[time.Time] `json:"next_check_at"`
+	Status        UptimeMonitorStatus          `json:"status"`
+	UptimeStatus  UptimeStatus                 `json:"uptime_status"`
+}
+
+// UptimeMonitorStatus defines model for UptimeMonitorStatus.
+type UptimeMonitorStatus string
+
+// UptimeStatus defines model for UptimeStatus.
+type UptimeStatus string
+
 // UserAccess defines model for UserAccess.
 type UserAccess struct {
 	Assignments               []RoleAssignment `json:"assignments"`
@@ -990,6 +1122,12 @@ type MonitorsCreateJSONRequestBody = CreateMonitor
 
 // MonitorsUpdateJSONRequestBody defines body for MonitorsUpdate for application/json ContentType.
 type MonitorsUpdateJSONRequestBody = UpdateMonitor
+
+// UptimeCreateJSONRequestBody defines body for UptimeCreate for application/json ContentType.
+type UptimeCreateJSONRequestBody = CreateUptimeMonitor
+
+// UptimeUpdateJSONRequestBody defines body for UptimeUpdate for application/json ContentType.
+type UptimeUpdateJSONRequestBody = UpdateUptimeMonitor
 
 // RolesCreateJSONRequestBody defines body for RolesCreate for application/json ContentType.
 type RolesCreateJSONRequestBody = RoleInput
@@ -1275,6 +1413,28 @@ type ClientInterface interface {
 	// MonitorsUpdate performs a PUT /api/projects/{project_id}/monitors/{slug} (the `MonitorsUpdate` operationId) request.
 	// Takes a body of the `application/json` content type.
 	MonitorsUpdate(ctx context.Context, projectId int32, slug string, body MonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UptimeCreateWithBody performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request,
+	// with any type of body and a specified content type.
+	UptimeCreateWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UptimeCreate performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	UptimeCreate(ctx context.Context, projectId int32, body UptimeCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UptimeDelete performs a DELETE /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeDelete` operationId) request.
+	UptimeDelete(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UptimeGet performs a GET /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeGet` operationId) request.
+	UptimeGet(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UptimeUpdateWithBody performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request,
+	// with any type of body and a specified content type.
+	UptimeUpdateWithBody(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UptimeUpdate performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	UptimeUpdate(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body UptimeUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RolesList performs a GET /api/roles (the `RolesList` operationId) request.
 	RolesList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1835,6 +1995,88 @@ func (c *Client) MonitorsUpdateWithBody(ctx context.Context, projectId int32, sl
 // Takes a body of the `application/json` content type.
 func (c *Client) MonitorsUpdate(ctx context.Context, projectId int32, slug string, body MonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewMonitorsUpdateRequest(c.Server, projectId, slug, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UptimeCreateWithBody performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) UptimeCreateWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUptimeCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UptimeCreate performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) UptimeCreate(ctx context.Context, projectId int32, body UptimeCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUptimeCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UptimeDelete performs a DELETE /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeDelete` operationId) request.
+func (c *Client) UptimeDelete(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUptimeDeleteRequest(c.Server, projectId, monitorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UptimeGet performs a GET /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeGet` operationId) request.
+func (c *Client) UptimeGet(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUptimeGetRequest(c.Server, projectId, monitorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UptimeUpdateWithBody performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) UptimeUpdateWithBody(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUptimeUpdateRequestWithBody(c.Server, projectId, monitorId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UptimeUpdate performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) UptimeUpdate(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body UptimeUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUptimeUpdateRequest(c.Server, projectId, monitorId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3253,6 +3495,189 @@ func NewMonitorsUpdateRequestWithBody(server string, projectId int32, slug strin
 	return req, nil
 }
 
+// NewUptimeCreateRequest calls the generic UptimeCreate builder with application/json body
+func NewUptimeCreateRequest(server string, projectId int32, body UptimeCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUptimeCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewUptimeCreateRequestWithBody constructs an http.Request for the UptimeCreate method, with any body, and a specified content type
+func NewUptimeCreateRequestWithBody(server string, projectId int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/uptime"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUptimeDeleteRequest constructs an http.Request for the UptimeDelete method
+func NewUptimeDeleteRequest(server string, projectId int32, monitorId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/uptime/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUptimeGetRequest constructs an http.Request for the UptimeGet method
+func NewUptimeGetRequest(server string, projectId int32, monitorId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/uptime/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUptimeUpdateRequest calls the generic UptimeUpdate builder with application/json body
+func NewUptimeUpdateRequest(server string, projectId int32, monitorId openapi_types.UUID, body UptimeUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUptimeUpdateRequestWithBody(server, projectId, monitorId, "application/json", bodyReader)
+}
+
+// NewUptimeUpdateRequestWithBody constructs an http.Request for the UptimeUpdate method, with any body, and a specified content type
+func NewUptimeUpdateRequestWithBody(server string, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/uptime/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewRolesListRequest constructs an http.Request for the RolesList method
 func NewRolesListRequest(server string) (*http.Request, error) {
 	var err error
@@ -4007,6 +4432,36 @@ type ClientWithResponsesInterface interface {
 	// MonitorsUpdateWithResponse performs a PUT /api/projects/{project_id}/monitors/{slug} (the `MonitorsUpdate` operationId) request.
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	MonitorsUpdateWithResponse(ctx context.Context, projectId int32, slug string, body MonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*MonitorsUpdateResponse, error)
+
+	// UptimeCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	UptimeCreateWithBodyWithResponse(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UptimeCreateResponse, error)
+
+	// UptimeCreateWithResponse performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	UptimeCreateWithResponse(ctx context.Context, projectId int32, body UptimeCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*UptimeCreateResponse, error)
+
+	// UptimeDeleteWithResponse performs a DELETE /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeDelete` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	UptimeDeleteWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*UptimeDeleteResponse, error)
+
+	// UptimeGetWithResponse performs a GET /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeGet` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	UptimeGetWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*UptimeGetResponse, error)
+
+	// UptimeUpdateWithBodyWithResponse performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	UptimeUpdateWithBodyWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UptimeUpdateResponse, error)
+
+	// UptimeUpdateWithResponse performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	UptimeUpdateWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body UptimeUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*UptimeUpdateResponse, error)
 
 	// RolesListWithResponse performs a GET /api/roles (the `RolesList` operationId) request.
 	//
@@ -5625,6 +6080,261 @@ func (r MonitorsUpdateResponse) ContentType() string {
 	return ""
 }
 
+type UptimeCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *UptimeMonitorResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r UptimeCreateResponse) GetJSON201() *UptimeMonitorResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UptimeCreateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UptimeCreateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UptimeCreateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UptimeCreateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UptimeCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UptimeCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UptimeCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UptimeCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UptimeDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UptimeDeleteResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UptimeDeleteResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UptimeDeleteResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UptimeDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UptimeDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UptimeDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UptimeDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UptimeGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UptimeMonitorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UptimeGetResponse) GetJSON200() *UptimeMonitorResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UptimeGetResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UptimeGetResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UptimeGetResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UptimeGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UptimeGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UptimeGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UptimeGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UptimeUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UptimeMonitorResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UptimeUpdateResponse) GetJSON200() *UptimeMonitorResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UptimeUpdateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UptimeUpdateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UptimeUpdateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UptimeUpdateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UptimeUpdateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UptimeUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UptimeUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UptimeUpdateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type RolesListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -6914,6 +7624,72 @@ func (c *ClientWithResponses) MonitorsUpdateWithResponse(ctx context.Context, pr
 		return nil, err
 	}
 	return ParseMonitorsUpdateResponse(rsp)
+}
+
+// UptimeCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UptimeCreateWithBodyWithResponse(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UptimeCreateResponse, error) {
+	rsp, err := c.UptimeCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUptimeCreateResponse(rsp)
+}
+
+// UptimeCreateWithResponse performs a POST /api/projects/{project_id}/uptime (the `UptimeCreate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UptimeCreateWithResponse(ctx context.Context, projectId int32, body UptimeCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*UptimeCreateResponse, error) {
+	rsp, err := c.UptimeCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUptimeCreateResponse(rsp)
+}
+
+// UptimeDeleteWithResponse performs a DELETE /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeDelete` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UptimeDeleteWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*UptimeDeleteResponse, error) {
+	rsp, err := c.UptimeDelete(ctx, projectId, monitorId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUptimeDeleteResponse(rsp)
+}
+
+// UptimeGetWithResponse performs a GET /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeGet` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UptimeGetWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*UptimeGetResponse, error) {
+	rsp, err := c.UptimeGet(ctx, projectId, monitorId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUptimeGetResponse(rsp)
+}
+
+// UptimeUpdateWithBodyWithResponse performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UptimeUpdateWithBodyWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UptimeUpdateResponse, error) {
+	rsp, err := c.UptimeUpdateWithBody(ctx, projectId, monitorId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUptimeUpdateResponse(rsp)
+}
+
+// UptimeUpdateWithResponse performs a PUT /api/projects/{project_id}/uptime/{monitor_id} (the `UptimeUpdate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UptimeUpdateWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body UptimeUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*UptimeUpdateResponse, error) {
+	rsp, err := c.UptimeUpdate(ctx, projectId, monitorId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUptimeUpdateResponse(rsp)
 }
 
 // RolesListWithResponse performs a GET /api/roles (the `RolesList` operationId) request.
@@ -8255,6 +9031,204 @@ func ParseMonitorsUpdateResponse(rsp *http.Response) (*MonitorsUpdateResponse, e
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUptimeCreateResponse parses an HTTP response from a UptimeCreateWithResponse call
+func ParseUptimeCreateResponse(rsp *http.Response) (*UptimeCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UptimeCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest UptimeMonitorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUptimeDeleteResponse parses an HTTP response from a UptimeDeleteWithResponse call
+func ParseUptimeDeleteResponse(rsp *http.Response) (*UptimeDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UptimeDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUptimeGetResponse parses an HTTP response from a UptimeGetWithResponse call
+func ParseUptimeGetResponse(rsp *http.Response) (*UptimeGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UptimeGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UptimeMonitorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUptimeUpdateResponse parses an HTTP response from a UptimeUpdateWithResponse call
+func ParseUptimeUpdateResponse(rsp *http.Response) (*UptimeUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UptimeUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UptimeMonitorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse

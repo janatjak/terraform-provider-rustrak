@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -275,7 +274,7 @@ func (r *channelResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	plan, config, ok := planAndConfig(ctx, req.Plan, req.Config, &resp.Diagnostics)
+	plan, config, ok := common.PlanAndConfig[resourceModel](ctx, req.Plan, req.Config, &resp.Diagnostics)
 	if !ok {
 		return
 	}
@@ -342,7 +341,7 @@ func (r *channelResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	plan, config, ok := planAndConfig(ctx, req.Plan, req.Config, &resp.Diagnostics)
+	plan, config, ok := common.PlanAndConfig[resourceModel](ctx, req.Plan, req.Config, &resp.Diagnostics)
 	if !ok {
 		return
 	}
@@ -401,22 +400,6 @@ func (r *channelResource) Delete(ctx context.Context, req resource.DeleteRequest
 // through the resource identity. Secrets cannot be imported.
 func (r *channelResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	common.ImportByID(ctx, "an alert channel", req, resp)
-}
-
-// planAndConfig reads the plan and, for the write-only secrets that a plan
-// never holds, the configuration.
-func planAndConfig(ctx context.Context, plan, config common.Reader, diags *diag.Diagnostics) (resourceModel, resourceModel, bool) {
-	var planned, configured resourceModel
-
-	if !common.Append(diags, plan.Get(ctx, &planned)) {
-		return planned, configured, false
-	}
-
-	if !common.Append(diags, config.Get(ctx, &configured)) {
-		return planned, configured, false
-	}
-
-	return planned, configured, true
 }
 
 // describe turns an API error into a diagnostic detail, with a hint for the

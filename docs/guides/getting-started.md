@@ -2,7 +2,7 @@
 page_title: "Getting started with a self-hosted Rustrak"
 subcategory: ""
 description: |-
-  Give the provider an API token, set up projects, alerting, cron monitors, retention and tokens for other tools, and avoid fighting rustrak.toml.
+  Give the provider an API token, set up projects, alerting, cron and uptime monitors, retention and tokens for other tools, and avoid fighting rustrak.toml.
 ---
 
 # Getting started with a self-hosted Rustrak
@@ -29,6 +29,7 @@ Rustrak grants permissions per resource and action (`<resource>:<action>`). What
 | `rustrak_alert_channel` | `integrations:read`, `integrations:create`, `integrations:update`, `integrations:delete` |
 | `rustrak_alert_rule` | `alert-rules:*` on the project; a routing URL other than the channel's own also needs `integrations:update` |
 | `rustrak_monitor` | `monitors:*` on the project |
+| `rustrak_uptime_monitor` | `uptime:*` on the project |
 | `rustrak_retention` | `storage:read` and `storage:update` |
 | `rustrak_role` | `roles:read`, `roles:create`, `roles:update`, `roles:delete`, plus every permission the role gives or takes away |
 | `rustrak_project_member` | `project-members:read` and `project-members:update` on the project, plus every permission of the roles it gives or takes away; a token cannot change its own user's roles |
@@ -135,6 +136,8 @@ Alert channel secrets (webhook signing secrets and headers, SMTP passwords, Slac
 
 - To rotate a secret, change its value and `secrets_wo_version`.
 - To remove a secret, delete it from the configuration and change `secrets_wo_version`.
+
+Uptime monitor request headers (`headers_wo`) work the same way with `headers_wo_version`. They are also sent when the monitor's URL moves to another scheme, host or port: Rustrak does not carry stored headers to another origin.
 
 To hand a secret to the application that verifies webhook signatures, generate it in the configuration and output its source, not the channel attribute (which is always null in state):
 
