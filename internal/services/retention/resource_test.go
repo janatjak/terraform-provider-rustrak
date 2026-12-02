@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+	"github.com/oapi-codegen/nullable"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
 	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
@@ -46,21 +47,31 @@ resource "rustrak_retention" "test" {
   events_days       = 90
   transactions_days = 30
   logs_days         = 14
+  uptime_days       = 21
+  crons_days        = 60
   frequency         = "weekly"
   hour              = 4
   weekday           = 6
 
   project_overrides = [
-    { project_id = rustrak_project.test.id, events_days = 365 },
+    { project_id = rustrak_project.test.id, events_days = 365, crons_days = 7 },
   ]
 }
 `,
 			ConfigStateChecks: []statecheck.StateCheck{
 				expectAttribute(tfjsonpath.New("id"), knownvalue.StringExact("retention")),
 				expectAttribute(tfjsonpath.New("events_days"), knownvalue.Int64Exact(90)),
+				expectAttribute(tfjsonpath.New("uptime_days"), knownvalue.Int64Exact(21)),
+				expectAttribute(tfjsonpath.New("crons_days"), knownvalue.Int64Exact(60)),
 				expectAttribute(tfjsonpath.New("frequency"), knownvalue.StringExact("weekly")),
 				expectAttribute(tfjsonpath.New("weekday"), knownvalue.Int64Exact(6)),
-				expectAttribute(tfjsonpath.New("project_overrides"), knownvalue.SetSizeExact(1)),
+				expectAttribute(tfjsonpath.New("project_overrides"), knownvalue.SetExact([]knownvalue.Check{
+					knownvalue.ObjectPartial(map[string]knownvalue.Check{
+						"events_days": knownvalue.Int64Exact(365),
+						"uptime_days": knownvalue.Null(),
+						"crons_days":  knownvalue.Int64Exact(7),
+					}),
+				})),
 			},
 			Check: expectPluginWindow(t, 30),
 		},
@@ -72,6 +83,8 @@ resource "rustrak_retention" "test" {}
 			ConfigStateChecks: []statecheck.StateCheck{
 				expectAttribute(tfjsonpath.New("events_days"), knownvalue.Null()),
 				expectAttribute(tfjsonpath.New("logs_days"), knownvalue.Null()),
+				expectAttribute(tfjsonpath.New("uptime_days"), knownvalue.Null()),
+				expectAttribute(tfjsonpath.New("crons_days"), knownvalue.Null()),
 				expectAttribute(tfjsonpath.New("frequency"), knownvalue.StringExact("daily")),
 				expectAttribute(tfjsonpath.New("hour"), knownvalue.Int64Exact(3)),
 				expectAttribute(tfjsonpath.New("project_overrides"), knownvalue.SetSizeExact(0)),
@@ -150,6 +163,15 @@ func expectDefaultsRestored(t *testing.T) resource.TestCheckFunc {
 	}
 }
 
+// forever reports whether no window deletes anything.
 func forever(windows rustrakapi.RetentionWindows) bool {
-	return !windows.EventsDays.IsSpecified() || windows.EventsDays.IsNull()
+	for _, days := range []nullable.Nullable[int64]{
+		windows.EventsDays, windows.TransactionsDays, windows.LogsDays, windows.UptimeDays, windows.CronsDays,
+	} {
+		if days.IsSpecified() && !days.IsNull() {
+			return false
+		}
+	}
+
+	return true
 }

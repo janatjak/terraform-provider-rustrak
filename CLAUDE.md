@@ -10,7 +10,7 @@ OpenTofu/Terraform provider for [Rustrak](https://github.com/rustrak/rustrak), a
 
 ## Hard constraints
 
-- Minimum versions: OpenTofu 1.12, Terraform 1.12, Rustrak 0.36.1 (the first release that never returns alert channel secrets).
+- Minimum versions: OpenTofu 1.12, Terraform 1.12, Rustrak 0.37.0 (the first release with uptime and cron check-in retention windows, which a client generated from an older spec would reset).
 - Use only provider features OpenTofu actually calls: protocol 6, resource identity, write-only attributes, ephemeral resources, provider-defined functions, `MoveResourceState`. **Never** list resources, actions, deferred actions or `provider_meta`: OpenTofu ignores them.
 - `terraform-plugin-framework` only. No `terraform-plugin-sdk/v2` (golangci `depguard` blocks it) and no HashiCorp codegen (`terraform-plugin-codegen-*`, tech preview).
 - Nested attributes (`webhook = { … }`), not blocks.
@@ -24,7 +24,7 @@ OpenTofu/Terraform provider for [Rustrak](https://github.com/rustrak/rustrak), a
 
 - `make build`, `make lint` (root and `tools/` modules), `make fmt` (gofumpt + gci via `golangci-lint fmt`, `tofu fmt` for examples)
 - `make test`: unit tests. Provider-level unit tests (`internal/provider`) start the provider through `tofu` against an `httptest` fake, so a CLI must be on PATH; the Makefile exports `TF_ACC_TERRAFORM_PATH` and friends for OpenTofu.
-- `make rustrak-up` / `make rustrak-down`: disposable Rustrak (`docker-compose.test.yml`, port 18080, `RUSTRAK_VERSION` selects the image tag, default `v0.36.1`). The Makefile exports the matching `RUSTRAK_ENDPOINT` and `RUSTRAK_TOKEN`.
+- `make rustrak-up` / `make rustrak-down`: disposable Rustrak (`docker-compose.test.yml`, port 18080, `RUSTRAK_VERSION` selects the image tag, default `v0.37.0`). The Makefile exports the matching `RUSTRAK_ENDPOINT` and `RUSTRAK_TOKEN`.
 - `make testacc` (= `testacc-tofu`) and `make testacc-terraform`: acceptance tests against that container.
 - Single test: `make testacc-tofu` passes extra flags poorly; run `go test ./internal/services/<pkg> -run TestAccName -v` with `TF_ACC=1` and the env vars from the Makefile (README shows the full line).
 - `make generate`: `api-generate` (download pinned spec, verify checksum, strip prose with `tools/specstrip`, run oapi-codegen) and `docs` (`scripts/docs.sh`: dumps the schema through `tofu providers schema -json` with a dev override, then tfplugindocs). CI fails if the committed output differs.
@@ -55,13 +55,13 @@ Readable, cleanly structured code is a requirement, not a preference. `make lint
 
 ## Rustrak API behaviour the provider must handle
 
-Verified against the server source (`apps/server/src/models`, `apps/server/src/routes` in rustrak/rustrak, v0.36.1). The OpenAPI spec alone is not enough for these:
+Verified against the server source (`apps/server/src/models`, `apps/server/src/routes` in rustrak/rustrak, v0.37.0). The OpenAPI spec alone is not enough for these:
 
 - **Create accepts fewer fields than update.** Project rate limits, `resolve_age` and `disabled_products`, alert rule `is_enabled` and monitor `is_muted` are update-only. `Create` does POST then PATCH; if the PATCH fails, delete the new object and return the error without saving state (saving state with an error taints it, and `deletion_protection` would then block the replace).
 - **PATCH null semantics differ per field.** Project `rate_limit_per_minute`, `rate_limit_per_hour`, `resolve_age`: absent = unchanged, `null` = cleared. Project `slug` and `platform`: `null` = unchanged, so they cannot be cleared and are optional + computed (the server also auto-assigns `platform` from the first event).
 - **Masked secrets.** Alert channel credentials come back in full only with `integrations:update`; otherwise every string is `****`. The Slack bot token is always `xoxb-****`. Never write masked values to state; keep the prior value.
 - **Untyped objects in the spec.** `credentials`, `conditions` and `routing_override` are plain `object`. Their real shapes are in `models/alert.rs`: `WebhookConfig`, `CustomWebhookConfig`, `EmailConfig`, `SlackConfig` (tagged by `method`: `webhook` | `bot_token`), `RuleConditions`, `{Slack,Email,Webhook}RoutingOverride`.
-- **Retention is one whole object.** `PUT /api/storage/retention` replaces everything including `plugins`, so do read-modify-write. A `None` day count means keep forever.
+- **Retention is one whole object.** `PUT /api/storage/retention` replaces everything including `plugins`, so do read-modify-write. A `None` day count means keep forever, and so does a window left out of the body: when Rustrak adds a kind of data, a provider that does not send its window resets it on every apply.
 - **No single-item GET** for roles, project members, team members or invitations: read through the list endpoint.
 - **Immutable:** alert channel type, monitor slug, API tokens (no update endpoint; the token value is returned only on create).
 - `dsn` and `sentry_key` are `null` without the `client-keys:read` permission.
@@ -72,8 +72,8 @@ Verified against the server source (`apps/server/src/models`, `apps/server/src/r
 - **Monitors**: an update keeps any config field left out, so send them all; values outside the ranges are clamped, so validate the ranges client-side. Rules and monitors are addressed by project ID plus rule ID or slug.
 - **Retention**: an override replaces the defaults whole (a missing window means forever); `plugins` is not managed and must be carried over on every PUT.
 - **Access**: a role assignment is on one project or on every project (`project_id` null). `rustrak_project_member` owns only the per-project ones; the members list marks the others `inherited`. `PUT /api/users/{id}/assignments` replaces everything a user holds, which is why the provider does not use it.
-- **Permissions** support only some actions per resource (`common.permissionActions`, from `models/rbac.rs`); Rustrak stores other combinations but ignores them. Seeing a project needs no permission.
-- **Who can do what**: API tokens can only be created from a signed-in session (so there is no token resource), invitations need a token that belongs to a user (the bootstrap token belongs to nobody), and a permission its resource does not support is silently dropped from a role but refused for a token with a misleading 403 ("You cannot grant permissions you do not hold"). Tests get user-owned tokens, full or restricted, by signing in as the container's owner (`RUSTRAK_ACC_OWNER`, `acctest.OwnerToken`, `acctest.RestrictedToken`).
+- **Permissions** support only some actions per resource (`common.permissionActions`, from `models/rbac.rs`); Rustrak refuses other combinations with a 400, and `common.PermissionValidator` reports them at plan time. Seeing a project needs no permission.
+- **Who can do what**: API tokens are created from a signed-in session or by a token holding `api-tokens:create`; a token created by a token never holds more than its creator, inherits what it leaves out, belongs to the creator's user and is revoked with it. Invitations need a token that belongs to a user (the bootstrap token belongs to nobody). Tests get user-owned tokens, full or restricted, by signing in as the container's owner (`RUSTRAK_ACC_OWNER`, `acctest.OwnerToken`, `acctest.RestrictedToken`).
 - **Invitations**: the list holds every status; only a pending one can be revoked; an accepted one must never leave state, or the next apply re-invites a real person.
 
 ## Testing with OpenTofu

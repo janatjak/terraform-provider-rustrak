@@ -296,6 +296,7 @@ const (
 	ResourceSourceMaps     Resource = "source-maps"
 	ResourceStorage        Resource = "storage"
 	ResourceTelemetry      Resource = "telemetry"
+	ResourceUptime         Resource = "uptime"
 	ResourceUsers          Resource = "users"
 )
 
@@ -343,6 +344,8 @@ func (e Resource) Valid() bool {
 	case ResourceStorage:
 		return true
 	case ResourceTelemetry:
+		return true
+	case ResourceUptime:
 		return true
 	case ResourceUsers:
 		return true
@@ -502,6 +505,7 @@ type AuthTokenResponse struct {
 	ExpiresAt         nullable.Nullable[time.Time]    `json:"expires_at"`
 	Id                int32                           `json:"id"`
 	LastUsedAt        nullable.Nullable[time.Time]    `json:"last_used_at"`
+	ParentTokenId     nullable.Nullable[int32]        `json:"parent_token_id"`
 	Permissions       nullable.Nullable[[]Permission] `json:"permissions"`
 	PluginPermissions []PluginGrant                   `json:"plugin_permissions"`
 	ProjectIds        nullable.Nullable[[]int32]      `json:"project_ids"`
@@ -525,6 +529,7 @@ type CheckInStatus string
 
 // CleanupCounts defines model for CleanupCounts.
 type CleanupCounts struct {
+	CronCheckins  int64 `json:"cron_checkins"`
 	Events        int64 `json:"events"`
 	IssuesRemoved int64 `json:"issues_removed"`
 	Logs          int64 `json:"logs"`
@@ -532,6 +537,7 @@ type CleanupCounts struct {
 	SourceMaps    int64 `json:"source_maps"`
 	Spans         int64 `json:"spans"`
 	Transactions  int64 `json:"transactions"`
+	UptimeChecks  int64 `json:"uptime_checks"`
 }
 
 // CleanupFrequency defines model for CleanupFrequency.
@@ -751,10 +757,12 @@ type ProjectResponse struct {
 
 // ProjectRetention defines model for ProjectRetention.
 type ProjectRetention struct {
+	CronsDays        nullable.Nullable[int64] `json:"crons_days"`
 	EventsDays       nullable.Nullable[int64] `json:"events_days"`
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
 	ProjectId        int32                    `json:"project_id"`
 	TransactionsDays nullable.Nullable[int64] `json:"transactions_days"`
+	UptimeDays       nullable.Nullable[int64] `json:"uptime_days"`
 }
 
 // ProjectSort defines model for ProjectSort.
@@ -794,9 +802,11 @@ type RetentionSettings struct {
 
 // RetentionWindows defines model for RetentionWindows.
 type RetentionWindows struct {
+	CronsDays        nullable.Nullable[int64] `json:"crons_days"`
 	EventsDays       nullable.Nullable[int64] `json:"events_days"`
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
 	TransactionsDays nullable.Nullable[int64] `json:"transactions_days"`
+	UptimeDays       nullable.Nullable[int64] `json:"uptime_days"`
 }
 
 // Role defines model for Role.

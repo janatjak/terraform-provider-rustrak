@@ -57,11 +57,12 @@ resource "rustrak_role" "test" {
 			Config: fmt.Sprintf(`
 resource "rustrak_role" "test" {
   name        = "%s-triage"
-  description = "Triages issues and manages alert rules"
+  description = "Triages issues and manages alerting"
 
   permissions = [
     { resource = "issues", action = "read" },
     { resource = "alert-rules", action = "update" },
+    { resource = "uptime", action = "update" },
   ]
 }
 `, name),
@@ -73,6 +74,7 @@ resource "rustrak_role" "test" {
 				expectAttribute("permissions", knownvalue.SetExact([]knownvalue.Check{
 					permission("issues", "read"),
 					permission("alert-rules", "update"),
+					permission("uptime", "update"),
 				})),
 			},
 		},

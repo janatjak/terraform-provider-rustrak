@@ -68,7 +68,7 @@ func OwnerClient(t *testing.T) *client.Client {
 // RestrictedToken returns a token of the instance's owner that holds only
 // permissions, on projectIDs, for tests of what the provider does with less
 // access. Every permission must be one its resource supports: Rustrak
-// refuses any other with "You cannot grant permissions you do not hold".
+// refuses any other.
 func RestrictedToken(t *testing.T, permissions []rustrakapi.Permission, projectIDs []int32) string {
 	t.Helper()
 	requireInstance(t)
@@ -114,8 +114,9 @@ func createOwnerToken(ctx context.Context) (string, error) {
 	})
 }
 
-// signIn starts a session the way the dashboard does. Rustrak creates API
-// tokens only from a signed-in session.
+// signIn starts a session the way the dashboard does. A token created there
+// belongs to the owner; one the bootstrap token created would belong to
+// nobody, like the bootstrap token itself.
 func signIn(ctx context.Context, email, password string) (*rustrakapi.ClientWithResponses, error) {
 	jar, err := cookiejar.New(nil)
 	if err != nil {
