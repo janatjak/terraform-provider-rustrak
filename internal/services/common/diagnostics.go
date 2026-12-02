@@ -25,3 +25,19 @@ func Append(diags *diag.Diagnostics, more diag.Diagnostics) bool {
 
 	return !diags.HasError()
 }
+
+// PlanAndConfig reads the plan and, for the write-only attributes that a plan
+// never holds, the configuration.
+func PlanAndConfig[T any](ctx context.Context, plan, config Reader, diags *diag.Diagnostics) (T, T, bool) {
+	var planned, configured T
+
+	if !Append(diags, plan.Get(ctx, &planned)) {
+		return planned, configured, false
+	}
+
+	if !Append(diags, config.Get(ctx, &configured)) {
+		return planned, configured, false
+	}
+
+	return planned, configured, true
+}

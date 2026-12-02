@@ -30,6 +30,10 @@ output-options:
     - monitors.get
     - monitors.update
     - monitors.delete
+    - uptime.create
+    - uptime.get
+    - uptime.update
+    - uptime.delete
     - storage.getRetention
     - storage.updateRetention
     - roles.list

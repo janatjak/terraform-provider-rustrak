@@ -29,6 +29,7 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/role"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/server"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/teammember"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/uptimemonitor"
 )
 
 // Environment variables read when the provider block leaves the matching
@@ -161,6 +162,7 @@ func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resourc
 		projectmember.NewResource,
 		retention.NewResource,
 		role.NewResource,
+		uptimemonitor.NewResource,
 	}
 }
 

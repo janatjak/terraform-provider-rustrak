@@ -1,0 +1,3 @@
+kind: Added
+body: '`rustrak_uptime_monitor` resource: Rustrak requests a URL on an interval and opens an issue when it stops answering. Request headers are write-only. Requires Rustrak 0.37.0.'
+time: 2026-12-02T23:00:00.000000+01:00
