@@ -315,6 +315,10 @@ func TestAccAlertChannelResource_validation(t *testing.T) {
 			body:  `slack_webhook = { webhook_url = "https://example.com/hook" }`,
 			error: "must be an https://hooks.slack.com/ URL",
 		},
+		"slack bot token of another kind": {
+			body:  `slack_bot = { token_wo = "xoxp-user-token", channel = "#alerts" }`,
+			error: "must start with xoxb-",
+		},
 		"webhook url without scheme": {
 			body:  `webhook = { url = "example.com" }`,
 			error: "must be an http:// or https:// URL",

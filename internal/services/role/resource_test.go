@@ -4,6 +4,7 @@ package role_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/compare"
@@ -135,6 +136,43 @@ data "rustrak_role" "by_name" {
 				statecheck.ExpectKnownValue("data.rustrak_role.by_name", tfjsonpath.New("permissions"),
 					knownvalue.SetExact([]knownvalue.Check{permission("logs", "read")})),
 			},
+		},
+	))
+}
+
+// Rustrak counts the characters of a name, not its bytes.
+func TestAccRoleResource_multibyteName(t *testing.T) {
+	prefix := acctest.RandomName() + "-"
+	name := prefix + strings.Repeat("č", 100-len(prefix))
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+resource "rustrak_role" "test" {
+  name        = %q
+  permissions = [{ resource = "issues", action = "read" }]
+}
+`, name),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("name", knownvalue.StringExact(name)),
+			},
+		},
+	))
+}
+
+// Rustrak trims a role name, so one with surrounding whitespace would come
+// back different from the configuration.
+func TestAccRoleResource_nameWithWhitespace(t *testing.T) {
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: `
+resource "rustrak_role" "test" {
+  name        = "viewer "
+  permissions = [{ resource = "issues", action = "read" }]
+}
+`,
+			PlanOnly:    true,
+			ExpectError: acctest.ErrorPattern("must not start or end with whitespace"),
 		},
 	))
 }

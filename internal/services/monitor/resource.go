@@ -40,8 +40,11 @@ var (
 	_ resource.ResourceWithIdentity         = (*monitorResource)(nil)
 )
 
-// slugPattern matches slugs Rustrak stores unchanged.
-var slugPattern = regexp.MustCompile(`^[a-z0-9]+([_-][a-z0-9]+)*$`)
+// slugPattern matches the slugs Rustrak stores unchanged (slugify_monitor_slug
+// returns them as they are): lowercase letters, digits, underscores and
+// hyphens, never two hyphens in a row, starting and ending with a letter or
+// digit.
+var slugPattern = regexp.MustCompile(`^[a-z0-9](?:(?:-?[a-z0-9_])*-?[a-z0-9])?$`)
 
 var intervalUnits = []string{"minute", "hour", "day", "week", "month", "year"}
 
@@ -98,7 +101,8 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed: true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(maxSlugLength),
-					stringvalidator.RegexMatches(slugPattern, "must contain only lowercase letters, digits, hyphens and underscores"),
+					stringvalidator.RegexMatches(slugPattern, "must contain only lowercase letters, digits, hyphens and "+
+						"underscores, with no two hyphens in a row, and start and end with a letter or digit"),
 				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
@@ -108,7 +112,10 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Display name, up to 128 characters.",
 				Required:            true,
-				Validators:          []validator.String{stringvalidator.LengthBetween(1, maxNameLength)},
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthBetween(1, maxNameLength),
+					common.TrimmedValidator(),
+				},
 			},
 			"crontab": schema.StringAttribute{
 				MarkdownDescription: "Schedule as a five-field crontab or an alias such as `@daily`, read in " +
