@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -132,9 +133,10 @@ func channelsSchema() schema.SetNestedAttribute {
 	return schema.SetNestedAttribute{
 		MarkdownDescription: "Alert channels the rule notifies. Each entry can override the channel's routing for " +
 			"this rule; set the routing that matches the channel's type. Defaults to none.",
-		Optional: true,
-		Computed: true,
-		Default:  setdefault.StaticValue(types.SetValueMust(channelObjectType(), []attr.Value{})),
+		Optional:   true,
+		Computed:   true,
+		Default:    setdefault.StaticValue(types.SetValueMust(channelObjectType(), []attr.Value{})),
+		Validators: []validator.Set{uniqueChannels{}},
 		NestedObject: schema.NestedAttributeObject{
 			Attributes: map[string]schema.Attribute{
 				"channel_id": schema.Int64Attribute{
@@ -195,9 +197,12 @@ func channelsSchema() schema.SetNestedAttribute {
 							},
 						},
 						"extra_headers": schema.MapAttribute{
-							MarkdownDescription: "Headers added to the channel's own.",
-							ElementType:         types.StringType,
-							Optional:            true,
+							MarkdownDescription: "Headers added to the channel's own. Rustrak returns them as " +
+								"they are, so they are kept in state, marked sensitive.",
+							ElementType: types.StringType,
+							Optional:    true,
+							Sensitive:   true,
+							Validators:  []validator.Map{mapvalidator.SizeAtLeast(1)},
 						},
 					},
 				},
