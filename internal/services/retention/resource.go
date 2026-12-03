@@ -22,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 )
 
@@ -60,7 +61,9 @@ func (r *retentionResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 		MarkdownDescription: "How long the instance keeps each kind of data, by default and per project, and when " +
 			"the cleanup that enforces it runs. An instance has exactly one set of retention settings: declare " +
 			"this resource once. Creating it overwrites the current settings; destroying it restores Rustrak's " +
-			"default of keeping everything forever. Plugin retention is left as it is. Needs the `storage` permissions.",
+			"default of keeping everything forever. Plugin retention is left as it is, and so are windows of kinds " +
+			"of data a newer Rustrak added: they keep their values through every apply and destroy, but a new " +
+			"override keeps those kinds forever. Needs the `storage` permissions.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Always `" + resourceID + "`.",
@@ -183,13 +186,7 @@ func (r *retentionResource) Delete(ctx context.Context, _ resource.DeleteRequest
 		return
 	}
 
-	current, err := r.client.GetRetention(ctx)
-	if err != nil {
-		resp.Diagnostics.AddError("Unable to read "+errorSummary, err.Error())
-		return
-	}
-
-	if _, err := r.client.UpdateRetention(ctx, defaults(current)); err != nil {
+	if _, err := r.store(ctx, defaults()); err != nil {
 		resp.Diagnostics.AddError("Unable to restore the default "+errorSummary, err.Error())
 	}
 }
@@ -199,21 +196,13 @@ func (r *retentionResource) ImportState(ctx context.Context, _ resource.ImportSt
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), resourceID)...)
 }
 
-// apply stores the planned settings with a read-modify-write: Rustrak
-// replaces the settings whole, and the plugin windows this resource does
-// not manage must survive.
+// apply stores the planned settings.
 func (r *retentionResource) apply(ctx context.Context, plan resourceModel, state *tfsdk.State, diags *diag.Diagnostics) {
 	if !common.RequireClient(r.client, diags) {
 		return
 	}
 
-	current, err := r.client.GetRetention(ctx)
-	if err != nil {
-		diags.AddError("Unable to read "+errorSummary, err.Error())
-		return
-	}
-
-	stored, err := r.client.UpdateRetention(ctx, settings(plan, current))
+	stored, err := r.store(ctx, settings(plan))
 	if err != nil {
 		diags.AddError("Unable to update "+errorSummary, err.Error())
 		return
@@ -221,4 +210,21 @@ func (r *retentionResource) apply(ctx context.Context, plan resourceModel, state
 
 	plan.readFrom(stored)
 	diags.Append(state.Set(ctx, plan)...)
+}
+
+// store replaces the settings with planned laid over the stored ones, a
+// read-modify-write: Rustrak replaces the settings whole, and what this
+// resource does not manage must survive.
+func (r *retentionResource) store(ctx context.Context, planned rustrakapi.RetentionSettings) (*rustrakapi.RetentionSettings, error) {
+	current, err := r.client.GetRetentionObject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	body, err := merged(current, planned)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.client.ReplaceRetention(ctx, body)
 }

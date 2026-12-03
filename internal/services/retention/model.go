@@ -4,6 +4,8 @@
 package retention
 
 import (
+	"slices"
+
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
@@ -42,9 +44,12 @@ type overrideModel struct {
 	CronsDays        types.Int64 `tfsdk:"crons_days"`
 }
 
-// settings builds the settings to store from the plan. Plugin windows are
-// not managed here, so the current ones are kept.
-func settings(plan resourceModel, current *rustrakapi.RetentionSettings) rustrakapi.RetentionSettings {
+// windowKeys are the retention windows this provider version manages.
+// Rustrak reads a window left out of a request as "keep forever".
+var windowKeys = []string{"events_days", "transactions_days", "logs_days", "uptime_days", "crons_days"}
+
+// settings builds the settings to store from the plan.
+func settings(plan resourceModel) rustrakapi.RetentionSettings {
 	overrides := make([]rustrakapi.ProjectRetention, 0, len(plan.ProjectOverrides))
 	for _, override := range plan.ProjectOverrides {
 		overrides = append(overrides, rustrakapi.ProjectRetention{
@@ -69,12 +74,12 @@ func settings(plan resourceModel, current *rustrakapi.RetentionSettings) rustrak
 		Frequency: rustrakapi.CleanupFrequency(plan.Frequency.ValueString()),
 		Hour:      int32(plan.Hour.ValueInt64()),
 		Weekday:   int32(plan.Weekday.ValueInt64()),
-		Plugins:   current.Plugins,
 	}
 }
 
-// defaults are Rustrak's own settings, with the current plugin windows.
-func defaults(current *rustrakapi.RetentionSettings) rustrakapi.RetentionSettings {
+// defaults are Rustrak's own settings: everything this resource manages
+// kept forever, cleanup daily at 03:00 UTC.
+func defaults() rustrakapi.RetentionSettings {
 	forever := types.Int64Null()
 
 	return settings(resourceModel{
@@ -86,7 +91,54 @@ func defaults(current *rustrakapi.RetentionSettings) rustrakapi.RetentionSetting
 		Frequency:        types.StringValue(string(defaultFrequency)),
 		Hour:             types.Int64Value(defaultHour),
 		Weekday:          types.Int64Value(defaultWeekday),
-	}, current)
+	})
+}
+
+// merged lays planned over the stored settings. Rustrak replaces the
+// settings whole, so what this resource does not manage keeps its stored
+// value: the plugin windows, and windows a newer Rustrak added. Overrides
+// are matched by project; one the plan leaves out is removed whole, and a
+// new one has only the windows this resource manages.
+func merged(stored map[string]any, planned rustrakapi.RetentionSettings) (map[string]any, error) {
+	plannedObject, err := common.ToObject(planned)
+	if err != nil {
+		return nil, err
+	}
+
+	result := common.MergeObject(stored, plannedObject, "frequency", "hour", "weekday")
+	result["defaults"] = common.MergeObject(object(stored["defaults"]), object(plannedObject["defaults"]), windowKeys...)
+	result["overrides"] = mergedOverrides(list(stored["overrides"]), list(plannedObject["overrides"]))
+
+	return result, nil
+}
+
+func mergedOverrides(stored, planned []any) []any {
+	storedByProject := make(map[any]map[string]any, len(stored))
+	for _, override := range stored {
+		storedByProject[object(override)["project_id"]] = object(override)
+	}
+
+	keys := slices.Concat(windowKeys, []string{"project_id"})
+
+	result := make([]any, 0, len(planned))
+	for _, override := range planned {
+		plannedOverride := object(override)
+		result = append(result, common.MergeObject(storedByProject[plannedOverride["project_id"]], plannedOverride, keys...))
+	}
+
+	return result
+}
+
+// object is value as a JSON object, or nil when it is not one.
+func object(value any) map[string]any {
+	result, _ := value.(map[string]any)
+	return result
+}
+
+// list is value as a JSON array, or nil when it is not one.
+func list(value any) []any {
+	result, _ := value.([]any)
+	return result
 }
 
 // readFrom copies stored settings into m.
