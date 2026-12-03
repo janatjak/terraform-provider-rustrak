@@ -58,7 +58,9 @@ func (r *channelResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom " +
 			"body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the " +
-			"channels they notify. Managing channels needs the `integrations` permissions.\n\n" +
+			"channels they notify. Managing channels needs the `integrations` permissions. Without " +
+			"`integrations:update`, Rustrak masks every setting of a channel: the provider then keeps the " +
+			"configured ones without checking them for changes, and importing a channel is refused.\n\n" +
 			"Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): " +
 			"they are never stored in state and the provider never reads them back. They are sent when the channel " +
 			"is created and whenever `secrets_wo_version` changes; any other update leaves the stored secrets as " +

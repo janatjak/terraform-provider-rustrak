@@ -7,6 +7,7 @@ package alertchannel
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -92,6 +93,9 @@ const (
 	slackMethodWebhook  = "webhook"
 	slackMethodBotToken = "bot_token"
 )
+
+// secretMask is what Rustrak returns in place of a value it does not show.
+const secretMask = "****"
 
 // providerType returns the Rustrak provider type the model describes, or ""
 // when no channel kind is set.
@@ -230,7 +234,8 @@ func webhookFromPlan(ctx context.Context, url, template, secret types.String, he
 
 // readFrom copies an alert channel returned by the API into m. Secrets are
 // never read back: Rustrak masks them, and write-only attributes stay null
-// in state.
+// in state. Settings masked whole are not read either: m keeps the ones it
+// has.
 func (m *resourceModel) readFrom(channel *rustrakapi.AlertIntegration) diag.Diagnostics {
 	var diags diag.Diagnostics
 
@@ -238,10 +243,8 @@ func (m *resourceModel) readFrom(channel *rustrakapi.AlertIntegration) diag.Diag
 	m.Name = types.StringValue(channel.Name)
 	m.Enabled = types.BoolValue(channel.IsEnabled)
 
-	// A token without integrations:read gets no credentials at all; keep
-	// what the state already has.
-	if len(channel.Credentials) == 0 {
-		return diags
+	if masked(channel.ProviderType, channel.Credentials) {
+		return m.keepMaskedSettings(channel.Id)
 	}
 
 	if err := m.readCredentials(channel.ProviderType, channel.Credentials); err != nil {
@@ -249,6 +252,44 @@ func (m *resourceModel) readFrom(channel *rustrakapi.AlertIntegration) diag.Diag
 	}
 
 	return diags
+}
+
+// keepMaskedSettings keeps the settings m already has, which is all a
+// channel's masked settings allow. An import has none to keep.
+func (m *resourceModel) keepMaskedSettings(id int32) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	if m.providerType() == "" {
+		diags.AddError("Unable to read the alert channel settings",
+			fmt.Sprintf("Rustrak masks the settings of channel %d for a token without integrations:update. "+
+				"Import the channel with a token that holds it.", id))
+
+		return diags
+	}
+
+	diags.AddWarning("Alert channel settings not checked",
+		fmt.Sprintf("Rustrak masks the settings of channel %d for a token without integrations:update, so "+
+			"changes made to them outside Terraform are not detected.", id))
+
+	return diags
+}
+
+// masked reports whether Rustrak masked a channel's settings whole, as it
+// does for a token without integrations:update: then every string is the
+// mask, not only the secrets. Only settings that are not secrets tell; a
+// webhook without a URL has none and has nothing to read either.
+func masked(providerType rustrakapi.ProviderType, credentials map[string]any) bool {
+	for key, value := range credentials {
+		if slices.Contains(secretKeys[providerType], key) {
+			continue
+		}
+
+		if value == secretMask {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (m *resourceModel) readCredentials(providerType rustrakapi.ProviderType, object map[string]any) error {

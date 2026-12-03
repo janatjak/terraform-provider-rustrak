@@ -2,13 +2,13 @@
 page_title: "rustrak_alert_channel Resource - Rustrak"
 subcategory: ""
 description: |-
-  An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the integrations permissions.
+  An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the integrations permissions. Without integrations:update, Rustrak masks every setting of a channel: the provider then keeps the configured ones without checking them for changes, and importing a channel is refused.
   Secrets are write-only attributes https://opentofu.org/docs/language/ephemerality/write-only-attributes/: they are never stored in state and the provider never reads them back. They are sent when the channel is created and whenever secrets_wo_version changes; any other update leaves the stored secrets as they are. To rotate a secret, change it and secrets_wo_version; to remove one, delete it from the configuration and change secrets_wo_version.
 ---
 
 # rustrak_alert_channel (Resource)
 
-An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the `integrations` permissions.
+An alert channel says how Rustrak delivers alerts: a webhook, a webhook with a custom body, email or Slack. Channels belong to the whole instance; alert rules of each project pick the channels they notify. Managing channels needs the `integrations` permissions. Without `integrations:update`, Rustrak masks every setting of a channel: the provider then keeps the configured ones without checking them for changes, and importing a channel is refused.
 
 Secrets are [write-only attributes](https://opentofu.org/docs/language/ephemerality/write-only-attributes/): they are never stored in state and the provider never reads them back. They are sent when the channel is created and whenever `secrets_wo_version` changes; any other update leaves the stored secrets as they are. To rotate a secret, change it and `secrets_wo_version`; to remove one, delete it from the configuration and change `secrets_wo_version`.
 
