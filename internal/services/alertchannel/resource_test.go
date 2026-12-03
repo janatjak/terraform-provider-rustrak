@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
 const address = "rustrak_alert_channel.test"
@@ -190,6 +191,59 @@ func TestAccAlertChannelResource_kinds(t *testing.T) {
 				expectAttribute(tfjsonpath.New("slack_webhook"), knownvalue.Null()),
 			},
 			Check: storedSecret(t, "token", "xoxb-test"),
+		},
+	))
+}
+
+// A token that may create and delete channels but not update them gets
+// every setting back as the mask. The resource keeps the configured settings
+// instead of storing the mask (a masked Slack method would turn a webhook
+// into a bot), and an import needs a token that sees them.
+func TestAccAlertChannelResource_withoutUpdatePermission(t *testing.T) {
+	name := acctest.RandomName()
+	restricted := acctest.RestrictedToken(t, []rustrakapi.Permission{
+		{Resource: rustrakapi.ResourceIntegrations, Action: rustrakapi.ActionRead},
+		{Resource: rustrakapi.ResourceIntegrations, Action: rustrakapi.ActionCreate},
+		{Resource: rustrakapi.ResourceIntegrations, Action: rustrakapi.ActionDelete},
+	}, nil)
+	channel := func(body string) string {
+		return fmt.Sprintf(`
+provider "rustrak" {
+  token = %q
+}
+
+resource "rustrak_alert_channel" "test" {
+  name = %q
+%s
+}
+`, restricted, name, body)
+	}
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: channel(`
+  webhook = {
+    url = "https://hooks.example.com/rustrak"
+  }`),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("webhook").AtMapKey("url"), knownvalue.StringExact("https://hooks.example.com/rustrak")),
+			},
+		},
+		resource.TestStep{
+			Config: channel(`
+  slack_webhook = {
+    webhook_url = "https://hooks.slack.com/services/T000/B000/XXXX"
+  }`),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("slack_webhook").AtMapKey("webhook_url"),
+					knownvalue.StringExact("https://hooks.slack.com/services/T000/B000/XXXX")),
+				expectAttribute(tfjsonpath.New("slack_bot"), knownvalue.Null()),
+			},
+		},
+		resource.TestStep{
+			ResourceName: address,
+			ImportState:  true,
+			ExpectError:  acctest.ErrorPattern("integrations:update"),
 		},
 	))
 }

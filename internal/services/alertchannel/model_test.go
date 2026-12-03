@@ -153,17 +153,118 @@ func TestReadFromNeverStoresSecrets(t *testing.T) {
 	}
 }
 
-func TestReadFromKeepsStateWithoutCredentials(t *testing.T) {
+func TestMasked(t *testing.T) {
 	t.Parallel()
 
-	model := resourceModel{Email: &emailModel{SMTPHost: types.StringValue("smtp.example.com")}}
-	channel := &rustrakapi.AlertIntegration{Id: 3, Name: "mail", ProviderType: rustrakapi.ProviderTypeEmail}
+	testCases := []struct {
+		name         string
+		providerType rustrakapi.ProviderType
+		credentials  map[string]any
+		want         bool
+	}{
+		{
+			name:         "webhook seen with integrations:update",
+			providerType: rustrakapi.ProviderTypeWebhook,
+			credentials:  map[string]any{"url": "https://example.com/hook", "secret": "****"},
+		},
+		{
+			name:         "webhook masked whole",
+			providerType: rustrakapi.ProviderTypeWebhook,
+			credentials:  map[string]any{"url": "****", "secret": "****"},
+			want:         true,
+		},
+		{
+			name:         "webhook without a URL has only secrets",
+			providerType: rustrakapi.ProviderTypeWebhook,
+			credentials:  map[string]any{"secret": "****", "headers": map[string]any{"Authorization": "****"}},
+		},
+		{
+			name:         "Slack method masked",
+			providerType: rustrakapi.ProviderTypeSlack,
+			credentials:  map[string]any{"method": "****", "webhook_url": "****"},
+			want:         true,
+		},
+		{
+			name:         "email with only a port and a password",
+			providerType: rustrakapi.ProviderTypeEmail,
+			credentials:  map[string]any{"smtp_port": float64(587), "smtp_password": "****"},
+		},
+		{
+			name:         "email with no settings",
+			providerType: rustrakapi.ProviderTypeEmail,
+			credentials:  map[string]any{},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := masked(tc.providerType, tc.credentials); got != tc.want {
+				t.Errorf("masked() = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestReadFromKeepsMaskedSettings(t *testing.T) {
+	t.Parallel()
+
+	model := resourceModel{SlackWebhook: &slackWebhookModel{WebhookURL: types.StringValue("https://hooks.slack.com/services/T/B/X")}}
+	channel := &rustrakapi.AlertIntegration{
+		Id:           3,
+		Name:         "ops",
+		ProviderType: rustrakapi.ProviderTypeSlack,
+		Credentials:  map[string]any{"method": "****", "webhook_url": "****"},
+	}
+
+	diags := model.readFrom(channel)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	if diags.WarningsCount() != 1 {
+		t.Errorf("want a warning that the settings are not checked, got %v", diags)
+	}
+
+	if model.SlackWebhook == nil || model.SlackBot != nil {
+		t.Fatalf("a masked method must not turn the webhook into a bot, got %+v", model)
+	}
+
+	if model.SlackWebhook.WebhookURL.ValueString() != "https://hooks.slack.com/services/T/B/X" {
+		t.Errorf("webhook_url = %s, want the one in state", model.SlackWebhook.WebhookURL)
+	}
+}
+
+func TestReadFromMaskedSettingsOnImport(t *testing.T) {
+	t.Parallel()
+
+	var model resourceModel
+
+	channel := &rustrakapi.AlertIntegration{
+		Id:           3,
+		Name:         "ops",
+		ProviderType: rustrakapi.ProviderTypeWebhook,
+		Credentials:  map[string]any{"url": "****"},
+	}
+
+	if diags := model.readFrom(channel); !diags.HasError() {
+		t.Error("an import of masked settings must fail instead of leaving the channel kind unset")
+	}
+}
+
+func TestReadFromEmailWithoutSettings(t *testing.T) {
+	t.Parallel()
+
+	var model resourceModel
+
+	channel := &rustrakapi.AlertIntegration{Id: 3, Name: "mail", ProviderType: rustrakapi.ProviderTypeEmail, Credentials: map[string]any{}}
 
 	if diags := model.readFrom(channel); diags.HasError() {
 		t.Fatal(diags)
 	}
 
-	if model.Email == nil || model.Email.SMTPHost.ValueString() != "smtp.example.com" {
-		t.Error("credentials the token cannot read must keep their state")
+	if model.Email == nil || !model.Email.SMTPHost.IsNull() {
+		t.Errorf("an email channel without settings must read as an empty email block, got %+v", model.Email)
 	}
 }
