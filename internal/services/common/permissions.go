@@ -13,7 +13,8 @@ import (
 
 // permissionActions lists, per resource, the actions Rustrak lets a
 // permission grant (models/rbac.rs). Seeing a project needs no permission,
-// so `project` has no `read`.
+// so `project` has no `read`. TestAccPermissionCatalogMatchesRustrak
+// compares it with GET /api/access/catalog of the tested Rustrak.
 var permissionActions = map[string][]string{
 	"projects":        {"create"},
 	"users":           {"read", "update", "delete"},

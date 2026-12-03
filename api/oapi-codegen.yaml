@@ -36,6 +36,7 @@ output-options:
     - uptime.delete
     - storage.getRetention
     - storage.updateRetention
+    - access.catalog
     - roles.list
     - roles.create
     - roles.update
