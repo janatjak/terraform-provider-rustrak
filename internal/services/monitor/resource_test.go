@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -179,6 +180,25 @@ func TestAccMonitorResource_serverValidation(t *testing.T) {
 	))
 }
 
+// Rustrak counts the characters of a name, not its bytes, and stores a
+// slug with repeated underscores as it is, as SDK check-ins create them.
+func TestAccMonitorResource_multibyteNameAndSlug(t *testing.T) {
+	name := strings.Repeat("č", 128)
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: monitorConfig(acctest.RandomName(), fmt.Sprintf(`
+  name    = %q
+  slug    = "nightly__backup"
+  crontab = "@daily"`, name)),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute(tfjsonpath.New("name"), knownvalue.StringExact(name)),
+				expectAttribute(tfjsonpath.New("slug"), knownvalue.StringExact("nightly__backup")),
+			},
+		},
+	))
+}
+
 func TestAccMonitorResource_validation(t *testing.T) {
 	tests := map[string]struct {
 		body  string
@@ -195,6 +215,18 @@ func TestAccMonitorResource_validation(t *testing.T) {
 		"slug with uppercase": {
 			body:  `name = "x"` + "\n" + `slug = "Backup"` + "\n" + `crontab = "@daily"`,
 			error: "must contain only lowercase letters, digits, hyphens and underscores",
+		},
+		"name with surrounding whitespace": {
+			body:  `name = " x"` + "\n" + `crontab = "@daily"`,
+			error: "must not start or end with whitespace",
+		},
+		"slug with two hyphens in a row": {
+			body:  `name = "x"` + "\n" + `slug = "nightly--backup"` + "\n" + `crontab = "@daily"`,
+			error: "with no two hyphens in a row",
+		},
+		"slug ending with an underscore": {
+			body:  `name = "x"` + "\n" + `slug = "backup_"` + "\n" + `crontab = "@daily"`,
+			error: "start and end with a letter or digit",
 		},
 		"unknown interval unit": {
 			body:  `name = "x"` + "\n" + `interval = { value = 1, unit = "second" }`,

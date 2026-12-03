@@ -202,6 +202,29 @@ func TestAccUptimeMonitorResource_createDisabled(t *testing.T) {
 	))
 }
 
+// Rustrak counts the characters of a name and an environment, not their
+// bytes.
+func TestAccUptimeMonitorResource_multibyteNames(t *testing.T) {
+	name := strings.Repeat("č", 128)
+	environment := strings.Repeat("ř", 64)
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: monitorConfig(acctest.RandomName(), fmt.Sprintf(`
+  name             = %q
+  environment      = %q
+  url              = %q
+  interval_seconds = 3600
+  timeout_ms       = 5000
+  enabled          = false`, name, environment, checkURL)),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("name", knownvalue.StringExact(name)),
+				expectAttribute("environment", knownvalue.StringExact(environment)),
+			},
+		},
+	))
+}
+
 func TestAccUptimeMonitorResource_disappears(t *testing.T) {
 	config := monitorConfig(acctest.RandomName(), fmt.Sprintf(`
   name             = "Gone"

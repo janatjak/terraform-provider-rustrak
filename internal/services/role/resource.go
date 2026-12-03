@@ -58,7 +58,10 @@ func (r *roleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Unique name, up to 100 characters.",
 				Required:            true,
-				Validators:          []validator.String{stringvalidator.LengthBetween(1, maxNameLength)},
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthBetween(1, maxNameLength),
+					common.TrimmedValidator(),
+				},
 			},
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Description shown in the dashboard. Defaults to empty.",

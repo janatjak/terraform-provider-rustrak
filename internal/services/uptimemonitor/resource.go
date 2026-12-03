@@ -108,7 +108,7 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				MarkdownDescription: "Display name, up to 128 characters.",
 				Required:            true,
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, maxNameLength),
+					stringvalidator.UTF8LengthBetween(1, maxNameLength),
 					common.TrimmedValidator(),
 				},
 			},
@@ -119,7 +119,7 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed: true,
 				Default:  stringdefault.StaticString(defaultEnvironment),
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, maxEnvironmentLength),
+					stringvalidator.UTF8LengthBetween(1, maxEnvironmentLength),
 					common.TrimmedValidator(),
 				},
 			},

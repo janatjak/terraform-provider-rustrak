@@ -38,9 +38,6 @@ var (
 // permanent diff.
 var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
-// namePattern rejects leading and trailing whitespace, which Rustrak trims.
-var namePattern = regexp.MustCompile(`^\S(.*\S)?$`)
-
 // disableableProducts are the products a project can stop storing; issues
 // cannot be disabled.
 var disableableProducts = []string{"agents", "crons", "feedback", "logs", "performance", "releases"}
@@ -85,7 +82,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, maxNameLength),
-					stringvalidator.RegexMatches(namePattern, "must not start or end with whitespace"),
+					common.TrimmedValidator(),
 				},
 			},
 			"slug": schema.StringAttribute{

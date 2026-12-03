@@ -36,6 +36,7 @@ var (
 var (
 	httpURL         = regexp.MustCompile(`^https?://\S+$`)
 	slackWebhookURL = regexp.MustCompile(`^https://hooks\.slack\.com/\S+$`)
+	slackBotToken   = regexp.MustCompile(`^xoxb-`)
 )
 
 // errorSummary names the object in diagnostic summaries.
@@ -183,7 +184,7 @@ func slackBotSchema() schema.SingleNestedAttribute {
 					"changes and when the channel switches from `slack_webhook`.",
 				Required:   true,
 				WriteOnly:  true,
-				Validators: []validator.String{stringvalidator.LengthAtLeast(1)},
+				Validators: []validator.String{stringvalidator.RegexMatches(slackBotToken, "must start with xoxb-")},
 			},
 			"channel": schema.StringAttribute{
 				MarkdownDescription: "Default channel; alert rules can override it.",
