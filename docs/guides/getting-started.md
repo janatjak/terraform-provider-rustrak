@@ -164,4 +164,4 @@ output "webhook_secret" {
 
 `random_password` keeps its result in state; that is what makes the output possible.
 
-Everything else the provider stores in state is not secret, except that state files also hold your project DSNs and the values of `rustrak_api_token`. Use [state encryption](https://opentofu.org/docs/language/state/encryption/) if your state is stored where others can read it.
+Everything else the provider stores in state is not secret, except that state files also hold your project DSNs, Slack incoming webhook URLs, the values of `rustrak_api_token`, and any token written into a URL's query string. Send credentials in a write-only attribute instead: `headers_wo` for an uptime monitor, `secret_wo` or `headers_wo` for a webhook channel. Use [state encryption](https://opentofu.org/docs/language/state/encryption/) if your state is stored where others can read it.
