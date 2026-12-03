@@ -98,15 +98,21 @@ func createRequest(ctx context.Context, plan resourceModel) (rustrakapi.CreateAl
 	}, diags
 }
 
-// updateRequest holds the full desired state of a rule.
-func updateRequest(ctx context.Context, plan resourceModel) (rustrakapi.UpdateAlertRule, diag.Diagnostics) {
+// conditionKeys are the conditions this provider version manages.
+var conditionKeys = []string{"min_level", "environments", "min_events"}
+
+// updateRequest holds the full desired state of a rule. Rustrak replaces
+// the conditions whole, so the planned ones are laid over the stored ones:
+// conditions a newer Rustrak added keep their value.
+func updateRequest(ctx context.Context, plan resourceModel, storedConditions map[string]any) (rustrakapi.UpdateAlertRule, diag.Diagnostics) {
 	create, diags := createRequest(ctx, plan)
+	conditions := common.MergeObject(storedConditions, *create.Conditions, conditionKeys...)
 
 	return rustrakapi.UpdateAlertRule{
 		Name:            nullable.NewNullableWithValue(create.Name),
 		AlertType:       nullable.NewNullableWithValue(create.AlertType),
 		IsEnabled:       nullable.NewNullableWithValue(plan.Enabled.ValueBool()),
-		Conditions:      nullable.NewNullableWithValue(*create.Conditions),
+		Conditions:      nullable.NewNullableWithValue(conditions),
 		CooldownMinutes: nullable.NewNullableWithValue(*create.CooldownMinutes),
 		Channels:        nullable.NewNullableWithValue(*create.Channels),
 	}, diags

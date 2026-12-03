@@ -364,7 +364,13 @@ func (r *ruleResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		return
 	}
 
-	body, diags := updateRequest(ctx, plan)
+	stored, err := r.client.GetAlertRule(ctx, projectID, ruleID)
+	if err != nil {
+		resp.Diagnostics.AddError("Unable to read "+errorSummary, err.Error())
+		return
+	}
+
+	body, diags := updateRequest(ctx, plan, stored.Conditions)
 	if !common.Append(&resp.Diagnostics, diags) {
 		return
 	}

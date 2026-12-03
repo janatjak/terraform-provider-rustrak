@@ -89,3 +89,42 @@ func TestChannelFromAPIDetectsTheRoutingKind(t *testing.T) {
 		})
 	}
 }
+
+// Rustrak replaces the conditions whole: a condition a newer Rustrak added
+// (issue_type, on Rustrak's main branch) must survive an update, while one
+// this provider manages and the plan leaves out must be removed.
+func TestUpdateRequestKeepsConditionsItDoesNotManage(t *testing.T) {
+	t.Parallel()
+
+	plan := resourceModel{
+		Name:            types.StringValue("New errors"),
+		AlertType:       types.StringValue("new_issue"),
+		Enabled:         types.BoolValue(true),
+		MinLevel:        types.StringValue("error"),
+		Environments:    types.SetValueMust(types.StringType, []attr.Value{types.StringValue("production")}),
+		MinEvents:       types.Int64Null(),
+		CooldownMinutes: types.Int64Value(30),
+	}
+	stored := map[string]any{
+		"min_level":    "warning",
+		"min_events":   float64(5),
+		"environments": []any{"staging"},
+		"issue_type":   map[string]any{"include": true, "value": "regression"},
+	}
+
+	body, diags := updateRequest(context.Background(), plan, stored)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	got, _ := json.Marshal(body.Conditions)
+	want := `{"environments":["production"],"issue_type":{"include":true,"value":"regression"},"min_level":"error"}`
+
+	if string(got) != want {
+		t.Errorf("conditions =\n%s\nwant\n%s", got, want)
+	}
+
+	if stored["min_events"] != float64(5) {
+		t.Error("updateRequest changed the stored conditions")
+	}
+}
