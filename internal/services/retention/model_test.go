@@ -7,11 +7,36 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
-
-	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
-func TestSettingsKeepPluginWindowsAndSendNullForForever(t *testing.T) {
+// stored is what a newer Rustrak might hold: a window this provider version
+// does not know (metrics_days), plugin windows, and an override of a
+// project the plan no longer lists.
+const stored = `{
+  "defaults": {"events_days": 30, "transactions_days": null, "logs_days": null, "uptime_days": null,
+               "crons_days": null, "metrics_days": 60},
+  "frequency": "daily", "hour": 3, "weekday": 0,
+  "overrides": [
+    {"project_id": 4, "events_days": null, "transactions_days": null, "logs_days": null, "uptime_days": null,
+     "crons_days": null, "metrics_days": 10},
+    {"project_id": 9, "events_days": 1, "transactions_days": null, "logs_days": null, "uptime_days": null,
+     "crons_days": null, "metrics_days": 1}
+  ],
+  "plugins": {"uptime": 30}
+}`
+
+func storedObject(t *testing.T) map[string]any {
+	t.Helper()
+
+	var object map[string]any
+	if err := json.Unmarshal([]byte(stored), &object); err != nil {
+		t.Fatal(err)
+	}
+
+	return object
+}
+
+func TestMergedKeepsWhatItDoesNotManage(t *testing.T) {
 	t.Parallel()
 
 	plan := resourceModel{
@@ -20,39 +45,59 @@ func TestSettingsKeepPluginWindowsAndSendNullForForever(t *testing.T) {
 		LogsDays:         types.Int64Null(),
 		UptimeDays:       types.Int64Value(14),
 		CronsDays:        types.Int64Null(),
-		ProjectOverrides: []overrideModel{{
-			ProjectID:        types.Int64Value(4),
-			EventsDays:       types.Int64Null(),
-			TransactionsDays: types.Int64Value(7),
-			LogsDays:         types.Int64Null(),
-			UptimeDays:       types.Int64Null(),
-			CronsDays:        types.Int64Value(30),
-		}},
+		ProjectOverrides: []overrideModel{
+			{
+				ProjectID:        types.Int64Value(4),
+				EventsDays:       types.Int64Null(),
+				TransactionsDays: types.Int64Value(7),
+				LogsDays:         types.Int64Null(),
+				UptimeDays:       types.Int64Null(),
+				CronsDays:        types.Int64Value(30),
+			},
+			{
+				ProjectID:        types.Int64Value(5),
+				EventsDays:       types.Int64Value(2),
+				TransactionsDays: types.Int64Null(),
+				LogsDays:         types.Int64Null(),
+				UptimeDays:       types.Int64Null(),
+				CronsDays:        types.Int64Null(),
+			},
+		},
 		Frequency: types.StringValue("weekly"),
 		Hour:      types.Int64Value(4),
 		Weekday:   types.Int64Value(6),
 	}
-	current := &rustrakapi.RetentionSettings{Plugins: map[string]int32{"uptime": 30}}
 
-	got, _ := json.Marshal(settings(plan, current))
-	want := `{"defaults":{"crons_days":null,"events_days":90,"logs_days":null,"transactions_days":null,"uptime_days":14},` +
-		`"frequency":"weekly","hour":4,` +
-		`"overrides":[{"crons_days":30,"events_days":null,"logs_days":null,"project_id":4,"transactions_days":7,"uptime_days":null}],` +
+	body, err := merged(storedObject(t), settings(plan))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, _ := json.Marshal(body)
+	want := `{"defaults":{"crons_days":null,"events_days":90,"logs_days":null,"metrics_days":60,"transactions_days":null,"uptime_days":14},` +
+		`"frequency":"weekly","hour":4,"overrides":[` +
+		`{"crons_days":30,"events_days":null,"logs_days":null,"metrics_days":10,"project_id":4,"transactions_days":7,"uptime_days":null},` +
+		`{"crons_days":null,"events_days":2,"logs_days":null,"project_id":5,"transactions_days":null,"uptime_days":null}],` +
 		`"plugins":{"uptime":30},"weekday":6}`
 
 	if string(got) != want {
-		t.Errorf("settings() =\n%s\nwant\n%s", got, want)
+		t.Errorf("merged() =\n%s\nwant\n%s", got, want)
 	}
 }
 
-func TestDefaultsKeepEverythingForever(t *testing.T) {
+func TestMergedDefaultsResetOnlyWhatItManages(t *testing.T) {
 	t.Parallel()
 
-	got, _ := json.Marshal(defaults(&rustrakapi.RetentionSettings{Plugins: map[string]int32{}}))
-	want := `{"defaults":{"crons_days":null,"events_days":null,"logs_days":null,"transactions_days":null,"uptime_days":null},` +
-		`"frequency":"daily","hour":3,"overrides":[],"plugins":{},"weekday":0}`
+	body, err := merged(storedObject(t), defaults())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, _ := json.Marshal(body)
+	want := `{"defaults":{"crons_days":null,"events_days":null,"logs_days":null,"metrics_days":60,"transactions_days":null,"uptime_days":null},` +
+		`"frequency":"daily","hour":3,"overrides":[],"plugins":{"uptime":30},"weekday":0}`
 
 	if string(got) != want {
-		t.Errorf("defaults() =\n%s\nwant\n%s", got, want)
+		t.Errorf("merged(defaults()) =\n%s\nwant\n%s", got, want)
 	}
 }

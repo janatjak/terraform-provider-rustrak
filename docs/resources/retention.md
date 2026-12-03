@@ -2,12 +2,12 @@
 page_title: "rustrak_retention Resource - Rustrak"
 subcategory: ""
 description: |-
-  How long the instance keeps each kind of data, by default and per project, and when the cleanup that enforces it runs. An instance has exactly one set of retention settings: declare this resource once. Creating it overwrites the current settings; destroying it restores Rustrak's default of keeping everything forever. Plugin retention is left as it is. Needs the storage permissions.
+  How long the instance keeps each kind of data, by default and per project, and when the cleanup that enforces it runs. An instance has exactly one set of retention settings: declare this resource once. Creating it overwrites the current settings; destroying it restores Rustrak's default of keeping everything forever. Plugin retention is left as it is, and so are windows of kinds of data a newer Rustrak added: they keep their values through every apply and destroy, but a new override keeps those kinds forever. Needs the storage permissions.
 ---
 
 # rustrak_retention (Resource)
 
-How long the instance keeps each kind of data, by default and per project, and when the cleanup that enforces it runs. An instance has exactly one set of retention settings: declare this resource once. Creating it overwrites the current settings; destroying it restores Rustrak's default of keeping everything forever. Plugin retention is left as it is. Needs the `storage` permissions.
+How long the instance keeps each kind of data, by default and per project, and when the cleanup that enforces it runs. An instance has exactly one set of retention settings: declare this resource once. Creating it overwrites the current settings; destroying it restores Rustrak's default of keeping everything forever. Plugin retention is left as it is, and so are windows of kinds of data a newer Rustrak added: they keep their values through every apply and destroy, but a new override keeps those kinds forever. Needs the `storage` permissions.
 
 ## Example Usage
 
