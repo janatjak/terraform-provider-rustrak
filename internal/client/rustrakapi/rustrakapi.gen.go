@@ -384,6 +384,24 @@ func (e Schedule1Type) Valid() bool {
 	}
 }
 
+// Defines values for Scope.
+const (
+	ScopeInstance Scope = "instance"
+	ScopeProject  Scope = "project"
+)
+
+// Valid indicates whether the value is a known member of the Scope enum.
+func (e Scope) Valid() bool {
+	switch e {
+	case ScopeInstance:
+		return true
+	case ScopeProject:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SortOrder.
 const (
 	SortOrderAsc  SortOrder = "asc"
@@ -580,6 +598,31 @@ type AuthTokenResponse struct {
 	ProjectIds        nullable.Nullable[[]int32]      `json:"project_ids"`
 	TokenPrefix       string                          `json:"token_prefix"`
 	UserId            nullable.Nullable[int32]        `json:"user_id"`
+}
+
+// Catalog defines model for Catalog.
+type Catalog struct {
+	Plugins   []CatalogPluginPermission `json:"plugins"`
+	Resources []CatalogResource         `json:"resources"`
+}
+
+// CatalogPluginPermission defines model for CatalogPluginPermission.
+type CatalogPluginPermission struct {
+	Actions     []Action          `json:"actions"`
+	Description map[string]string `json:"description"`
+	Key         string            `json:"key"`
+	Label       map[string]string `json:"label"`
+	Plugin      string            `json:"plugin"`
+	PluginName  string            `json:"plugin_name"`
+	Scope       Scope             `json:"scope"`
+}
+
+// CatalogResource defines model for CatalogResource.
+type CatalogResource struct {
+	Actions []Action `json:"actions"`
+	Key     string   `json:"key"`
+	Module  string   `json:"module"`
+	Scope   Scope    `json:"scope"`
 }
 
 // CheckInResponse defines model for CheckInResponse.
@@ -939,6 +982,9 @@ type Schedule1 struct {
 // Schedule1Type defines model for Schedule.1.Type.
 type Schedule1Type string
 
+// Scope defines model for Scope.
+type Scope string
+
 // SetAccess defines model for SetAccess.
 type SetAccess struct {
 	Assignments []AssignmentInput                 `json:"assignments"`
@@ -1286,6 +1332,9 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
+	// AccessCatalog performs a GET /api/access/catalog (the `AccessCatalog` operationId) request.
+	AccessCatalog(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AlertChannelsList performs a GET /api/integrations (the `AlertChannelsList` operationId) request.
 	AlertChannelsList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -1515,6 +1564,19 @@ type ClientInterface interface {
 
 	// HealthVersion performs a GET /health/version (the `HealthVersion` operationId) request.
 	HealthVersion(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+}
+
+// AccessCatalog performs a GET /api/access/catalog (the `AccessCatalog` operationId) request.
+func (c *Client) AccessCatalog(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAccessCatalogRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
 }
 
 // AlertChannelsList performs a GET /api/integrations (the `AlertChannelsList` operationId) request.
@@ -2385,6 +2447,33 @@ func (c *Client) HealthVersion(ctx context.Context, reqEditors ...RequestEditorF
 		return nil, err
 	}
 	return c.Client.Do(req)
+}
+
+// NewAccessCatalogRequest constructs an http.Request for the AccessCatalog method
+func NewAccessCatalogRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/access/catalog"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
 }
 
 // NewAlertChannelsListRequest constructs an http.Request for the AlertChannelsList method
@@ -4253,6 +4342,11 @@ func WithBaseURL(baseURL string) ClientOption {
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
 
+	// AccessCatalogWithResponse performs a GET /api/access/catalog (the `AccessCatalog` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	AccessCatalogWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AccessCatalogResponse, error)
+
 	// AlertChannelsListWithResponse performs a GET /api/integrations (the `AlertChannelsList` operationId) request.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -4572,6 +4666,54 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a wrapper object for the known response body format(s).
 	HealthVersionWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*HealthVersionResponse, error)
+}
+
+type AccessCatalogResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Catalog
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AccessCatalogResponse) GetJSON200() *Catalog {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AccessCatalogResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r AccessCatalogResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AccessCatalogResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AccessCatalogResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AccessCatalogResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
 }
 
 type AlertChannelsListResponse struct {
@@ -7223,6 +7365,17 @@ func (r HealthVersionResponse) ContentType() string {
 	return ""
 }
 
+// AccessCatalogWithResponse performs a GET /api/access/catalog (the `AccessCatalog` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) AccessCatalogWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AccessCatalogResponse, error) {
+	rsp, err := c.AccessCatalog(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAccessCatalogResponse(rsp)
+}
+
 // AlertChannelsListWithResponse performs a GET /api/integrations (the `AlertChannelsList` operationId) request.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -7925,6 +8078,39 @@ func (c *ClientWithResponses) HealthVersionWithResponse(ctx context.Context, req
 		return nil, err
 	}
 	return ParseHealthVersionResponse(rsp)
+}
+
+// ParseAccessCatalogResponse parses an HTTP response from a AccessCatalogWithResponse call
+func ParseAccessCatalogResponse(rsp *http.Response) (*AccessCatalogResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AccessCatalogResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Catalog
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
 }
 
 // ParseAlertChannelsListResponse parses an HTTP response from a AlertChannelsListWithResponse call
