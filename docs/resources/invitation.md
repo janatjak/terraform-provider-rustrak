@@ -29,7 +29,7 @@ resource "rustrak_invitation" "jane" {
 
 ### Required
 
-- `email` (String) Address of the person to invite. It must not belong to a user yet.
+- `email` (String) Address of the person to invite, in lower case as Rustrak stores it. It must not belong to a user yet.
 
 ### Optional
 

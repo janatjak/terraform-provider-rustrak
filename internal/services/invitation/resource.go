@@ -40,6 +40,11 @@ const errorSummary = "Rustrak invitation"
 // emailAddress is a loose check; Rustrak validates the address itself.
 var emailAddress = regexp.MustCompile(`^[^@\s]+@[^@\s]+$`)
 
+// lowerCase matches text without ASCII capitals. Rustrak lower-cases the
+// ASCII letters of an address before storing it (User::normalize_email), so
+// any other spelling would come back different from the configuration.
+var lowerCase = regexp.MustCompile(`^[^A-Z]*$`)
+
 // statusRevoked is the status of an invitation revoked before it was accepted.
 const statusRevoked = "revoked"
 
@@ -86,10 +91,14 @@ func (r *invitationResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"email": schema.StringAttribute{
-				MarkdownDescription: "Address of the person to invite. It must not belong to a user yet.",
-				Required:            true,
-				PlanModifiers:       replace,
-				Validators:          []validator.String{stringvalidator.RegexMatches(emailAddress, "must be an email address")},
+				MarkdownDescription: "Address of the person to invite, in lower case as Rustrak stores it. It must " +
+					"not belong to a user yet.",
+				Required:      true,
+				PlanModifiers: replace,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(emailAddress, "must be an email address"),
+					stringvalidator.RegexMatches(lowerCase, "must be in lower case, as Rustrak stores addresses"),
+				},
 			},
 			"role": schema.StringAttribute{
 				MarkdownDescription: "Instance role: `member` (the default) holds what roles give; `admin` holds everything.",
