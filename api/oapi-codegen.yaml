@@ -40,7 +40,6 @@ output-options:
     - roles.create
     - roles.update
     - roles.delete
-    - members.list
     - members.upsert
     - members.remove
     - team.list
@@ -52,5 +51,6 @@ output-options:
     - invitations.create
     - invitations.revoke
     - auth.acceptInvitation
+    - users.assignments
     - users.setAssignments
     - auth.login

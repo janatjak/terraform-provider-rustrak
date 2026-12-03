@@ -1375,9 +1375,6 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	AlertRulesUpdate(ctx context.Context, projectId int32, ruleId int32, body AlertRulesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// MembersList performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
-	MembersList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// MembersUpsertWithBody performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request,
 	// with any type of body and a specified content type.
 	MembersUpsertWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1488,6 +1485,9 @@ type ClientInterface interface {
 
 	// TokensGet performs a GET /api/tokens/{id} (the `TokensGet` operationId) request.
 	TokensGet(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UsersAssignments performs a GET /api/users/{id}/assignments (the `UsersAssignments` operationId) request.
+	UsersAssignments(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersSetAssignmentsWithBody performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request,
 	// with any type of body and a specified content type.
@@ -1846,19 +1846,6 @@ func (c *Client) AlertRulesUpdateWithBody(ctx context.Context, projectId int32, 
 // Takes a body of the `application/json` content type.
 func (c *Client) AlertRulesUpdate(ctx context.Context, projectId int32, ruleId int32, body AlertRulesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAlertRulesUpdateRequest(c.Server, projectId, ruleId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// MembersList performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
-func (c *Client) MembersList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewMembersListRequest(c.Server, projectId)
 	if err != nil {
 		return nil, err
 	}
@@ -2280,6 +2267,19 @@ func (c *Client) TokensDelete(ctx context.Context, id int32, reqEditors ...Reque
 // TokensGet performs a GET /api/tokens/{id} (the `TokensGet` operationId) request.
 func (c *Client) TokensGet(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTokensGetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UsersAssignments performs a GET /api/users/{id}/assignments (the `UsersAssignments` operationId) request.
+func (c *Client) UsersAssignments(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersAssignmentsRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3156,40 +3156,6 @@ func NewAlertRulesUpdateRequestWithBody(server string, projectId int32, ruleId i
 	return req, nil
 }
 
-// NewMembersListRequest constructs an http.Request for the MembersList method
-func NewMembersListRequest(server string, projectId int32) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := "/api/projects/" + pathParam0 + "/members"
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewMembersUpsertRequest calls the generic MembersUpsert builder with application/json body
 func NewMembersUpsertRequest(server string, projectId int32, body MembersUpsertJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -4055,6 +4021,40 @@ func NewTokensGetRequest(server string, id int32) (*http.Request, error) {
 	return req, nil
 }
 
+// NewUsersAssignmentsRequest constructs an http.Request for the UsersAssignments method
+func NewUsersAssignmentsRequest(server string, id int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/users/" + pathParam0 + "/assignments"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewUsersSetAssignmentsRequest calls the generic UsersSetAssignments builder with application/json body
 func NewUsersSetAssignmentsRequest(server string, id int32, body UsersSetAssignmentsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -4378,11 +4378,6 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	AlertRulesUpdateWithResponse(ctx context.Context, projectId int32, ruleId int32, body AlertRulesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertRulesUpdateResponse, error)
 
-	// MembersListWithResponse performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	MembersListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*MembersListResponse, error)
-
 	// MembersUpsertWithBodyWithResponse performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request,
 	// with any type of body and a specified content type.
 	//
@@ -4537,6 +4532,11 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a wrapper object for the known response body format(s).
 	TokensGetWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*TokensGetResponse, error)
+
+	// UsersAssignmentsWithResponse performs a GET /api/users/{id}/assignments (the `UsersAssignments` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	UsersAssignmentsWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*UsersAssignmentsResponse, error)
 
 	// UsersSetAssignmentsWithBodyWithResponse performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request,
 	// with any type of body and a specified content type.
@@ -5606,68 +5606,6 @@ func (r AlertRulesUpdateResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r AlertRulesUpdateResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type MembersListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]ProjectMember
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r MembersListResponse) GetJSON200() *[]ProjectMember {
-	return r.JSON200
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r MembersListResponse) GetJSON401() *ErrorResponse {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r MembersListResponse) GetJSON403() *ErrorResponse {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r MembersListResponse) GetJSON404() *ErrorResponse {
-	return r.JSON404
-}
-
-// GetBody returns the raw response body bytes
-func (r MembersListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r MembersListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r MembersListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r MembersListResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -7003,6 +6941,61 @@ func (r TokensGetResponse) ContentType() string {
 	return ""
 }
 
+type UsersAssignmentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UserAccess
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UsersAssignmentsResponse) GetJSON200() *UserAccess {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UsersAssignmentsResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UsersAssignmentsResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r UsersAssignmentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UsersAssignmentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UsersAssignmentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UsersAssignmentsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UsersSetAssignmentsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -7505,17 +7498,6 @@ func (c *ClientWithResponses) AlertRulesUpdateWithResponse(ctx context.Context, 
 	return ParseAlertRulesUpdateResponse(rsp)
 }
 
-// MembersListWithResponse performs a GET /api/projects/{project_id}/members (the `MembersList` operationId) request.
-//
-// Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) MembersListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*MembersListResponse, error) {
-	rsp, err := c.MembersList(ctx, projectId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseMembersListResponse(rsp)
-}
-
 // MembersUpsertWithBodyWithResponse performs a PUT /api/projects/{project_id}/members (the `MembersUpsert` operationId) request,
 // with any type of body and a specified content type.
 //
@@ -7855,6 +7837,17 @@ func (c *ClientWithResponses) TokensGetWithResponse(ctx context.Context, id int3
 		return nil, err
 	}
 	return ParseTokensGetResponse(rsp)
+}
+
+// UsersAssignmentsWithResponse performs a GET /api/users/{id}/assignments (the `UsersAssignments` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) UsersAssignmentsWithResponse(ctx context.Context, id int32, reqEditors ...RequestEditorFn) (*UsersAssignmentsResponse, error) {
+	rsp, err := c.UsersAssignments(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersAssignmentsResponse(rsp)
 }
 
 // UsersSetAssignmentsWithBodyWithResponse performs a PUT /api/users/{id}/assignments (the `UsersSetAssignments` operationId) request,
@@ -8677,53 +8670,6 @@ func ParseAlertRulesUpdateResponse(rsp *http.Response) (*AlertRulesUpdateRespons
 			return nil, err
 		}
 		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseMembersListResponse parses an HTTP response from a MembersListWithResponse call
-func ParseMembersListResponse(rsp *http.Response) (*MembersListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &MembersListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []ProjectMember
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -9745,6 +9691,46 @@ func ParseTokensGetResponse(rsp *http.Response) (*TokensGetResponse, error) {
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUsersAssignmentsResponse parses an HTTP response from a UsersAssignmentsWithResponse call
+func ParseUsersAssignmentsResponse(rsp *http.Response) (*UsersAssignmentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UsersAssignmentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UserAccess
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	}
 

@@ -68,9 +68,10 @@ func (r *memberResource) Metadata(_ context.Context, req resource.MetadataReques
 func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "The roles one person holds on one project. The resource owns all of that person's " +
-			"roles on the project: roles held on every project and personal permissions are left alone. People " +
-			"join the instance through an invitation (`rustrak_invitation`); look them up with " +
-			"`rustrak_team_member`. The token must hold the roles it gives or takes away.",
+			"roles on the project: roles held on every project and personal permissions are left alone, even " +
+			"when the same role is held on every project too. People join the instance through an invitation " +
+			"(`rustrak_invitation`); look them up with `rustrak_team_member`. The token needs `users:read`, " +
+			"`project-members:update` on the project and every permission of the roles it gives or takes away.",
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.Int64Attribute{
 				MarkdownDescription: "ID of the project. Changing it replaces the membership.",
@@ -140,7 +141,7 @@ func (r *memberResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
-	member, err := r.client.GetProjectMember(ctx, projectID, userID)
+	user, err := r.client.GetTeamMember(ctx, userID)
 	if client.IsNotFound(err) {
 		resp.State.RemoveResource(ctx)
 		return
@@ -151,9 +152,14 @@ func (r *memberResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
-	// Someone whose project roles were all taken away elsewhere is listed
-	// only for roles they hold on every project.
-	if !state.readFrom(member) {
+	access, err := r.client.GetUserAccess(ctx, userID)
+	if err != nil {
+		resp.Diagnostics.AddError("Unable to read "+errorSummary, err.Error())
+		return
+	}
+
+	// The roles were all taken away elsewhere, or the project was deleted.
+	if !state.readFrom(user, access, projectID) {
 		resp.State.RemoveResource(ctx)
 		return
 	}
@@ -205,7 +211,9 @@ func (r *memberResource) ImportState(ctx context.Context, req resource.ImportSta
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity)...)
 }
 
-// set gives the user exactly the planned roles on the project.
+// set gives the user exactly the planned roles on the project. The user is
+// looked up first: that needs users:read, as reading the roles back does,
+// so a token without it fails before anything is written.
 func (r *memberResource) set(ctx context.Context, plan model, state *tfsdk.State, identity *tfsdk.ResourceIdentity, diags *diag.Diagnostics) {
 	if !common.RequireClient(r.client, diags) {
 		return
@@ -221,33 +229,58 @@ func (r *memberResource) set(ctx context.Context, plan model, state *tfsdk.State
 		return
 	}
 
-	member, err := r.client.SetProjectMember(ctx, projectID, userID, roleIDs)
+	user, err := r.client.GetTeamMember(ctx, userID)
 	if err != nil {
+		diags.AddError("Unable to look up the user of the "+errorSummary, err.Error())
+		return
+	}
+
+	if err := r.client.SetProjectMember(ctx, projectID, userID, roleIDs); err != nil {
 		diags.AddError("Unable to set the roles of the "+errorSummary, err.Error())
 		return
 	}
 
-	plan.readFrom(member)
+	access, err := r.client.GetUserAccess(ctx, userID)
+	if err != nil {
+		diags.AddError("Unable to read the roles of the "+errorSummary, err.Error())
+		return
+	}
+
+	plan.readFrom(user, access, projectID)
 	diags.Append(state.Set(ctx, plan)...)
 	diags.Append(common.SetIdentity(ctx, identity, identityOf(plan))...)
 }
 
-// readFrom copies the roles the member holds on this project into m and
-// reports whether there are any. Inherited roles, held on every project,
-// are left out.
-func (m *model) readFrom(member *rustrakapi.ProjectMember) bool {
+// readFrom copies the roles the user holds on this project into m and
+// reports whether there are any. The project's members list cannot be used
+// for this: it shows a role held both here and on every project only as
+// inherited, and leaves out roles without a permission on a project.
+func (m *model) readFrom(user *rustrakapi.TeamMemberResponse, access *rustrakapi.UserAccess, projectID int32) bool {
 	var roleIDs []attr.Value
 
-	for _, role := range member.Roles {
-		if !role.Inherited {
-			roleIDs = append(roleIDs, types.Int64Value(int64(role.Id)))
+	for _, assignment := range access.Assignments {
+		if heldOn(assignment, projectID) {
+			roleIDs = append(roleIDs, types.Int64Value(int64(assignment.RoleId)))
 		}
 	}
 
-	m.Email = types.StringValue(member.Email)
+	m.Email = types.StringValue(user.Email)
 	m.RoleIDs = types.SetValueMust(types.Int64Type, roleIDs)
 
 	return len(roleIDs) > 0
+}
+
+// heldOn reports whether assignment gives a role on this one project.
+// Assignments on every project and those of the user's personal role belong
+// to other resources.
+func heldOn(assignment rustrakapi.RoleAssignment, projectID int32) bool {
+	if assignment.IsPersonal {
+		return false
+	}
+
+	assigned, err := assignment.ProjectId.Get()
+
+	return err == nil && assigned == projectID
 }
 
 func importedIdentity(ctx context.Context, req resource.ImportStateRequest) (identityModel, diag.Diagnostics) {
