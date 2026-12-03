@@ -103,7 +103,7 @@ Optional:
 
 Optional:
 
-- `extra_headers` (Map of String) Headers added to the channel's own.
+- `extra_headers` (Map of String, Sensitive) Headers added to the channel's own. Rustrak returns them as they are, so they are kept in state, marked sensitive.
 - `url` (String) URL to call instead of the channel's.
 
 ## Import

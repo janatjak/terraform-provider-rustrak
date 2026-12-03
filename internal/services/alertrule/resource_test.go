@@ -209,6 +209,18 @@ func TestAccAlertRuleResource_validation(t *testing.T) {
 			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, email = { recipients = ["ops"] } }]`,
 			error: "must be an email address",
 		},
+		// Rustrak keeps only the first entry of a channel and drops the rest.
+		"channel listed twice": {
+			body: `alert_type = "new_issue"` + "\n" + `channels = [` +
+				`{ channel_id = 1, webhook = { url = "https://a.example.com" } }, ` +
+				`{ channel_id = 1, webhook = { url = "https://b.example.com" } }]`,
+			error: "Channel 1 is listed more than once",
+		},
+		// An empty map would be sent as no routing at all.
+		"empty extra headers": {
+			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, webhook = { extra_headers = {} } }]`,
+			error: "map must contain at least 1 elements",
+		},
 	}
 
 	for name, tc := range tests {
