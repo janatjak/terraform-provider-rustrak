@@ -115,7 +115,119 @@ func TestAccProjectMemberResource_inheritedRolesStay(t *testing.T) {
 			},
 		},
 	)
-	testCase.CheckDestroy = expectRoleEverywhere(t, user.ID, everywhere)
+	testCase.CheckDestroy = expectHeld(t, everywhere, 1)
+
+	resource.ParallelTest(t, testCase)
+}
+
+// The same role can be held on every project and given on one. The members
+// list then shows it only as inherited, but the resource owns the
+// assignment on the project, and destroying it keeps the other one.
+func TestAccProjectMemberResource_roleAlsoHeldEverywhere(t *testing.T) {
+	name := acctest.RandomName()
+	user := acctest.CreateUser(t)
+	role := createRole(t, name+"-everywhere")
+
+	acctest.AssignRoleEverywhere(t, user.ID, role)
+
+	testCase := acctest.TestCase(t,
+		resource.TestStep{
+			Config: fixtures(name, user) + member(fmt.Sprintf("[%d]", role)),
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.ExpectKnownValue(address, tfjsonpath.New("role_ids"),
+					knownvalue.SetExact([]knownvalue.Check{knownvalue.Int64Exact(int64(role))})),
+			},
+			Check: expectHeld(t, role, 2),
+		},
+		resource.TestStep{
+			ResourceName:                         address,
+			ImportState:                          true,
+			ImportStateIdFunc:                    importID,
+			ImportStateVerify:                    true,
+			ImportStateVerifyIdentifierAttribute: "user_id",
+		},
+	)
+	testCase.CheckDestroy = expectHeld(t, role, 1)
+
+	resource.ParallelTest(t, testCase)
+}
+
+// A role without any permission on a project can still be given on one.
+// The members list leaves it out; the resource must not.
+func TestAccProjectMemberResource_roleWithoutProjectPermissions(t *testing.T) {
+	name := acctest.RandomName()
+	user := acctest.CreateUser(t)
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: fixtures(name, user) + fmt.Sprintf(`
+resource "rustrak_role" "workspace" {
+  name        = "%s-workspace"
+  permissions = [{ resource = "roles", action = "read" }]
+}
+`, name) + member("[rustrak_role.workspace.id]"),
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.CompareValueCollection(address, []tfjsonpath.Path{tfjsonpath.New("role_ids")},
+					"rustrak_role.workspace", tfjsonpath.New("id"), compare.ValuesSame()),
+			},
+		},
+		resource.TestStep{
+			ResourceName:                         address,
+			ImportState:                          true,
+			ImportStateIdFunc:                    importID,
+			ImportStateVerify:                    true,
+			ImportStateVerifyIdentifierAttribute: "user_id",
+		},
+	))
+}
+
+// The permissions the resource documents are enough: users:read, and on the
+// project project-members:update plus those of the role it gives.
+func TestAccProjectMemberResource_restrictedToken(t *testing.T) {
+	name := acctest.RandomName()
+	user := acctest.CreateUser(t)
+	role := createRole(t, name+"-logs")
+
+	project, err := acctest.Client(t).CreateProject(context.Background(), rustrakapi.CreateProject{Name: name})
+	if err != nil {
+		t.Fatalf("creating the project: %s", err)
+	}
+
+	t.Cleanup(func() { _ = acctest.Client(t).DeleteProject(context.Background(), project.Id) })
+
+	restricted := acctest.RestrictedToken(t, []rustrakapi.Permission{
+		{Resource: rustrakapi.ResourceUsers, Action: rustrakapi.ActionRead},
+		{Resource: rustrakapi.ResourceProjectMembers, Action: rustrakapi.ActionUpdate},
+		{Resource: rustrakapi.ResourceLogs, Action: rustrakapi.ActionRead},
+	}, []int32{project.Id})
+
+	testCase := acctest.TestCase(t,
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+provider "rustrak" {
+  token = %q
+}
+
+resource "rustrak_project_member" "test" {
+  project_id = %d
+  user_id    = %d
+  role_ids   = [%d]
+}
+`, restricted, project.Id, user.ID, role),
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.ExpectKnownValue(address, tfjsonpath.New("email"), knownvalue.StringExact(user.Email)),
+			},
+			Check: expectHeld(t, role, 1),
+		},
+		resource.TestStep{
+			ResourceName:                         address,
+			ImportState:                          true,
+			ImportStateIdFunc:                    importID,
+			ImportStateVerify:                    true,
+			ImportStateVerifyIdentifierAttribute: "user_id",
+		},
+	)
+	testCase.CheckDestroy = expectHeld(t, role, 0)
 
 	resource.ParallelTest(t, testCase)
 }
@@ -160,9 +272,9 @@ func createRole(t *testing.T, name string) int32 {
 	return role.Id
 }
 
-// expectRoleEverywhere checks that the user still holds roleID on every
-// project after the member resource was destroyed.
-func expectRoleEverywhere(t *testing.T, userID, roleID int32) resource.TestCheckFunc {
+// expectHeld checks that roleID is assigned exactly times, on every project
+// and on single ones together.
+func expectHeld(t *testing.T, roleID int32, times int64) resource.TestCheckFunc {
 	t.Helper()
 
 	return func(*terraform.State) error {
@@ -171,9 +283,8 @@ func expectRoleEverywhere(t *testing.T, userID, roleID int32) resource.TestCheck
 			return err
 		}
 
-		if role.AssignmentCount != 1 {
-			return fmt.Errorf("role %d held %d times after destroy, want the assignment of user %d kept",
-				roleID, role.AssignmentCount, userID)
+		if role.AssignmentCount != times {
+			return fmt.Errorf("role %d is assigned %d times, want %d", roleID, role.AssignmentCount, times)
 		}
 
 		return nil

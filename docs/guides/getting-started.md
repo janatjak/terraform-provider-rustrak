@@ -32,7 +32,7 @@ Rustrak grants permissions per resource and action (`<resource>:<action>`). What
 | `rustrak_uptime_monitor` | `uptime:*` on the project |
 | `rustrak_retention` | `storage:read` and `storage:update` |
 | `rustrak_role` | `roles:read`, `roles:create`, `roles:update`, `roles:delete`, plus every permission the role gives or takes away |
-| `rustrak_project_member` | `project-members:read` and `project-members:update` on the project, plus every permission of the roles it gives or takes away; a token cannot change its own user's roles |
+| `rustrak_project_member` | `users:read`, and `project-members:update` on the project, plus every permission of the roles it gives or takes away; a token cannot change its own user's roles |
 | `rustrak_invitation` | `invitations:read`, `invitations:create` and `invitations:delete`, with a token that belongs to a user (not the bootstrap token); `role_id` also needs every permission of that role, and inviting an `admin` needs an unrestricted token of an admin |
 | `rustrak_api_token` | `api-tokens:create`, `api-tokens:read` and `api-tokens:delete`, plus every permission and project the new token gets |
 

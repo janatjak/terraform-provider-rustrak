@@ -98,10 +98,10 @@ func (c *Client) DeleteRole(ctx context.Context, id int32) error {
 	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
 }
 
-// GetProjectMember returns the user's entry among the project's members, or
-// an *APIError with status 404 when the user holds no role there.
-func (c *Client) GetProjectMember(ctx context.Context, projectID, userID int32) (*rustrakapi.ProjectMember, error) {
-	resp, err := c.API.MembersListWithResponse(ctx, projectID)
+// GetUserAccess returns every role the user holds, on every project and on
+// each one, and their personal permissions. An unknown user holds nothing.
+func (c *Client) GetUserAccess(ctx context.Context, userID int32) (*rustrakapi.UserAccess, error) {
+	resp, err := c.API.UsersAssignmentsWithResponse(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -110,35 +110,23 @@ func (c *Client) GetProjectMember(ctx context.Context, projectID, userID int32) 
 		return nil, err
 	}
 
-	members, err := decodedList(resp.JSON200, "GET /api/projects/{project_id}/members")
-	if err != nil {
-		return nil, err
-	}
-
-	return findMember(members, projectID, userID)
+	return decoded(resp.JSON200, "GET /api/users/{id}/assignments")
 }
 
 // SetProjectMember sets the roles the user holds on the project; an empty
-// list removes them.
-func (c *Client) SetProjectMember(ctx context.Context, projectID, userID int32, roleIDs []int32) (*rustrakapi.ProjectMember, error) {
+// list removes them. The response is not returned: it is the project's
+// members list, which does not tell a role given on the project from the
+// same role held on every project.
+func (c *Client) SetProjectMember(ctx context.Context, projectID, userID int32, roleIDs []int32) error {
 	resp, err := c.API.MembersUpsertWithResponse(ctx, projectID, rustrakapi.SetProjectMember{
 		UserId:  userID,
 		RoleIds: roleIDs,
 	})
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
-		return nil, err
-	}
-
-	members, err := decodedList(resp.JSON200, "PUT /api/projects/{project_id}/members")
-	if err != nil {
-		return nil, err
-	}
-
-	return findMember(members, projectID, userID)
+	return Check(resp.HTTPResponse, resp.Body, http.StatusOK)
 }
 
 // RemoveProjectMember removes the roles the user holds on the project.
@@ -152,30 +140,27 @@ func (c *Client) RemoveProjectMember(ctx context.Context, projectID, userID int3
 	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
 }
 
-func findMember(members []rustrakapi.ProjectMember, projectID, userID int32) (*rustrakapi.ProjectMember, error) {
+// GetTeamMember returns the user with id, or an *APIError with status 404.
+// Rustrak has no endpoint for a single user.
+func (c *Client) GetTeamMember(ctx context.Context, id int32) (*rustrakapi.TeamMemberResponse, error) {
+	members, err := c.listTeam(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	for i := range members {
-		if members[i].UserId == userID {
+		if members[i].Id == id {
 			return &members[i], nil
 		}
 	}
 
-	return nil, notFound("/api/projects/{project_id}/members",
-		fmt.Sprintf("user %d holds no role on project %d", userID, projectID))
+	return nil, notFound("/api/team", fmt.Sprintf("no user with id %d", id))
 }
 
 // FindTeamMemberByEmail returns the user with email, compared without
 // regard to case, or an *APIError with status 404.
 func (c *Client) FindTeamMemberByEmail(ctx context.Context, email string) (*rustrakapi.TeamMemberResponse, error) {
-	resp, err := c.API.TeamListWithResponse(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
-		return nil, err
-	}
-
-	members, err := decodedList(resp.JSON200, "GET /api/team")
+	members, err := c.listTeam(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -187,6 +172,19 @@ func (c *Client) FindTeamMemberByEmail(ctx context.Context, email string) (*rust
 	}
 
 	return nil, notFound("/api/team", fmt.Sprintf("no user with email %q", email))
+}
+
+func (c *Client) listTeam(ctx context.Context) ([]rustrakapi.TeamMemberResponse, error) {
+	resp, err := c.API.TeamListWithResponse(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
+		return nil, err
+	}
+
+	return decodedList(resp.JSON200, "GET /api/team")
 }
 
 // CreateToken creates an API token. The response is the only one that holds

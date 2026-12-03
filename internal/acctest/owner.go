@@ -69,23 +69,13 @@ func OwnerClient(t *testing.T) *client.Client {
 // permissions, on projectIDs, for tests of what the provider does with less
 // access. Every permission must be one its resource supports: Rustrak
 // refuses any other.
+//
+// The owner's token creates it, so it costs no sign-in: Rustrak allows ten a
+// minute per email, and test binaries running side by side would run out.
 func RestrictedToken(t *testing.T, permissions []rustrakapi.Permission, projectIDs []int32) string {
 	t.Helper()
-	requireInstance(t)
 
-	email, password, found := strings.Cut(os.Getenv(EnvOwner), ":")
-	if !found {
-		t.Fatalf("%s must be set to <email>:<password>", EnvOwner)
-	}
-
-	ctx := context.Background()
-
-	api, err := signIn(ctx, email, password)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	token, err := createToken(ctx, api, rustrakapi.CreateAuthToken{
+	created, err := OwnerClient(t).CreateToken(context.Background(), rustrakapi.CreateAuthToken{
 		Description: nullable.NewNullableWithValue("terraform-provider-rustrak acceptance tests, restricted"),
 		Permissions: nullable.NewNullableWithValue(permissions),
 		ProjectIds:  nullable.NewNullableWithValue(projectIDs),
@@ -94,7 +84,7 @@ func RestrictedToken(t *testing.T, permissions []rustrakapi.Permission, projectI
 		t.Fatalf("creating the restricted token: %s", err)
 	}
 
-	return token
+	return created.Token
 }
 
 // createOwnerToken creates a token with everything the owner may do.
