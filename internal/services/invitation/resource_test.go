@@ -140,6 +140,23 @@ resource "rustrak_invitation" "test" {
 	))
 }
 
+// Rustrak stores an address in lower case, so another spelling would come
+// back different from the configuration and be invited again on every apply.
+func TestAccInvitationResource_upperCaseEmail(t *testing.T) {
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: ownerProvider(t) + `
+resource "rustrak_invitation" "test" {
+  email      = "Alice@example.com"
+  send_email = false
+}
+`,
+			PlanOnly:    true,
+			ExpectError: acctest.ErrorPattern("must be in lower case"),
+		},
+	))
+}
+
 func TestAccInvitationResource_needsUserToken(t *testing.T) {
 	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
