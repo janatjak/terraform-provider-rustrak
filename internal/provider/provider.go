@@ -173,6 +173,7 @@ func (p *rustrakProvider) DataSources(_ context.Context) []func() datasource.Dat
 		role.NewDataSource,
 		server.NewDataSource,
 		teammember.NewDataSource,
+		teammember.NewMembersDataSource,
 	}
 }
 
