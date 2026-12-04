@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
-// Package teammember implements the rustrak_team_member data source.
+// Package teammember implements the rustrak_team_member and rustrak_team_members
+// data sources.
 package teammember
 
 import (
@@ -11,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 )
 
@@ -83,16 +85,28 @@ func (d *memberDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		return
 	}
 
-	member, err := d.client.FindTeamMemberByEmail(ctx, config.Email.ValueString())
+	found, err := d.client.FindTeamMemberByEmail(ctx, config.Email.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to find the Rustrak user", err.Error())
 		return
 	}
 
-	config.ID = types.Int64Value(int64(member.Id))
-	config.Role = types.StringValue(string(member.Role))
-	config.IsActive = types.BoolValue(member.IsActive)
-	config.IsPrimary = types.BoolValue(member.IsPrimary)
+	// The email stays as configured: the lookup ignores case, and a data
+	// source must not change a value it was given.
+	member := modelFrom(found)
+	member.Email = config.Email
 
-	resp.Diagnostics.Append(resp.State.Set(ctx, config)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, member)...)
+}
+
+// modelFrom copies a user returned by the API into a model. The email is
+// the stored one, which Rustrak keeps in lower case.
+func modelFrom(member *rustrakapi.TeamMemberResponse) model {
+	return model{
+		Email:     types.StringValue(member.Email),
+		ID:        types.Int64Value(int64(member.Id)),
+		Role:      types.StringValue(string(member.Role)),
+		IsActive:  types.BoolValue(member.IsActive),
+		IsPrimary: types.BoolValue(member.IsPrimary),
+	}
 }

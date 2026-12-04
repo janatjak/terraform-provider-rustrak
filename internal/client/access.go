@@ -143,7 +143,7 @@ func (c *Client) RemoveProjectMember(ctx context.Context, projectID, userID int3
 // GetTeamMember returns the user with id, or an *APIError with status 404.
 // Rustrak has no endpoint for a single user.
 func (c *Client) GetTeamMember(ctx context.Context, id int32) (*rustrakapi.TeamMemberResponse, error) {
-	members, err := c.listTeam(ctx)
+	members, err := c.ListTeamMembers(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +160,7 @@ func (c *Client) GetTeamMember(ctx context.Context, id int32) (*rustrakapi.TeamM
 // FindTeamMemberByEmail returns the user with email, compared without
 // regard to case, or an *APIError with status 404.
 func (c *Client) FindTeamMemberByEmail(ctx context.Context, email string) (*rustrakapi.TeamMemberResponse, error) {
-	members, err := c.listTeam(ctx)
+	members, err := c.ListTeamMembers(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +174,8 @@ func (c *Client) FindTeamMemberByEmail(ctx context.Context, email string) (*rust
 	return nil, notFound("/api/team", fmt.Sprintf("no user with email %q", email))
 }
 
-func (c *Client) listTeam(ctx context.Context) ([]rustrakapi.TeamMemberResponse, error) {
+// ListTeamMembers returns every user of the instance.
+func (c *Client) ListTeamMembers(ctx context.Context) ([]rustrakapi.TeamMemberResponse, error) {
 	resp, err := c.API.TeamListWithResponse(ctx)
 	if err != nil {
 		return nil, err

@@ -16,12 +16,13 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 | `rustrak_retention` | | Retention windows and the cleanup schedule |
 | `rustrak_role` | `rustrak_role` | Roles: named sets of permissions |
 | `rustrak_project_member` | | The roles a person holds on a project |
-| `rustrak_invitation` | | Invitations, the way people join the instance |
+| `rustrak_invitation` | | Invitations, the way people join an instance without single sign-on |
 | `rustrak_api_token` | | API tokens for CI and other tools, created by the provider's token |
 | | `rustrak_team_member` | A user by email address |
+| | `rustrak_team_members` | Every user, for giving roles to people once they have an account |
 | | `rustrak_server` | Version of the connected instance |
 
-Start with the [getting started guide](docs/guides/getting-started.md).
+Start with the [getting started guide](docs/guides/getting-started.md). For people who sign in through an identity provider, see [members who sign in through single sign-on](docs/guides/single-sign-on.md).
 
 > **Status:** early development. The provider is not published to a registry yet.
 
