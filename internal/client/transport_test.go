@@ -4,6 +4,7 @@ package client
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -129,59 +130,111 @@ func TestRetryTransportHonoursRetryAfter(t *testing.T) {
 	}
 }
 
-// A cancelled context stops the wait before the next attempt. Cancelling can
-// also land after the first answer arrived but before the transport chose to
-// retry; the transport then returns that answer. Either way it stops at once
-// and makes no second attempt.
-func TestRetryTransportStopsOnCancel(t *testing.T) {
-	t.Parallel()
+// roundTripFunc lets a test stand in for the transport the retries wrap.
+type roundTripFunc func(*http.Request) (*http.Response, error)
 
-	srv, calls := flakyServer(t, http.StatusServiceUnavailable, 10)
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
 
-	client := &http.Client{Transport: &retryTransport{
-		next:        http.DefaultTransport,
+// closeHook is a response body that runs onClose when it is closed. The retry
+// transport closes a response only once it has chosen to retry, right before
+// it waits for the next attempt.
+type closeHook struct {
+	io.Reader
+	onClose func()
+}
+
+func (b closeHook) Close() error {
+	b.onClose()
+
+	return nil
+}
+
+// unavailableTransport answers every attempt with a 503, counting the
+// attempts in calls. onAnswer runs before the answer is returned and onClose
+// when the transport closes it.
+func unavailableTransport(calls *atomic.Int32, onAnswer, onClose func()) *retryTransport {
+	return &retryTransport{
+		next: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			calls.Add(1)
+			onAnswer()
+
+			return &http.Response{
+				StatusCode: http.StatusServiceUnavailable,
+				Header:     http.Header{},
+				Body:       closeHook{Reader: strings.NewReader(""), onClose: onClose},
+				Request:    req,
+			}, nil
+		}),
 		maxAttempts: 10,
 		minBackoff:  time.Hour,
 		maxBackoff:  time.Hour,
-	}}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, srv.URL, nil)
-
-	type result struct {
-		status int
-		err    error
 	}
+}
 
-	done := make(chan result, 1)
+// A context cancelled after the transport chose to retry ends the wait for
+// the next attempt with the context's error.
+func TestRetryTransportStopsWaitingOnCancel(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(t.Context())
+	t.Cleanup(cancel)
+
+	var calls atomic.Int32
+
+	transport := unavailableTransport(&calls, func() {}, cancel)
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://rustrak.invalid", nil)
+
+	// The wait lasts an hour, so run the request aside and fail the test
+	// instead of hanging it when cancelling does not end the wait.
+	done := make(chan error, 1)
 
 	go func() {
-		resp, err := client.Do(req)
-		if resp == nil {
-			done <- result{err: err}
-			return
+		resp, err := transport.RoundTrip(req)
+		if resp != nil {
+			_ = resp.Body.Close()
 		}
 
-		_ = resp.Body.Close()
-		done <- result{status: resp.StatusCode, err: err}
+		done <- err
 	}()
 
-	for calls.Load() == 0 {
-		time.Sleep(time.Millisecond)
-	}
-
-	// Give the transport time to reach its wait, so the test usually covers
-	// cancelling it.
-	time.Sleep(50 * time.Millisecond)
-	cancel()
-
 	select {
-	case got := <-done:
-		if got.err == nil && got.status != http.StatusServiceUnavailable {
-			t.Fatalf("got status %d and no error, want an error or the first answer", got.status)
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("err = %v, want context.Canceled", err)
 		}
 	case <-time.After(5 * time.Second):
-		t.Fatal("request did not stop after the context was cancelled")
+		t.Fatal("the wait did not stop after the context was cancelled")
+	}
+
+	if n := calls.Load(); n != 1 {
+		t.Errorf("made %d attempts, want 1", n)
+	}
+}
+
+// A context cancelled while an attempt is in flight makes the transport
+// return that attempt's answer instead of retrying.
+func TestRetryTransportDoesNotRetryAfterCancel(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(t.Context())
+	t.Cleanup(cancel)
+
+	var calls atomic.Int32
+
+	transport := unavailableTransport(&calls, cancel, func() {})
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://rustrak.invalid", nil)
+
+	resp, err := transport.RoundTrip(req)
+	if err != nil {
+		t.Fatalf("err = %v, want the first answer", err)
+	}
+
+	_ = resp.Body.Close()
+
+	if resp.StatusCode != http.StatusServiceUnavailable {
+		t.Errorf("status = %d, want %d", resp.StatusCode, http.StatusServiceUnavailable)
 	}
 
 	if n := calls.Load(); n != 1 {
