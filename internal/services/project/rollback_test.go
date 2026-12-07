@@ -62,7 +62,7 @@ resource "rustrak_project" "test" {
   rate_limit_per_minute = 10
 }
 `, srv.URL),
-				ExpectError: acctest.ErrorPattern("Unable to configure the new Rustrak project"),
+				ExpectError: acctest.ErrorPattern("Unable to set up the new Rustrak project"),
 			},
 		},
 	})

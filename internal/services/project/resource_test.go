@@ -325,6 +325,81 @@ resource "rustrak_project" "test" {
 	))
 }
 
+// A token limited to chosen projects may create a project, but Rustrak does
+// not add the new one to the token's list, so the token can never reach it.
+// The provider must say so and save nothing, both when the new project needs
+// a PATCH for its settings and when it does not.
+func TestAccProjectResource_tokenLimitedToProjects(t *testing.T) {
+	tests := map[string]string{
+		"without settings": "",
+		"with settings":    "rate_limit_per_minute = 100",
+	}
+
+	for name, settings := range tests {
+		t.Run(name, func(t *testing.T) {
+			projectName := acctest.RandomName()
+			limited := acctest.RestrictedToken(t, []rustrakapi.Permission{
+				{Resource: rustrakapi.ResourceProjects, Action: rustrakapi.ActionCreate},
+				{Resource: rustrakapi.ResourceProject, Action: rustrakapi.ActionUpdate},
+				{Resource: rustrakapi.ResourceProject, Action: rustrakapi.ActionDelete},
+			}, []int32{createProject(t, projectName+"-reachable")})
+
+			t.Cleanup(func() { deleteLeftBehind(t, projectName) })
+
+			resource.ParallelTest(t, acctest.TestCase(t,
+				resource.TestStep{
+					Config: fmt.Sprintf(`
+provider "rustrak" {
+  token = %q
+}
+
+resource "rustrak_project" "test" {
+  name                = %[2]q
+  slug                = %[2]q
+  deletion_protection = false
+  %[3]s
+}
+`, limited, projectName, settings),
+					ExpectError: acctest.ErrorPattern(`Unable to reach the new Rustrak project`),
+				},
+			))
+		})
+	}
+}
+
+// createProject creates a project outside the provider, deleted when the
+// test ends, and returns its ID.
+func createProject(t *testing.T, name string) int32 {
+	t.Helper()
+
+	project, err := acctest.Client(t).CreateProject(context.Background(), rustrakapi.CreateProject{Name: name})
+	if err != nil {
+		t.Fatalf("creating project %s: %s", name, err)
+	}
+
+	t.Cleanup(func() { _ = acctest.Client(t).DeleteProject(context.Background(), project.Id) })
+
+	return project.Id
+}
+
+// deleteLeftBehind deletes the project with slug that the provider created
+// but could not reach, and fails the test when there is none.
+func deleteLeftBehind(t *testing.T, slug string) {
+	t.Helper()
+
+	ctx := context.Background()
+
+	project, err := acctest.Client(t).FindProjectBySlug(ctx, slug)
+	if err != nil {
+		t.Errorf("looking up the project left behind: %s", err)
+		return
+	}
+
+	if err := acctest.Client(t).DeleteProject(ctx, project.Id); err != nil {
+		t.Errorf("deleting the project left behind: %s", err)
+	}
+}
+
 func TestAccProjectResource_validation(t *testing.T) {
 	tests := map[string]struct {
 		body  string
