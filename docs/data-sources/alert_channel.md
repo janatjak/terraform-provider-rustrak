@@ -3,12 +3,12 @@
 page_title: "rustrak_alert_channel Data Source - Rustrak"
 subcategory: ""
 description: |-
-  Looks up an existing alert channel by its ID or name, for example to point alert rules at a channel managed elsewhere. Credentials are not exposed.
+  Looks up an existing alert channel by its ID or name, for example to point alert rules at a channel managed elsewhere. Credentials are not exposed. Needs integrations:read, or any alert-rules permission on some project.
 ---
 
 # rustrak_alert_channel (Data Source)
 
-Looks up an existing alert channel by its ID or name, for example to point alert rules at a channel managed elsewhere. Credentials are not exposed.
+Looks up an existing alert channel by its ID or name, for example to point alert rules at a channel managed elsewhere. Credentials are not exposed. Needs `integrations:read`, or any `alert-rules` permission on some project.
 
 ## Example Usage
 

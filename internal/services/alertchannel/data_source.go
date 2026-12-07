@@ -46,7 +46,8 @@ func (d *channelDataSource) Metadata(_ context.Context, req datasource.MetadataR
 func (d *channelDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Looks up an existing alert channel by its ID or name, for example to point alert rules " +
-			"at a channel managed elsewhere. Credentials are not exposed.",
+			"at a channel managed elsewhere. Credentials are not exposed. Needs `integrations:read`, or any " +
+			"`alert-rules` permission on some project.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.Int64Attribute{
 				MarkdownDescription: "Numeric channel ID. Set exactly one of `id` and `name`.",
@@ -115,5 +116,5 @@ func (d *channelDataSource) find(ctx context.Context, config dataSourceModel) (*
 		return nil, err
 	}
 
-	return d.client.GetAlertChannel(ctx, id)
+	return d.client.FindAlertChannelByID(ctx, id)
 }
