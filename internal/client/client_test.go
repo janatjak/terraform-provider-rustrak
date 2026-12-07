@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
 func TestNormalizeEndpoint(t *testing.T) {
@@ -151,5 +153,39 @@ func TestConflictOn(t *testing.T) {
 	invalid := Check(&http.Response{StatusCode: http.StatusBadRequest, Request: req}, nameTaken, http.StatusCreated)
 	if ConflictOn(invalid, "name") {
 		t.Error("a 400 must not count as a conflict")
+	}
+}
+
+// The default client limits each attempt, not the request as a whole: an
+// http.Client.Timeout would also cover the waits between attempts.
+func TestNewLimitsEachAttempt(t *testing.T) {
+	t.Parallel()
+
+	c, err := New(Config{Endpoint: "http://rustrak.invalid", Token: "token"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	generated, ok := c.API.ClientInterface.(*rustrakapi.Client)
+	if !ok {
+		t.Fatalf("API wraps %T, want *rustrakapi.Client", c.API.ClientInterface)
+	}
+
+	httpClient, ok := generated.Client.(*http.Client)
+	if !ok {
+		t.Fatalf("the generated client uses %T, want *http.Client", generated.Client)
+	}
+
+	if httpClient.Timeout != 0 {
+		t.Errorf("http.Client.Timeout = %s, want none", httpClient.Timeout)
+	}
+
+	transport, ok := httpClient.Transport.(*retryTransport)
+	if !ok {
+		t.Fatalf("transport = %T, want *retryTransport", httpClient.Transport)
+	}
+
+	if transport.attemptTimeout <= 0 {
+		t.Error("attempts have no deadline")
 	}
 }
