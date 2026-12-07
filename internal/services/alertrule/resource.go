@@ -41,8 +41,11 @@ var (
 )
 
 var (
-	alertTypes   = []string{"new_issue", "regression", "new_feedback"}
-	levels       = []string{"debug", "info", "warning", "error", "fatal"}
+	alertTypes = []string{"new_issue", "regression", "new_feedback"}
+	levels     = []string{"debug", "info", "warning", "error", "fatal"}
+	// issueTypes are the types an issue_type condition can name
+	// (models/alert.rs, ISSUE_TYPES).
+	issueTypes   = []string{"error", "uptime_domain_failure"}
 	httpURL      = regexp.MustCompile(`^https?://\S+$`)
 	emailAddress = regexp.MustCompile(`@`)
 )
@@ -115,6 +118,26 @@ func (r *ruleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 					"instead of on its first event.",
 				Optional:   true,
 				Validators: []validator.Int64{int64validator.AtLeast(1)},
+			},
+			"issue_type": schema.SingleNestedAttribute{
+				MarkdownDescription: "Fire only for issues of one type, or for every type but one. Not set fires for " +
+					"every type.",
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"value": schema.StringAttribute{
+						MarkdownDescription: "Issue type: `error` or `uptime_domain_failure` (an uptime monitor " +
+							"that stopped answering).",
+						Required:   true,
+						Validators: []validator.String{stringvalidator.OneOf(issueTypes...)},
+					},
+					"include": schema.BoolAttribute{
+						MarkdownDescription: "`true` (the default) fires only for this type; `false` fires for every " +
+							"other type.",
+						Optional: true,
+						Computed: true,
+						Default:  booldefault.StaticBool(true),
+					},
+				},
 			},
 			"cooldown_minutes": schema.Int64Attribute{
 				MarkdownDescription: "After firing for an issue, stay quiet for the same issue this many minutes. " +

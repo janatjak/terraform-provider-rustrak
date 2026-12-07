@@ -27,6 +27,7 @@ type resourceModel struct {
 	MinLevel        types.String   `tfsdk:"min_level"`
 	Environments    types.Set      `tfsdk:"environments"`
 	MinEvents       types.Int64    `tfsdk:"min_events"`
+	IssueType       *issueType     `tfsdk:"issue_type"`
 	CooldownMinutes types.Int64    `tfsdk:"cooldown_minutes"`
 	Channels        []channelModel `tfsdk:"channels"`
 }
@@ -64,9 +65,23 @@ type identityModel struct {
 // conditions is the JSON shape of a rule's conditions (RuleConditions in
 // Rustrak).
 type conditions struct {
-	MinLevel     *string  `json:"min_level,omitempty"`
-	Environments []string `json:"environments"`
-	MinEvents    *int64   `json:"min_events,omitempty"`
+	MinLevel     *string             `json:"min_level,omitempty"`
+	Environments []string            `json:"environments"`
+	MinEvents    *int64              `json:"min_events,omitempty"`
+	IssueType    *issueTypeCondition `json:"issue_type,omitempty"`
+}
+
+// issueTypeCondition is Sentry's IssueTypeFilter: the issue's type is, or
+// with include false is not, value.
+type issueTypeCondition struct {
+	Include bool   `json:"include"`
+	Value   string `json:"value"`
+}
+
+// issueType is the issue_type attribute.
+type issueType struct {
+	Value   types.String `tfsdk:"value"`
+	Include types.Bool   `tfsdk:"include"`
 }
 
 // routing is the JSON shape of a routing override; only the fields of the
@@ -99,7 +114,7 @@ func createRequest(ctx context.Context, plan resourceModel) (rustrakapi.CreateAl
 }
 
 // conditionKeys are the conditions this provider version manages.
-var conditionKeys = []string{"min_level", "environments", "min_events"}
+var conditionKeys = []string{"min_level", "environments", "min_events", "issue_type"}
 
 // updateRequest holds the full desired state of a rule. Rustrak replaces
 // the conditions whole, so the planned ones are laid over the stored ones:
@@ -122,6 +137,7 @@ func conditionsFromPlan(ctx context.Context, plan resourceModel) (map[string]any
 	value := conditions{
 		MinLevel:     common.StringPointer(plan.MinLevel),
 		MinEvents:    common.Int64Pointer(plan.MinEvents),
+		IssueType:    issueTypeFromPlan(plan.IssueType),
 		Environments: []string{},
 	}
 
@@ -136,6 +152,22 @@ func conditionsFromPlan(ctx context.Context, plan resourceModel) (map[string]any
 	}
 
 	return object, diags
+}
+
+func issueTypeFromPlan(value *issueType) *issueTypeCondition {
+	if value == nil {
+		return nil
+	}
+
+	return &issueTypeCondition{Include: value.Include.ValueBool(), Value: value.Value.ValueString()}
+}
+
+func issueTypeFromAPI(value *issueTypeCondition) *issueType {
+	if value == nil {
+		return nil
+	}
+
+	return &issueType{Value: types.StringValue(value.Value), Include: types.BoolValue(value.Include)}
 }
 
 func channelsFromPlan(ctx context.Context, channels []channelModel) ([]rustrakapi.AlertRuleChannelInput, diag.Diagnostics) {
@@ -206,6 +238,7 @@ func (m *resourceModel) readFrom(rule *rustrakapi.AlertRuleResponse) diag.Diagno
 
 	m.MinLevel = types.StringPointerValue(stored.MinLevel)
 	m.MinEvents = types.Int64PointerValue(stored.MinEvents)
+	m.IssueType = issueTypeFromAPI(stored.IssueType)
 	m.Environments = stringSet(stored.Environments)
 
 	m.Channels = make([]channelModel, 0, len(rule.Channels))

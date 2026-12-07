@@ -97,7 +97,7 @@ func (f *fakeRule) expectConditions(want map[string]any) resource.TestCheckFunc 
 	}
 }
 
-// TestAlertRuleKeepsConditionsItDoesNotKnow covers what a real 0.37.0 server
+// TestAlertRuleKeepsConditionsItDoesNotKnow covers what the tested Rustrak
 // cannot show: a condition added by a newer Rustrak survives an update of
 // the rule, while a managed condition left out of the plan is removed.
 func TestAlertRuleKeepsConditionsItDoesNotKnow(t *testing.T) {
@@ -121,7 +121,7 @@ resource "rustrak_alert_rule" "test" {
 `, srv.URL, name, conditions)
 	}
 
-	issueType := map[string]any{"include": true, "value": "regression"}
+	future := map[string]any{"value": "kept"}
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
@@ -130,12 +130,12 @@ resource "rustrak_alert_rule" "test" {
 				Config: config("New errors", `min_events = 5`),
 			},
 			{
-				PreConfig: func() { fake.setCondition("issue_type", issueType) },
+				PreConfig: func() { fake.setCondition("future_condition", future) },
 				Config:    config("New regressions", `min_level = "error"`),
 				Check: fake.expectConditions(map[string]any{
-					"environments": []any{},
-					"min_level":    "error",
-					"issue_type":   issueType,
+					"environments":     []any{},
+					"min_level":        "error",
+					"future_condition": future,
 				}),
 			},
 		},

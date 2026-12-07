@@ -90,8 +90,8 @@ func TestChannelFromAPIDetectsTheRoutingKind(t *testing.T) {
 	}
 }
 
-// Rustrak replaces the conditions whole: a condition a newer Rustrak added
-// (issue_type, on Rustrak's main branch) must survive an update, while one
+// Rustrak replaces the conditions whole: a condition a newer Rustrak adds
+// (future_condition here) must survive an update, while one
 // this provider manages and the plan leaves out must be removed.
 func TestUpdateRequestKeepsConditionsItDoesNotManage(t *testing.T) {
 	t.Parallel()
@@ -103,13 +103,15 @@ func TestUpdateRequestKeepsConditionsItDoesNotManage(t *testing.T) {
 		MinLevel:        types.StringValue("error"),
 		Environments:    types.SetValueMust(types.StringType, []attr.Value{types.StringValue("production")}),
 		MinEvents:       types.Int64Null(),
+		IssueType:       &issueType{Value: types.StringValue("uptime_domain_failure"), Include: types.BoolValue(false)},
 		CooldownMinutes: types.Int64Value(30),
 	}
 	stored := map[string]any{
-		"min_level":    "warning",
-		"min_events":   float64(5),
-		"environments": []any{"staging"},
-		"issue_type":   map[string]any{"include": true, "value": "regression"},
+		"min_level":        "warning",
+		"min_events":       float64(5),
+		"environments":     []any{"staging"},
+		"issue_type":       map[string]any{"include": true, "value": "error"},
+		"future_condition": map[string]any{"value": "kept"},
 	}
 
 	body, diags := updateRequest(context.Background(), plan, stored)
@@ -118,7 +120,8 @@ func TestUpdateRequestKeepsConditionsItDoesNotManage(t *testing.T) {
 	}
 
 	got, _ := json.Marshal(body.Conditions)
-	want := `{"environments":["production"],"issue_type":{"include":true,"value":"regression"},"min_level":"error"}`
+	want := `{"environments":["production"],"future_condition":{"value":"kept"},` +
+		`"issue_type":{"include":false,"value":"uptime_domain_failure"},"min_level":"error"}`
 
 	if string(got) != want {
 		t.Errorf("conditions =\n%s\nwant\n%s", got, want)
@@ -126,5 +129,32 @@ func TestUpdateRequestKeepsConditionsItDoesNotManage(t *testing.T) {
 
 	if stored["min_events"] != float64(5) {
 		t.Error("updateRequest changed the stored conditions")
+	}
+}
+
+// A rule left without an issue_type condition sends none, and Rustrak reads
+// that as every type.
+func TestUpdateRequestRemovesIssueType(t *testing.T) {
+	t.Parallel()
+
+	plan := resourceModel{
+		Name:            types.StringValue("Everything"),
+		AlertType:       types.StringValue("new_issue"),
+		Enabled:         types.BoolValue(true),
+		MinLevel:        types.StringNull(),
+		Environments:    types.SetValueMust(types.StringType, nil),
+		MinEvents:       types.Int64Null(),
+		CooldownMinutes: types.Int64Value(0),
+	}
+	stored := map[string]any{"issue_type": map[string]any{"include": true, "value": "error"}}
+
+	body, diags := updateRequest(context.Background(), plan, stored)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	got, _ := json.Marshal(body.Conditions)
+	if want := `{"environments":[]}`; string(got) != want {
+		t.Errorf("conditions = %s, want %s", got, want)
 	}
 }
