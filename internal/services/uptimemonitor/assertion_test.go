@@ -153,3 +153,17 @@ func TestCompactAssertionMatchesJSONEncode(t *testing.T) {
 		t.Errorf("compactAssertion() =\n%s\nwant\n%s", compact, encoded)
 	}
 }
+
+// An assertion unknown at plan time skipped the validator; building the
+// request checks it again.
+func TestCheckFromPlanRefusesMisspeltAssertion(t *testing.T) {
+	t.Parallel()
+
+	_, diags := checkFromPlan(resourceModel{
+		Assertion: assertionOf(`{"root":{"op":"json_path","value":"$.status","operater":{"cmp":"equals"}}}`),
+	})
+
+	if !diags.HasError() {
+		t.Error("a misspelt key must be refused before the request is sent")
+	}
+}

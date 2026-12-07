@@ -170,3 +170,28 @@ func TestUpdateRequestSendsForwardingOnlyWhenItChanges(t *testing.T) {
 		})
 	}
 }
+
+// The DSNs Rustrak accepts to forward to (parse_dsn in ingest/forward.rs).
+func TestIsSentryDSN(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]bool{
+		"https://key@sentry.io/42":                             true,
+		"https://key@sentry.example.com/42/":                   true,
+		"https://key@sentry.example.com/42?foo=bar":            true,
+		"https://key:secret@sentry.example.com:9000/prefix/42": true,
+		"http://key@127.0.0.1/1":                               true,
+		"https://sentry.io/42":                                 false,
+		"https://key@sentry.io":                                false,
+		"https://key@sentry.io/":                               false,
+		"https://key@sentry.io/project":                        false,
+		"ftp://key@sentry.io/42":                               false,
+		"key@sentry.io/42":                                     false,
+	}
+
+	for dsn, want := range tests {
+		if got := isSentryDSN(dsn); got != want {
+			t.Errorf("isSentryDSN(%q) = %v, want %v", dsn, got, want)
+		}
+	}
+}
