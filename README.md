@@ -24,7 +24,7 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 
 Start with the [getting started guide](docs/guides/getting-started.md). For people who sign in through an identity provider, see [members who sign in through single sign-on](docs/guides/single-sign-on.md).
 
-> **Status:** early development. The provider is not published to a registry yet.
+> **Status:** before 1.0, a minor version may still change the schema; [`CHANGELOG.md`](CHANGELOG.md) says what changed.
 
 ## Usage
 
@@ -46,7 +46,7 @@ provider "rustrak" {
 data "rustrak_server" "this" {}
 ```
 
-The documentation for every resource and data source lives in [`docs/`](docs/) and will be on the OpenTofu and Terraform registries.
+The documentation for every resource and data source lives in [`docs/`](docs/) and on the OpenTofu and Terraform registries.
 
 ## Development
 

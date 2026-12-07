@@ -1,3 +1,0 @@
-kind: Added
-body: '`rustrak_team_members` data source: every user of the instance, so a configuration can give roles to people once they have signed in. A guide shows how to give roles by the groups of an identity provider.'
-time: 2026-12-04T12:00:00.000000+01:00
