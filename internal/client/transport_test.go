@@ -241,3 +241,148 @@ func TestRetryTransportDoesNotRetryAfterCancel(t *testing.T) {
 		t.Errorf("made %d attempts, want 1", n)
 	}
 }
+
+// timedTransport retries next with a short deadline for each attempt.
+func timedTransport(next roundTripFunc) *retryTransport {
+	return &retryTransport{
+		next:           next,
+		maxAttempts:    3,
+		attemptTimeout: 20 * time.Millisecond,
+		minBackoff:     time.Millisecond,
+		maxBackoff:     time.Millisecond,
+	}
+}
+
+// silentThenOK keeps the first silent attempts waiting until their deadline
+// and answers 200 to the others, counting the attempts in calls. An attempt
+// whose deadline has already passed gets its context's error, like from a
+// real transport.
+func silentThenOK(silent int32, calls *atomic.Int32) roundTripFunc {
+	return func(req *http.Request) (*http.Response, error) {
+		if calls.Add(1) <= silent {
+			<-req.Context().Done()
+		}
+
+		if err := req.Context().Err(); err != nil {
+			return nil, err
+		}
+
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     http.Header{},
+			Body:       io.NopCloser(strings.NewReader("ok")),
+			Request:    req,
+		}, nil
+	}
+}
+
+// requestWithGuard returns a request whose own context ends after five
+// seconds, so a transport that never ends a silent attempt fails the test
+// instead of hanging it.
+func requestWithGuard(t *testing.T, method string) *http.Request {
+	t.Helper()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+
+	req, err := http.NewRequestWithContext(ctx, method, "http://rustrak.invalid", http.NoBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return req
+}
+
+// Each attempt has a deadline of its own: a silent attempt ends at its
+// deadline and the next one starts with a fresh one.
+func TestRetryTransportRetriesSilentAttempt(t *testing.T) {
+	t.Parallel()
+
+	var calls atomic.Int32
+
+	resp, err := timedTransport(silentThenOK(1, &calls)).RoundTrip(requestWithGuard(t, http.MethodGet))
+	if err != nil {
+		t.Fatalf("err = %v, want the second attempt's answer", err)
+	}
+
+	_ = resp.Body.Close()
+
+	if n := calls.Load(); n != 2 {
+		t.Errorf("made %d attempts, want 2", n)
+	}
+}
+
+func TestRetryTransportGivesUpOnSilentServer(t *testing.T) {
+	t.Parallel()
+
+	var calls atomic.Int32
+
+	resp, err := timedTransport(silentThenOK(10, &calls)).RoundTrip(requestWithGuard(t, http.MethodGet))
+	if resp != nil {
+		_ = resp.Body.Close()
+	}
+
+	if !errors.Is(err, context.DeadlineExceeded) || !strings.Contains(err.Error(), "no response within 20ms") {
+		t.Errorf("err = %v, want one that names the attempt's deadline", err)
+	}
+
+	if n := calls.Load(); n != 3 {
+		t.Errorf("made %d attempts, want 3", n)
+	}
+}
+
+// A POST that got no answer may still have created something, so it is not
+// sent again.
+func TestRetryTransportDoesNotRetrySilentPost(t *testing.T) {
+	t.Parallel()
+
+	var calls atomic.Int32
+
+	resp, err := timedTransport(silentThenOK(10, &calls)).RoundTrip(requestWithGuard(t, http.MethodPost))
+	if resp != nil {
+		_ = resp.Body.Close()
+	}
+
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("err = %v, want context.DeadlineExceeded", err)
+	}
+
+	if n := calls.Load(); n != 1 {
+		t.Errorf("made %d attempts, want 1", n)
+	}
+}
+
+// The deadline of the answered attempt lasts until its body is closed, so
+// the caller can still read the body after RoundTrip returns.
+func TestRetryTransportKeepsDeadlineUntilClose(t *testing.T) {
+	t.Parallel()
+
+	var attempt context.Context
+
+	transport := timedTransport(func(req *http.Request) (*http.Response, error) {
+		attempt = req.Context()
+
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     http.Header{},
+			Body:       io.NopCloser(strings.NewReader("ok")),
+			Request:    req,
+		}, nil
+	})
+	transport.attemptTimeout = time.Hour
+
+	resp, err := transport.RoundTrip(requestWithGuard(t, http.MethodGet))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := attempt.Err(); err != nil {
+		t.Fatalf("the attempt ended before its body was closed: %v", err)
+	}
+
+	_ = resp.Body.Close()
+
+	if !errors.Is(attempt.Err(), context.Canceled) {
+		t.Errorf("attempt err = %v after closing the body, want context.Canceled", attempt.Err())
+	}
+}
