@@ -36,6 +36,7 @@ type model struct {
 	Role      types.String `tfsdk:"role"`
 	IsActive  types.Bool   `tfsdk:"is_active"`
 	IsPrimary types.Bool   `tfsdk:"is_primary"`
+	TwoFactor types.Bool   `tfsdk:"two_factor_enabled"`
 }
 
 func (d *memberDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -65,6 +66,10 @@ func (d *memberDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 			},
 			"is_primary": schema.BoolAttribute{
 				MarkdownDescription: "Whether the user is the instance's first owner.",
+				Computed:            true,
+			},
+			"two_factor_enabled": schema.BoolAttribute{
+				MarkdownDescription: "Whether the user signs in with a code from an authenticator app.",
 				Computed:            true,
 			},
 		},
@@ -108,5 +113,6 @@ func modelFrom(member *rustrakapi.TeamMemberResponse) model {
 		Role:      types.StringValue(string(member.Role)),
 		IsActive:  types.BoolValue(member.IsActive),
 		IsPrimary: types.BoolValue(member.IsPrimary),
+		TwoFactor: types.BoolValue(member.TwoFactorEnabled),
 	}
 }

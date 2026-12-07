@@ -41,6 +41,7 @@ func TestAccTeamMemberDataSource(t *testing.T) {
 				statecheck.ExpectKnownValue(address, tfjsonpath.New("email"), knownvalue.StringExact(email)),
 				statecheck.ExpectKnownValue(address, tfjsonpath.New("id"), knownvalue.Int64Exact(int64(user.ID))),
 				statecheck.ExpectKnownValue(address, tfjsonpath.New("role"), knownvalue.StringExact("member")),
+				statecheck.ExpectKnownValue(address, tfjsonpath.New("two_factor_enabled"), knownvalue.Bool(false)),
 			},
 		},
 	))

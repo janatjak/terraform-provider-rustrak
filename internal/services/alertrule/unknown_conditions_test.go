@@ -35,7 +35,7 @@ func (f *fakeRule) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case r.URL.Path == "/health/version":
-		_, _ = w.Write([]byte(`{"version":"0.37.0"}`))
+		_, _ = w.Write([]byte(`{"version":"0.38.1"}`))
 
 	case r.Method == http.MethodPost && r.URL.Path == "/api/projects/1/alert-rules":
 		f.rule = map[string]any{

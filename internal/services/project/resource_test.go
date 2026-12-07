@@ -59,7 +59,7 @@ resource "rustrak_project" "test" {
   rate_limit_per_minute = 100
   rate_limit_per_hour   = 2000
   resolve_age           = 72
-  disabled_products     = ["logs", "agents"]
+  disabled_products     = ["logs", "agents", "metrics"]
   deletion_protection   = false
 }
 `, renamed),
@@ -78,6 +78,7 @@ resource "rustrak_project" "test" {
 				expectAttribute("disabled_products", knownvalue.SetExact([]knownvalue.Check{
 					knownvalue.StringExact("agents"),
 					knownvalue.StringExact("logs"),
+					knownvalue.StringExact("metrics"),
 				})),
 			},
 		},
