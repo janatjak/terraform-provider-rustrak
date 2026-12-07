@@ -227,33 +227,6 @@ func (c *Client) DeleteToken(ctx context.Context, id int32) error {
 	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
 }
 
-// GetInvitation returns the invitation with id, whatever its status, or an
-// *APIError with status 404. Rustrak has no endpoint for a single
-// invitation.
-func (c *Client) GetInvitation(ctx context.Context, id string) (*rustrakapi.InvitationResponse, error) {
-	resp, err := c.API.InvitationsListWithResponse(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := Check(resp.HTTPResponse, resp.Body, http.StatusOK); err != nil {
-		return nil, err
-	}
-
-	invitations, err := decodedList(resp.JSON200, "GET /api/invitations")
-	if err != nil {
-		return nil, err
-	}
-
-	for i := range invitations {
-		if invitations[i].Id == id {
-			return &invitations[i], nil
-		}
-	}
-
-	return nil, notFound("/api/invitations", fmt.Sprintf("no invitation with id %q", id))
-}
-
 // CreateInvitation invites someone to the instance.
 func (c *Client) CreateInvitation(ctx context.Context, body rustrakapi.CreateInvitation) (*rustrakapi.InvitationResponse, error) {
 	resp, err := c.API.InvitationsCreateWithResponse(ctx, body)
@@ -266,16 +239,6 @@ func (c *Client) CreateInvitation(ctx context.Context, body rustrakapi.CreateInv
 	}
 
 	return decoded(resp.JSON201, "POST /api/invitations")
-}
-
-// RevokeInvitation revokes a pending invitation; any other one is a 404.
-func (c *Client) RevokeInvitation(ctx context.Context, id string) error {
-	resp, err := c.API.InvitationsRevokeWithResponse(ctx, id)
-	if err != nil {
-		return err
-	}
-
-	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
 }
 
 // AcceptInvitation creates the invited user with password. It needs no API
