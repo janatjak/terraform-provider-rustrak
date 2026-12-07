@@ -23,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 )
 
@@ -198,22 +199,23 @@ func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest
 		needsSettings = true
 	}
 
-	project, err := r.client.CreateProject(ctx, createRequest(plan))
+	created, err := r.client.CreateProject(ctx, createRequest(plan))
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create "+errorSummary, describe(err))
 		return
 	}
 
-	if needsSettings {
-		configured, err := r.client.UpdateProject(ctx, project.Id, settings)
-		if err != nil {
-			r.rollbackCreate(ctx, project.Id, &resp.Diagnostics)
-			resp.Diagnostics.AddError("Unable to configure the new "+errorSummary, describe(err))
+	project, err := r.followUp(ctx, created.Id, settings, needsSettings)
+	if client.IsNotFound(err) {
+		resp.Diagnostics.AddError("Unable to reach the new "+errorSummary, outOfReach(created))
+		return
+	}
 
-			return
-		}
+	if err != nil {
+		r.rollbackCreate(ctx, created.Id, &resp.Diagnostics)
+		resp.Diagnostics.AddError("Unable to set up the new "+errorSummary, describe(err))
 
-		project = configured
+		return
 	}
 
 	resp.Diagnostics.Append(plan.readFrom(ctx, project)...)
@@ -222,7 +224,30 @@ func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity(plan.ID))...)
 }
 
-// rollbackCreate deletes a project whose follow-up configuration failed, so
+// followUp makes the first request to a project just created: the PATCH
+// with the settings the POST cannot carry, or else a GET. Either one shows
+// whether the token can reach the project at all (see outOfReach).
+func (r *projectResource) followUp(ctx context.Context, id int32, settings rustrakapi.UpdateProject, needsSettings bool) (*rustrakapi.ProjectResponse, error) {
+	if needsSettings {
+		return r.client.UpdateProject(ctx, id, settings)
+	}
+
+	return r.client.GetProject(ctx, id)
+}
+
+// outOfReach explains a 404 right after the provider's token created a
+// project. Rustrak lets a token limited to chosen projects create one, but
+// does not add the new project to the token's list, so the token can
+// neither manage nor delete it, and a rollback would only get another 404.
+func outOfReach(project *rustrakapi.ProjectResponse) string {
+	return fmt.Sprintf("Rustrak created project %d (%q), but the provider's token cannot reach it. A token limited "+
+		"to chosen projects may create a project, and Rustrak does not add the new one to the token's list, so the "+
+		"provider can neither manage nor delete it. The project stays in Rustrak and is not saved in state: delete it "+
+		"with another token or in Rustrak's dashboard, and create projects with a token that is not limited to "+
+		"projects.", project.Id, project.Name)
+}
+
+// rollbackCreate deletes a project whose follow-up request failed, so
 // a failed apply leaves nothing behind. Saving the half-configured project
 // instead would taint it, and deletion_protection would then block the
 // replacement.
