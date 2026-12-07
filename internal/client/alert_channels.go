@@ -41,18 +41,36 @@ func (c *Client) ListAlertChannels(ctx context.Context) ([]rustrakapi.AlertInteg
 // FindAlertChannelByName returns the alert channel called name (names are
 // unique), or an *APIError with status 404 when there is none.
 func (c *Client) FindAlertChannelByName(ctx context.Context, name string) (*rustrakapi.AlertIntegration, error) {
+	return c.findAlertChannel(ctx, func(channel *rustrakapi.AlertIntegration) bool { return channel.Name == name },
+		fmt.Sprintf("no alert channel named %q", name))
+}
+
+// FindAlertChannelByID returns the alert channel with id, or an *APIError
+// with status 404 when there is none. Unlike GetAlertChannel it reads the
+// list, which an alert-rules permission on any project allows, without the
+// channel's settings.
+func (c *Client) FindAlertChannelByID(ctx context.Context, id int32) (*rustrakapi.AlertIntegration, error) {
+	return c.findAlertChannel(ctx, func(channel *rustrakapi.AlertIntegration) bool { return channel.Id == id },
+		fmt.Sprintf("no alert channel with ID %d", id))
+}
+
+// findAlertChannel returns the first listed channel that matches, or a 404
+// with message.
+func (c *Client) findAlertChannel(
+	ctx context.Context, matches func(*rustrakapi.AlertIntegration) bool, message string,
+) (*rustrakapi.AlertIntegration, error) {
 	channels, err := c.ListAlertChannels(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	for i := range channels {
-		if channels[i].Name == name {
+		if matches(&channels[i]) {
 			return &channels[i], nil
 		}
 	}
 
-	return nil, notFound("/api/integrations", fmt.Sprintf("no alert channel named %q", name))
+	return nil, notFound("/api/integrations", message)
 }
 
 // CreateAlertChannel creates an alert channel.
