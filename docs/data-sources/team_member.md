@@ -27,8 +27,8 @@ data "rustrak_team_member" "jane" {
 
 ### Read-Only
 
+- `active` (Boolean) Whether the user can sign in.
 - `id` (Number) Numeric user ID.
-- `is_active` (Boolean) Whether the user can sign in.
-- `is_primary` (Boolean) Whether the user is the instance's first owner.
+- `primary` (Boolean) Whether the user is the instance's first owner.
 - `role` (String) Instance role: `admin` (holds everything) or `member` (holds what roles give).
 - `two_factor_enabled` (Boolean) Whether the user signs in with a code from an authenticator app.
