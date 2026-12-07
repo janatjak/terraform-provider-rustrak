@@ -21,8 +21,14 @@ type APIError struct {
 	// Type and Message come from Rustrak's error body when it has one.
 	Type    string
 	Message string
-	// Fields lists per-field validation errors as "field: message".
-	Fields []string
+	// Fields lists the fields Rustrak refused, when it names them.
+	Fields []FieldError
+}
+
+// FieldError is one field Rustrak refused, and why.
+type FieldError struct {
+	Field  string
+	Reason string
 }
 
 func (e *APIError) Error() string {
@@ -34,7 +40,12 @@ func (e *APIError) Error() string {
 	}
 
 	if len(e.Fields) > 0 {
-		fmt.Fprintf(&b, " (%s)", strings.Join(e.Fields, "; "))
+		reasons := make([]string, len(e.Fields))
+		for i, field := range e.Fields {
+			reasons[i] = field.Field + ": " + field.Reason
+		}
+
+		fmt.Fprintf(&b, " (%s)", strings.Join(reasons, "; "))
 	}
 
 	return b.String()
@@ -56,6 +67,17 @@ func IsForbidden(err error) bool {
 func IsConflict(err error) bool {
 	var apiErr *APIError
 	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict
+}
+
+// ConflictOn reports whether err is a 409 from Rustrak that names field as
+// the one already taken.
+func ConflictOn(err error, field string) bool {
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusConflict {
+		return false
+	}
+
+	return slices.ContainsFunc(apiErr.Fields, func(refused FieldError) bool { return refused.Field == field })
 }
 
 // Check returns an *APIError unless the response has one of the expected
@@ -103,12 +125,12 @@ func (e *APIError) readErrorResponse(body []byte) bool {
 	}
 
 	for _, field := range *parsed.Error.Fields {
-		message := string(field.Code)
+		reason := string(field.Code)
 		if field.Message != nil && *field.Message != "" {
-			message = *field.Message
+			reason = *field.Message
 		}
 
-		e.Fields = append(e.Fields, field.Field+": "+message)
+		e.Fields = append(e.Fields, FieldError{Field: field.Field, Reason: reason})
 	}
 
 	return true

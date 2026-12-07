@@ -374,8 +374,13 @@ func identity(id types.Int64) common.IDIdentity {
 // describe turns an API error into a diagnostic detail, with a hint for the
 // errors users can fix themselves.
 func describe(err error) string {
-	if client.IsConflict(err) {
+	switch {
+	case client.ConflictOn(err, "name"):
+		return err.Error() + "\n\nProject names are unique. Another project already uses this `name`."
+	case client.ConflictOn(err, "slug"):
 		return err.Error() + "\n\nAnother project already uses this slug. Choose a different `slug`."
+	case client.IsConflict(err):
+		return err.Error() + "\n\nProject names and slugs are unique. Another project already uses this `name` or `slug`."
 	}
 
 	return err.Error()
