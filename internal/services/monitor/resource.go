@@ -80,7 +80,13 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "A cron monitor that scheduled jobs check in to, through a Sentry SDK or " +
 			"`/api/<project_id>/cron/<slug>/`. Missed, failed and timed-out runs open an issue, which alert " +
-			"rules then pick up.",
+			"rules then pick up.\n\n" +
+			"A check-in that carries `monitor_config` (a Sentry SDK sends one when the job's code gives it a " +
+			"monitor config) creates the monitor if it does not exist, and otherwise overwrites the settings it " +
+			"names: the schedule (`crontab` or `interval`), `timezone`, `checkin_margin_minutes`, " +
+			"`max_runtime_minutes`, `failure_issue_threshold` and `recovery_threshold`. Configure a monitor " +
+			"either here or in the job's code, not both, or each undoes the other's changes. A monitor that a " +
+			"check-in created can be imported.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Monitor UUID.",
