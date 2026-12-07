@@ -72,7 +72,7 @@ func TestCreateRequestSendsSortedHeaders(t *testing.T) {
 	}
 
 	got := marshal(t, body)
-	want := `{"config":{"body":"","downtime_threshold":3,"headers":[["Accept","text/plain"],["X-Token","secret"]],` +
+	want := `{"config":{"assertion":null,"body":"","downtime_threshold":3,"headers":[["Accept","text/plain"],["X-Token","secret"]],` +
 		`"interval_seconds":60,"method":"GET","recovery_threshold":1,"timeout_ms":5000,"trace_sampling":false,` +
 		`"url":"https://api.example.com/health"},"environment":"production","name":"API"}`
 
@@ -99,7 +99,7 @@ func TestUpdateRequestHeaders(t *testing.T) {
 			name:        "left out keeps the stored ones",
 			config:      plannedMonitor(withHeaders(map[string]string{"X-Token": "secret"})),
 			withHeaders: false,
-			want: `{"config":{"body":"ping","downtime_threshold":3,"interval_seconds":60,"method":"GET",` +
+			want: `{"config":{"assertion":null,"body":"ping","downtime_threshold":3,"interval_seconds":60,"method":"GET",` +
 				`"recovery_threshold":1,"timeout_ms":5000,"trace_sampling":false,` +
 				`"url":"https://api.example.com/health"},"environment":"production","name":"API","status":"disabled"}`,
 		},
@@ -107,7 +107,7 @@ func TestUpdateRequestHeaders(t *testing.T) {
 			name:        "sent with values",
 			config:      plannedMonitor(withHeaders(map[string]string{"X-Token": "secret"})),
 			withHeaders: true,
-			want: `{"config":{"body":"ping","downtime_threshold":3,"headers":[["X-Token","secret"]],` +
+			want: `{"config":{"assertion":null,"body":"ping","downtime_threshold":3,"headers":[["X-Token","secret"]],` +
 				`"interval_seconds":60,"method":"GET","recovery_threshold":1,"timeout_ms":5000,` +
 				`"trace_sampling":false,"url":"https://api.example.com/health"},"environment":"production",` +
 				`"name":"API","status":"disabled"}`,
@@ -116,7 +116,7 @@ func TestUpdateRequestHeaders(t *testing.T) {
 			name:        "sent without any removes them",
 			config:      plannedMonitor(nil),
 			withHeaders: true,
-			want: `{"config":{"body":"ping","downtime_threshold":3,"headers":[],"interval_seconds":60,` +
+			want: `{"config":{"assertion":null,"body":"ping","downtime_threshold":3,"headers":[],"interval_seconds":60,` +
 				`"method":"GET","recovery_threshold":1,"timeout_ms":5000,"trace_sampling":false,` +
 				`"url":"https://api.example.com/health"},"environment":"production","name":"API","status":"disabled"}`,
 		},

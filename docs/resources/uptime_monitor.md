@@ -41,6 +41,31 @@ resource "rustrak_uptime_monitor" "admin" {
   headers_wo_version = 1
 }
 
+# Healthy only when the answer is a 200 and its JSON body says so. With an
+# assertion, a 2xx status alone is no longer enough.
+resource "rustrak_uptime_monitor" "status" {
+  project_id       = rustrak_project.api.id
+  name             = "API status"
+  url              = "https://api.example.com/status"
+  interval_seconds = 300
+  timeout_ms       = 5000
+
+  assertion = jsonencode({
+    root = {
+      op = "and"
+      children = [
+        { op = "status_code_check", value = 200, operator = { cmp = "equals" } },
+        {
+          op       = "json_path"
+          value    = "$.status"
+          operator = { cmp = "equals" }
+          operand  = { jsonpath_op = "literal", value = "ok" }
+        },
+      ]
+    }
+  })
+}
+
 variable "monitor_token" {
   type      = string
   sensitive = true
@@ -62,6 +87,7 @@ variable "monitor_token" {
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
+- `assertion` (String) What a healthy answer looks like, as JSON in Sentry's uptime assertion format (`{"root": …}`), most easily written with `jsonencode`: a status code, a header, a value in the JSON body, or several combined with `and`, `or` and `not`. With an assertion only the assertion decides, so include a `status_code_check`; without one, any 2xx answer is healthy. See [Assert on the response](https://rustrak.dev/usage/uptime/#assert-on-the-response).
 - `body` (String) Request body.
 - `downtime_threshold` (Number) Consecutive failed checks before the monitor is down and opens an issue (1 to 720). Defaults to `3`.
 - `enabled` (Boolean) Whether Rustrak runs the checks. Defaults to `true`.

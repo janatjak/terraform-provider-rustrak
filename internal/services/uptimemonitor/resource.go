@@ -159,6 +159,16 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"recovery_threshold": thresholdAttribute(
 				"Consecutive successful checks before the monitor is up again (1 to 720).",
 				defaultRecoveryThreshold),
+			"assertion": schema.StringAttribute{
+				CustomType: assertionType{},
+				MarkdownDescription: "What a healthy answer looks like, as JSON in Sentry's uptime assertion format " +
+					"(`{\"root\": …}`), most easily written with `jsonencode`: a status code, a header, a value in " +
+					"the JSON body, or several combined with `and`, `or` and `not`. With an assertion only the " +
+					"assertion decides, so include a `status_code_check`; without one, any 2xx answer is healthy. " +
+					"See [Assert on the response](https://rustrak.dev/usage/uptime/#assert-on-the-response).",
+				Optional:   true,
+				Validators: []validator.String{assertionValidator{}},
+			},
 			"trace_sampling": schema.BoolAttribute{
 				MarkdownDescription: "Mark the `sentry-trace` header Rustrak sends with each request as sampled, so " +
 					"a Sentry SDK on the checked service records the trace. Defaults to `false`.",
@@ -403,8 +413,7 @@ func (r *monitorResource) ImportState(ctx context.Context, req resource.ImportSt
 func save(ctx context.Context, model resourceModel, monitor *rustrakapi.UptimeMonitorResponse,
 	state *tfsdk.State, identity *tfsdk.ResourceIdentity, diags *diag.Diagnostics,
 ) {
-	model.readFrom(monitor)
-
+	diags.Append(model.readFrom(monitor)...)
 	diags.Append(state.Set(ctx, model)...)
 	diags.Append(common.SetIdentity(ctx, identity, identityModel{ProjectID: model.ProjectID, ID: model.ID})...)
 }

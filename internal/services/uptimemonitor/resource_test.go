@@ -4,6 +4,7 @@ package uptimemonitor_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strconv"
@@ -17,8 +18,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+	"github.com/oapi-codegen/nullable"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
 const address = "rustrak_uptime_monitor.test"
@@ -225,6 +228,60 @@ func TestAccUptimeMonitorResource_multibyteNames(t *testing.T) {
 	))
 }
 
+// An assertion is stored as Rustrak parses it, with its keys in another
+// order and the defaults of a json_path check filled in: neither the next
+// plan nor an import may see that as a change. Leaving it out of the
+// configuration removes it.
+func TestAccUptimeMonitorResource_assertion(t *testing.T) {
+	name := acctest.RandomName()
+	config := func(assertion string) string {
+		return monitorConfig(name, fmt.Sprintf(`
+  name             = "API"
+  url              = %q
+  interval_seconds = 3600
+  timeout_ms       = 5000
+  enabled          = false
+  %s`, checkURL, assertion))
+	}
+	assertion := func(status int) string {
+		return fmt.Sprintf(`assertion = jsonencode({
+    root = {
+      op = "and"
+      children = [
+        { op = "status_code_check", value = %d, operator = { cmp = "equals" } },
+        { op = "json_path", value = "$.status" },
+      ]
+    }
+  })`, status)
+	}
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: config(assertion(200)),
+			Check:  expectStoredAssertion(t, `"value":200`),
+		},
+		resource.TestStep{
+			ResourceName:    address,
+			ImportState:     true,
+			ImportStateKind: resource.ImportBlockWithResourceIdentity,
+		},
+		resource.TestStep{
+			Config: config(assertion(204)),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+			},
+			Check: expectStoredAssertion(t, `"value":204`),
+		},
+		resource.TestStep{
+			Config: config(""),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("assertion", knownvalue.Null()),
+			},
+			Check: expectStoredAssertion(t, ""),
+		},
+	))
+}
+
 func TestAccUptimeMonitorResource_disappears(t *testing.T) {
 	config := monitorConfig(acctest.RandomName(), fmt.Sprintf(`
   name             = "Gone"
@@ -373,4 +430,51 @@ func storeIDs(projectID *int32, id *uuid.UUID) resource.TestCheckFunc {
 
 		return err
 	}
+}
+
+// expectStoredAssertion checks the assertion Rustrak stored: one whose JSON
+// contains want, or none when want is empty.
+func expectStoredAssertion(t *testing.T, want string) resource.TestCheckFunc {
+	t.Helper()
+
+	return func(state *terraform.State) error {
+		var (
+			projectID int32
+			id        uuid.UUID
+		)
+
+		if err := storeIDs(&projectID, &id)(state); err != nil {
+			return err
+		}
+
+		monitor, err := acctest.Client(t).GetUptimeMonitor(context.Background(), projectID, id)
+		if err != nil {
+			return err
+		}
+
+		stored, err := assertionText(monitor.Config.Assertion)
+		if err != nil {
+			return err
+		}
+
+		switch {
+		case want == "" && stored != "":
+			return fmt.Errorf("stored assertion = %s, want none", stored)
+		case want != "" && !strings.Contains(stored, want):
+			return fmt.Errorf("stored assertion = %q, want one containing %s", stored, want)
+		}
+
+		return nil
+	}
+}
+
+func assertionText(stored nullable.Nullable[rustrakapi.Assertion]) (string, error) {
+	assertion, err := stored.Get()
+	if err != nil {
+		return "", nil //nolint:nilerr // Null or left out: no assertion.
+	}
+
+	text, err := json.Marshal(assertion)
+
+	return string(text), err
 }
