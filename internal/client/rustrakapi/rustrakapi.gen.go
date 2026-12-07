@@ -63,6 +63,96 @@ func (e AlertType) Valid() bool {
 	}
 }
 
+// Defines values for AssertionOp0Op.
+const (
+	AssertionOp0OpAnd AssertionOp0Op = "and"
+)
+
+// Valid indicates whether the value is a known member of the AssertionOp0Op enum.
+func (e AssertionOp0Op) Valid() bool {
+	switch e {
+	case AssertionOp0OpAnd:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssertionOp1Op.
+const (
+	AssertionOp1OpOr AssertionOp1Op = "or"
+)
+
+// Valid indicates whether the value is a known member of the AssertionOp1Op enum.
+func (e AssertionOp1Op) Valid() bool {
+	switch e {
+	case AssertionOp1OpOr:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssertionOp2Op.
+const (
+	AssertionOp2OpNot AssertionOp2Op = "not"
+)
+
+// Valid indicates whether the value is a known member of the AssertionOp2Op enum.
+func (e AssertionOp2Op) Valid() bool {
+	switch e {
+	case AssertionOp2OpNot:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssertionOp3Op.
+const (
+	AssertionOp3OpStatusCodeCheck AssertionOp3Op = "status_code_check"
+)
+
+// Valid indicates whether the value is a known member of the AssertionOp3Op enum.
+func (e AssertionOp3Op) Valid() bool {
+	switch e {
+	case AssertionOp3OpStatusCodeCheck:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssertionOp4Op.
+const (
+	AssertionOp4OpJsonPath AssertionOp4Op = "json_path"
+)
+
+// Valid indicates whether the value is a known member of the AssertionOp4Op enum.
+func (e AssertionOp4Op) Valid() bool {
+	switch e {
+	case AssertionOp4OpJsonPath:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssertionOp5Op.
+const (
+	AssertionOp5OpHeaderCheck AssertionOp5Op = "header_check"
+)
+
+// Valid indicates whether the value is a known member of the AssertionOp5Op enum.
+func (e AssertionOp5Op) Valid() bool {
+	switch e {
+	case AssertionOp5OpHeaderCheck:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckInStatus.
 const (
 	CheckInStatusError      CheckInStatus = "error"
@@ -111,6 +201,96 @@ func (e CleanupFrequency) Valid() bool {
 	}
 }
 
+// Defines values for Comparison0Cmp.
+const (
+	Comparison0CmpAlways Comparison0Cmp = "always"
+)
+
+// Valid indicates whether the value is a known member of the Comparison0Cmp enum.
+func (e Comparison0Cmp) Valid() bool {
+	switch e {
+	case Comparison0CmpAlways:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Comparison1Cmp.
+const (
+	Comparison1CmpNever Comparison1Cmp = "never"
+)
+
+// Valid indicates whether the value is a known member of the Comparison1Cmp enum.
+func (e Comparison1Cmp) Valid() bool {
+	switch e {
+	case Comparison1CmpNever:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Comparison2Cmp.
+const (
+	Comparison2CmpLessThan Comparison2Cmp = "less_than"
+)
+
+// Valid indicates whether the value is a known member of the Comparison2Cmp enum.
+func (e Comparison2Cmp) Valid() bool {
+	switch e {
+	case Comparison2CmpLessThan:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Comparison3Cmp.
+const (
+	Comparison3CmpGreaterThan Comparison3Cmp = "greater_than"
+)
+
+// Valid indicates whether the value is a known member of the Comparison3Cmp enum.
+func (e Comparison3Cmp) Valid() bool {
+	switch e {
+	case Comparison3CmpGreaterThan:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Comparison4Cmp.
+const (
+	Comparison4CmpEquals Comparison4Cmp = "equals"
+)
+
+// Valid indicates whether the value is a known member of the Comparison4Cmp enum.
+func (e Comparison4Cmp) Valid() bool {
+	switch e {
+	case Comparison4CmpEquals:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Comparison5Cmp.
+const (
+	Comparison5CmpNotEqual Comparison5Cmp = "not_equal"
+)
+
+// Valid indicates whether the value is a known member of the Comparison5Cmp enum.
+func (e Comparison5Cmp) Valid() bool {
+	switch e {
+	case Comparison5CmpNotEqual:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FieldErrorCode.
 const (
 	FieldErrorCodeAlreadyExists FieldErrorCode = "already_exists"
@@ -138,6 +318,51 @@ func (e FieldErrorCode) Valid() bool {
 	case FieldErrorCodeTooLong:
 		return true
 	case FieldErrorCodeTooShort:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeaderOperand0HeaderOp.
+const (
+	HeaderOperand0HeaderOpNone HeaderOperand0HeaderOp = "none"
+)
+
+// Valid indicates whether the value is a known member of the HeaderOperand0HeaderOp enum.
+func (e HeaderOperand0HeaderOp) Valid() bool {
+	switch e {
+	case HeaderOperand0HeaderOpNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeaderOperand1HeaderOp.
+const (
+	HeaderOperand1HeaderOpLiteral HeaderOperand1HeaderOp = "literal"
+)
+
+// Valid indicates whether the value is a known member of the HeaderOperand1HeaderOp enum.
+func (e HeaderOperand1HeaderOp) Valid() bool {
+	switch e {
+	case HeaderOperand1HeaderOpLiteral:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeaderOperand2HeaderOp.
+const (
+	HeaderOperand2HeaderOpGlob HeaderOperand2HeaderOp = "glob"
+)
+
+// Valid indicates whether the value is a known member of the HeaderOperand2HeaderOp enum.
+func (e HeaderOperand2HeaderOp) Valid() bool {
+	switch e {
+	case HeaderOperand2HeaderOpGlob:
 		return true
 	default:
 		return false
@@ -174,6 +399,51 @@ func (e IntervalUnit) Valid() bool {
 	}
 }
 
+// Defines values for JsonPathOperand0JsonpathOp.
+const (
+	JsonPathOperand0JsonpathOpNone JsonPathOperand0JsonpathOp = "none"
+)
+
+// Valid indicates whether the value is a known member of the JsonPathOperand0JsonpathOp enum.
+func (e JsonPathOperand0JsonpathOp) Valid() bool {
+	switch e {
+	case JsonPathOperand0JsonpathOpNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JsonPathOperand1JsonpathOp.
+const (
+	JsonPathOperand1JsonpathOpLiteral JsonPathOperand1JsonpathOp = "literal"
+)
+
+// Valid indicates whether the value is a known member of the JsonPathOperand1JsonpathOp enum.
+func (e JsonPathOperand1JsonpathOp) Valid() bool {
+	switch e {
+	case JsonPathOperand1JsonpathOpLiteral:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JsonPathOperand2JsonpathOp.
+const (
+	JsonPathOperand2JsonpathOpGlob JsonPathOperand2JsonpathOp = "glob"
+)
+
+// Valid indicates whether the value is a known member of the JsonPathOperand2JsonpathOp enum.
+func (e JsonPathOperand2JsonpathOp) Valid() bool {
+	switch e {
+	case JsonPathOperand2JsonpathOpGlob:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MonitorEnvironmentStatus.
 const (
 	MonitorEnvironmentStatusActive MonitorEnvironmentStatus = "active"
@@ -202,6 +472,7 @@ const (
 	ProductFeedback    Product = "feedback"
 	ProductIssues      Product = "issues"
 	ProductLogs        Product = "logs"
+	ProductMetrics     Product = "metrics"
 	ProductPerformance Product = "performance"
 	ProductReleases    Product = "releases"
 )
@@ -219,9 +490,29 @@ func (e Product) Valid() bool {
 		return true
 	case ProductLogs:
 		return true
+	case ProductMetrics:
+		return true
 	case ProductPerformance:
 		return true
 	case ProductReleases:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectActivity.
+const (
+	ProjectActivityActive   ProjectActivity = "active"
+	ProjectActivityInactive ProjectActivity = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the ProjectActivity enum.
+func (e ProjectActivity) Valid() bool {
+	switch e {
+	case ProjectActivityActive:
+		return true
+	case ProjectActivityInactive:
 		return true
 	default:
 		return false
@@ -284,6 +575,7 @@ const (
 	ResourceIssues         Resource = "issues"
 	ResourceLogs           Resource = "logs"
 	ResourceMcp            Resource = "mcp"
+	ResourceMetrics        Resource = "metrics"
 	ResourceMonitors       Resource = "monitors"
 	ResourcePerformance    Resource = "performance"
 	ResourceProject        Resource = "project"
@@ -320,6 +612,8 @@ func (e Resource) Valid() bool {
 	case ResourceLogs:
 		return true
 	case ResourceMcp:
+		return true
+	case ResourceMetrics:
 		return true
 	case ResourceMonitors:
 		return true
@@ -562,6 +856,76 @@ type AlertRuleResponse struct {
 // AlertType defines model for AlertType.
 type AlertType string
 
+// Assertion defines model for Assertion.
+type Assertion struct {
+	Root AssertionOp `json:"root"`
+}
+
+// AssertionOp defines model for AssertionOp.
+type AssertionOp struct {
+	union json.RawMessage
+}
+
+// AssertionOp0 defines model for AssertionOp.0.
+type AssertionOp0 struct {
+	Children []AssertionOp  `json:"children"`
+	Op       AssertionOp0Op `json:"op"`
+}
+
+// AssertionOp0Op defines model for AssertionOp.0.Op.
+type AssertionOp0Op string
+
+// AssertionOp1 defines model for AssertionOp.1.
+type AssertionOp1 struct {
+	Children []AssertionOp  `json:"children"`
+	Op       AssertionOp1Op `json:"op"`
+}
+
+// AssertionOp1Op defines model for AssertionOp.1.Op.
+type AssertionOp1Op string
+
+// AssertionOp2 defines model for AssertionOp.2.
+type AssertionOp2 struct {
+	Op      AssertionOp2Op `json:"op"`
+	Operand AssertionOp    `json:"operand"`
+}
+
+// AssertionOp2Op defines model for AssertionOp.2.Op.
+type AssertionOp2Op string
+
+// AssertionOp3 defines model for AssertionOp.3.
+type AssertionOp3 struct {
+	Op       AssertionOp3Op `json:"op"`
+	Operator Comparison     `json:"operator"`
+	Value    int32          `json:"value"`
+}
+
+// AssertionOp3Op defines model for AssertionOp.3.Op.
+type AssertionOp3Op string
+
+// AssertionOp4 defines model for AssertionOp.4.
+type AssertionOp4 struct {
+	Op       AssertionOp4Op   `json:"op"`
+	Operand  *JsonPathOperand `json:"operand,omitempty"`
+	Operator *Comparison      `json:"operator,omitempty"`
+	Value    string           `json:"value"`
+}
+
+// AssertionOp4Op defines model for AssertionOp.4.Op.
+type AssertionOp4Op string
+
+// AssertionOp5 defines model for AssertionOp.5.
+type AssertionOp5 struct {
+	KeyOp        Comparison     `json:"key_op"`
+	KeyOperand   HeaderOperand  `json:"key_operand"`
+	Op           AssertionOp5Op `json:"op"`
+	ValueOp      Comparison     `json:"value_op"`
+	ValueOperand HeaderOperand  `json:"value_operand"`
+}
+
+// AssertionOp5Op defines model for AssertionOp.5.Op.
+type AssertionOp5Op string
+
 // AssignmentInput defines model for AssignmentInput.
 type AssignmentInput struct {
 	ProjectId nullable.Nullable[int32] `json:"project_id,omitempty"`
@@ -645,6 +1009,7 @@ type CleanupCounts struct {
 	Events        int64 `json:"events"`
 	IssuesRemoved int64 `json:"issues_removed"`
 	Logs          int64 `json:"logs"`
+	Metrics       int64 `json:"metrics"`
 	PluginRows    int64 `json:"plugin_rows"`
 	SourceMaps    int64 `json:"source_maps"`
 	Spans         int64 `json:"spans"`
@@ -654,6 +1019,59 @@ type CleanupCounts struct {
 
 // CleanupFrequency defines model for CleanupFrequency.
 type CleanupFrequency string
+
+// Comparison defines model for Comparison.
+type Comparison struct {
+	union json.RawMessage
+}
+
+// Comparison0 defines model for Comparison.0.
+type Comparison0 struct {
+	Cmp Comparison0Cmp `json:"cmp"`
+}
+
+// Comparison0Cmp defines model for Comparison.0.Cmp.
+type Comparison0Cmp string
+
+// Comparison1 defines model for Comparison.1.
+type Comparison1 struct {
+	Cmp Comparison1Cmp `json:"cmp"`
+}
+
+// Comparison1Cmp defines model for Comparison.1.Cmp.
+type Comparison1Cmp string
+
+// Comparison2 defines model for Comparison.2.
+type Comparison2 struct {
+	Cmp Comparison2Cmp `json:"cmp"`
+}
+
+// Comparison2Cmp defines model for Comparison.2.Cmp.
+type Comparison2Cmp string
+
+// Comparison3 defines model for Comparison.3.
+type Comparison3 struct {
+	Cmp Comparison3Cmp `json:"cmp"`
+}
+
+// Comparison3Cmp defines model for Comparison.3.Cmp.
+type Comparison3Cmp string
+
+// Comparison4 defines model for Comparison.4.
+type Comparison4 struct {
+	Cmp Comparison4Cmp `json:"cmp"`
+}
+
+// Comparison4Cmp defines model for Comparison.4.Cmp.
+type Comparison4Cmp string
+
+// Comparison5 defines model for Comparison.5.
+type Comparison5 struct {
+	Cmp Comparison5Cmp `json:"cmp"`
+}
+
+// Comparison5Cmp defines model for Comparison.5.Cmp.
+type Comparison5Cmp string
 
 // CreateAlertIntegration defines model for CreateAlertIntegration.
 type CreateAlertIntegration struct {
@@ -734,6 +1152,42 @@ type FieldError struct {
 // FieldErrorCode defines model for FieldErrorCode.
 type FieldErrorCode string
 
+// GlobPattern defines model for GlobPattern.
+type GlobPattern struct {
+	Value string `json:"value"`
+}
+
+// HeaderOperand defines model for HeaderOperand.
+type HeaderOperand struct {
+	union json.RawMessage
+}
+
+// HeaderOperand0 defines model for HeaderOperand.0.
+type HeaderOperand0 struct {
+	HeaderOp HeaderOperand0HeaderOp `json:"header_op"`
+}
+
+// HeaderOperand0HeaderOp defines model for HeaderOperand.0.HeaderOp.
+type HeaderOperand0HeaderOp string
+
+// HeaderOperand1 defines model for HeaderOperand.1.
+type HeaderOperand1 struct {
+	HeaderOp HeaderOperand1HeaderOp `json:"header_op"`
+	Value    string                 `json:"value"`
+}
+
+// HeaderOperand1HeaderOp defines model for HeaderOperand.1.HeaderOp.
+type HeaderOperand1HeaderOp string
+
+// HeaderOperand2 defines model for HeaderOperand.2.
+type HeaderOperand2 struct {
+	HeaderOp HeaderOperand2HeaderOp `json:"header_op"`
+	Pattern  GlobPattern            `json:"pattern"`
+}
+
+// HeaderOperand2HeaderOp defines model for HeaderOperand.2.HeaderOp.
+type HeaderOperand2HeaderOp string
+
 // IntervalUnit defines model for IntervalUnit.
 type IntervalUnit string
 
@@ -750,6 +1204,37 @@ type InvitationResponse struct {
 	Status      string                       `json:"status"`
 	Token       nullable.Nullable[string]    `json:"token"`
 }
+
+// JsonPathOperand defines model for JsonPathOperand.
+type JsonPathOperand struct {
+	union json.RawMessage
+}
+
+// JsonPathOperand0 defines model for JsonPathOperand.0.
+type JsonPathOperand0 struct {
+	JsonpathOp JsonPathOperand0JsonpathOp `json:"jsonpath_op"`
+}
+
+// JsonPathOperand0JsonpathOp defines model for JsonPathOperand.0.JsonpathOp.
+type JsonPathOperand0JsonpathOp string
+
+// JsonPathOperand1 defines model for JsonPathOperand.1.
+type JsonPathOperand1 struct {
+	JsonpathOp JsonPathOperand1JsonpathOp `json:"jsonpath_op"`
+	Value      string                     `json:"value"`
+}
+
+// JsonPathOperand1JsonpathOp defines model for JsonPathOperand.1.JsonpathOp.
+type JsonPathOperand1JsonpathOp string
+
+// JsonPathOperand2 defines model for JsonPathOperand.2.
+type JsonPathOperand2 struct {
+	JsonpathOp JsonPathOperand2JsonpathOp `json:"jsonpath_op"`
+	Pattern    GlobPattern                `json:"pattern"`
+}
+
+// JsonPathOperand2JsonpathOp defines model for JsonPathOperand.2.JsonpathOp.
+type JsonPathOperand2JsonpathOp string
 
 // LoginRequest defines model for LoginRequest.
 type LoginRequest struct {
@@ -837,6 +1322,9 @@ type PluginGrant struct {
 // Product defines model for Product.
 type Product string
 
+// ProjectActivity defines model for ProjectActivity.
+type ProjectActivity string
+
 // ProjectListStats defines model for ProjectListStats.
 type ProjectListStats struct {
 	Events      MetricDelta `json:"events"`
@@ -859,6 +1347,8 @@ type ProjectResponse struct {
 	DigestedEventCount    int32                               `json:"digested_event_count"`
 	DisabledProducts      []Product                           `json:"disabled_products"`
 	Dsn                   nullable.Nullable[string]           `json:"dsn"`
+	ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
+	ForwardEnabled        bool                                `json:"forward_enabled"`
 	Id                    int32                               `json:"id"`
 	Name                  string                              `json:"name"`
 	Platform              nullable.Nullable[string]           `json:"platform"`
@@ -879,6 +1369,7 @@ type ProjectRetention struct {
 	CronsDays        nullable.Nullable[int64] `json:"crons_days"`
 	EventsDays       nullable.Nullable[int64] `json:"events_days"`
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
+	MetricsDays      nullable.Nullable[int64] `json:"metrics_days"`
 	ProjectId        int32                    `json:"project_id"`
 	TransactionsDays nullable.Nullable[int64] `json:"transactions_days"`
 	UptimeDays       nullable.Nullable[int64] `json:"uptime_days"`
@@ -924,6 +1415,7 @@ type RetentionWindows struct {
 	CronsDays        nullable.Nullable[int64] `json:"crons_days"`
 	EventsDays       nullable.Nullable[int64] `json:"events_days"`
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
+	MetricsDays      nullable.Nullable[int64] `json:"metrics_days"`
 	TransactionsDays nullable.Nullable[int64] `json:"transactions_days"`
 	UptimeDays       nullable.Nullable[int64] `json:"uptime_days"`
 }
@@ -1002,13 +1494,19 @@ type SortOrder string
 
 // TeamMemberResponse defines model for TeamMemberResponse.
 type TeamMemberResponse struct {
-	CreatedAt time.Time                    `json:"created_at"`
-	Email     string                       `json:"email"`
-	Id        int32                        `json:"id"`
-	IsActive  bool                         `json:"is_active"`
-	IsPrimary bool                         `json:"is_primary"`
-	LastLogin nullable.Nullable[time.Time] `json:"last_login"`
-	Role      UserRole                     `json:"role"`
+	CreatedAt        time.Time                    `json:"created_at"`
+	Email            string                       `json:"email"`
+	Id               int32                        `json:"id"`
+	IsActive         bool                         `json:"is_active"`
+	IsPrimary        bool                         `json:"is_primary"`
+	LastLogin        nullable.Nullable[time.Time] `json:"last_login"`
+	Role             UserRole                     `json:"role"`
+	TwoFactorEnabled bool                         `json:"two_factor_enabled"`
+}
+
+// TwoFactorChallengeResponse defines model for TwoFactorChallengeResponse.
+type TwoFactorChallengeResponse struct {
+	TwoFactorRequired bool `json:"two_factor_required"`
 }
 
 // UpdateAlertIntegration defines model for UpdateAlertIntegration.
@@ -1038,6 +1536,8 @@ type UpdateMonitor struct {
 // UpdateProject defines model for UpdateProject.
 type UpdateProject struct {
 	DisabledProducts   nullable.Nullable[[]Product] `json:"disabled_products,omitempty"`
+	ForwardDsn         nullable.Nullable[string]    `json:"forward_dsn,omitempty"`
+	ForwardEnabled     nullable.Nullable[bool]      `json:"forward_enabled,omitempty"`
 	Name               nullable.Nullable[string]    `json:"name,omitempty"`
 	Platform           nullable.Nullable[string]    `json:"platform,omitempty"`
 	ProductOrder       nullable.Nullable[[]Product] `json:"product_order,omitempty"`
@@ -1057,19 +1557,21 @@ type UpdateUptimeMonitor struct {
 
 // UptimeConfig defines model for UptimeConfig.
 type UptimeConfig struct {
-	Body              nullable.Nullable[string] `json:"body"`
-	DowntimeThreshold int32                     `json:"downtime_threshold"`
-	Headers           [][]any                   `json:"headers"`
-	IntervalSeconds   int32                     `json:"interval_seconds"`
-	Method            UptimeMethod              `json:"method"`
-	RecoveryThreshold int32                     `json:"recovery_threshold"`
-	TimeoutMs         int32                     `json:"timeout_ms"`
-	TraceSampling     bool                      `json:"trace_sampling"`
-	Url               string                    `json:"url"`
+	Assertion         nullable.Nullable[Assertion] `json:"assertion"`
+	Body              nullable.Nullable[string]    `json:"body"`
+	DowntimeThreshold int32                        `json:"downtime_threshold"`
+	Headers           [][]any                      `json:"headers"`
+	IntervalSeconds   int32                        `json:"interval_seconds"`
+	Method            UptimeMethod                 `json:"method"`
+	RecoveryThreshold int32                        `json:"recovery_threshold"`
+	TimeoutMs         int32                        `json:"timeout_ms"`
+	TraceSampling     bool                         `json:"trace_sampling"`
+	Url               string                       `json:"url"`
 }
 
 // UptimeConfigInput defines model for UptimeConfigInput.
 type UptimeConfigInput struct {
+	Assertion         nullable.Nullable[Assertion]    `json:"assertion,omitempty"`
 	Body              nullable.Nullable[string]       `json:"body,omitempty"`
 	DowntimeThreshold nullable.Nullable[int32]        `json:"downtime_threshold,omitempty"`
 	Headers           nullable.Nullable[[][]any]      `json:"headers,omitempty"`
@@ -1131,12 +1633,15 @@ type VersionResponse struct {
 
 // ProjectsListParams defines parameters for ProjectsList.
 type ProjectsListParams struct {
-	Page        *int64       `form:"page,omitempty" json:"page,omitempty"`
-	PerPage     *int64       `form:"per_page,omitempty" json:"per_page,omitempty"`
-	Sort        *ProjectSort `form:"sort,omitempty" json:"sort,omitempty"`
-	Order       *SortOrder   `form:"order,omitempty" json:"order,omitempty"`
-	Query       *string      `form:"query,omitempty" json:"query,omitempty"`
-	StatsPeriod *string      `form:"stats_period,omitempty" json:"stats_period,omitempty"`
+	Page           *int64           `form:"page,omitempty" json:"page,omitempty"`
+	PerPage        *int64           `form:"per_page,omitempty" json:"per_page,omitempty"`
+	Sort           *ProjectSort     `form:"sort,omitempty" json:"sort,omitempty"`
+	Order          *SortOrder       `form:"order,omitempty" json:"order,omitempty"`
+	Query          *string          `form:"query,omitempty" json:"query,omitempty"`
+	StatsPeriod    *string          `form:"stats_period,omitempty" json:"stats_period,omitempty"`
+	Activity       *ProjectActivity `form:"activity,omitempty" json:"activity,omitempty"`
+	ActivityPeriod *string          `form:"activity_period,omitempty" json:"activity_period,omitempty"`
+	Platform       *string          `form:"platform,omitempty" json:"platform,omitempty"`
 }
 
 // AlertChannelsCreateJSONRequestBody defines body for AlertChannelsCreate for application/json ContentType.
@@ -1195,6 +1700,514 @@ type AuthAcceptInvitationJSONRequestBody = AcceptInvitation
 
 // AuthLoginJSONRequestBody defines body for AuthLogin for application/json ContentType.
 type AuthLoginJSONRequestBody = LoginRequest
+
+// AsAssertionOp0 returns the union data inside the AssertionOp as a AssertionOp0
+func (t AssertionOp) AsAssertionOp0() (AssertionOp0, error) {
+	var body AssertionOp0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAssertionOp0 overwrites any union data inside the AssertionOp as the provided AssertionOp0
+func (t *AssertionOp) FromAssertionOp0(v AssertionOp0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAssertionOp0 performs a merge with any union data inside the AssertionOp, using the provided AssertionOp0
+func (t *AssertionOp) MergeAssertionOp0(v AssertionOp0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAssertionOp1 returns the union data inside the AssertionOp as a AssertionOp1
+func (t AssertionOp) AsAssertionOp1() (AssertionOp1, error) {
+	var body AssertionOp1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAssertionOp1 overwrites any union data inside the AssertionOp as the provided AssertionOp1
+func (t *AssertionOp) FromAssertionOp1(v AssertionOp1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAssertionOp1 performs a merge with any union data inside the AssertionOp, using the provided AssertionOp1
+func (t *AssertionOp) MergeAssertionOp1(v AssertionOp1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAssertionOp2 returns the union data inside the AssertionOp as a AssertionOp2
+func (t AssertionOp) AsAssertionOp2() (AssertionOp2, error) {
+	var body AssertionOp2
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAssertionOp2 overwrites any union data inside the AssertionOp as the provided AssertionOp2
+func (t *AssertionOp) FromAssertionOp2(v AssertionOp2) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAssertionOp2 performs a merge with any union data inside the AssertionOp, using the provided AssertionOp2
+func (t *AssertionOp) MergeAssertionOp2(v AssertionOp2) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAssertionOp3 returns the union data inside the AssertionOp as a AssertionOp3
+func (t AssertionOp) AsAssertionOp3() (AssertionOp3, error) {
+	var body AssertionOp3
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAssertionOp3 overwrites any union data inside the AssertionOp as the provided AssertionOp3
+func (t *AssertionOp) FromAssertionOp3(v AssertionOp3) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAssertionOp3 performs a merge with any union data inside the AssertionOp, using the provided AssertionOp3
+func (t *AssertionOp) MergeAssertionOp3(v AssertionOp3) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAssertionOp4 returns the union data inside the AssertionOp as a AssertionOp4
+func (t AssertionOp) AsAssertionOp4() (AssertionOp4, error) {
+	var body AssertionOp4
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAssertionOp4 overwrites any union data inside the AssertionOp as the provided AssertionOp4
+func (t *AssertionOp) FromAssertionOp4(v AssertionOp4) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAssertionOp4 performs a merge with any union data inside the AssertionOp, using the provided AssertionOp4
+func (t *AssertionOp) MergeAssertionOp4(v AssertionOp4) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAssertionOp5 returns the union data inside the AssertionOp as a AssertionOp5
+func (t AssertionOp) AsAssertionOp5() (AssertionOp5, error) {
+	var body AssertionOp5
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAssertionOp5 overwrites any union data inside the AssertionOp as the provided AssertionOp5
+func (t *AssertionOp) FromAssertionOp5(v AssertionOp5) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAssertionOp5 performs a merge with any union data inside the AssertionOp, using the provided AssertionOp5
+func (t *AssertionOp) MergeAssertionOp5(v AssertionOp5) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AssertionOp) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AssertionOp) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsComparison0 returns the union data inside the Comparison as a Comparison0
+func (t Comparison) AsComparison0() (Comparison0, error) {
+	var body Comparison0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromComparison0 overwrites any union data inside the Comparison as the provided Comparison0
+func (t *Comparison) FromComparison0(v Comparison0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeComparison0 performs a merge with any union data inside the Comparison, using the provided Comparison0
+func (t *Comparison) MergeComparison0(v Comparison0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsComparison1 returns the union data inside the Comparison as a Comparison1
+func (t Comparison) AsComparison1() (Comparison1, error) {
+	var body Comparison1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromComparison1 overwrites any union data inside the Comparison as the provided Comparison1
+func (t *Comparison) FromComparison1(v Comparison1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeComparison1 performs a merge with any union data inside the Comparison, using the provided Comparison1
+func (t *Comparison) MergeComparison1(v Comparison1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsComparison2 returns the union data inside the Comparison as a Comparison2
+func (t Comparison) AsComparison2() (Comparison2, error) {
+	var body Comparison2
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromComparison2 overwrites any union data inside the Comparison as the provided Comparison2
+func (t *Comparison) FromComparison2(v Comparison2) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeComparison2 performs a merge with any union data inside the Comparison, using the provided Comparison2
+func (t *Comparison) MergeComparison2(v Comparison2) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsComparison3 returns the union data inside the Comparison as a Comparison3
+func (t Comparison) AsComparison3() (Comparison3, error) {
+	var body Comparison3
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromComparison3 overwrites any union data inside the Comparison as the provided Comparison3
+func (t *Comparison) FromComparison3(v Comparison3) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeComparison3 performs a merge with any union data inside the Comparison, using the provided Comparison3
+func (t *Comparison) MergeComparison3(v Comparison3) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsComparison4 returns the union data inside the Comparison as a Comparison4
+func (t Comparison) AsComparison4() (Comparison4, error) {
+	var body Comparison4
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromComparison4 overwrites any union data inside the Comparison as the provided Comparison4
+func (t *Comparison) FromComparison4(v Comparison4) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeComparison4 performs a merge with any union data inside the Comparison, using the provided Comparison4
+func (t *Comparison) MergeComparison4(v Comparison4) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsComparison5 returns the union data inside the Comparison as a Comparison5
+func (t Comparison) AsComparison5() (Comparison5, error) {
+	var body Comparison5
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromComparison5 overwrites any union data inside the Comparison as the provided Comparison5
+func (t *Comparison) FromComparison5(v Comparison5) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeComparison5 performs a merge with any union data inside the Comparison, using the provided Comparison5
+func (t *Comparison) MergeComparison5(v Comparison5) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Comparison) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Comparison) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsHeaderOperand0 returns the union data inside the HeaderOperand as a HeaderOperand0
+func (t HeaderOperand) AsHeaderOperand0() (HeaderOperand0, error) {
+	var body HeaderOperand0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromHeaderOperand0 overwrites any union data inside the HeaderOperand as the provided HeaderOperand0
+func (t *HeaderOperand) FromHeaderOperand0(v HeaderOperand0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeHeaderOperand0 performs a merge with any union data inside the HeaderOperand, using the provided HeaderOperand0
+func (t *HeaderOperand) MergeHeaderOperand0(v HeaderOperand0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsHeaderOperand1 returns the union data inside the HeaderOperand as a HeaderOperand1
+func (t HeaderOperand) AsHeaderOperand1() (HeaderOperand1, error) {
+	var body HeaderOperand1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromHeaderOperand1 overwrites any union data inside the HeaderOperand as the provided HeaderOperand1
+func (t *HeaderOperand) FromHeaderOperand1(v HeaderOperand1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeHeaderOperand1 performs a merge with any union data inside the HeaderOperand, using the provided HeaderOperand1
+func (t *HeaderOperand) MergeHeaderOperand1(v HeaderOperand1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsHeaderOperand2 returns the union data inside the HeaderOperand as a HeaderOperand2
+func (t HeaderOperand) AsHeaderOperand2() (HeaderOperand2, error) {
+	var body HeaderOperand2
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromHeaderOperand2 overwrites any union data inside the HeaderOperand as the provided HeaderOperand2
+func (t *HeaderOperand) FromHeaderOperand2(v HeaderOperand2) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeHeaderOperand2 performs a merge with any union data inside the HeaderOperand, using the provided HeaderOperand2
+func (t *HeaderOperand) MergeHeaderOperand2(v HeaderOperand2) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t HeaderOperand) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *HeaderOperand) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsJsonPathOperand0 returns the union data inside the JsonPathOperand as a JsonPathOperand0
+func (t JsonPathOperand) AsJsonPathOperand0() (JsonPathOperand0, error) {
+	var body JsonPathOperand0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromJsonPathOperand0 overwrites any union data inside the JsonPathOperand as the provided JsonPathOperand0
+func (t *JsonPathOperand) FromJsonPathOperand0(v JsonPathOperand0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeJsonPathOperand0 performs a merge with any union data inside the JsonPathOperand, using the provided JsonPathOperand0
+func (t *JsonPathOperand) MergeJsonPathOperand0(v JsonPathOperand0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsJsonPathOperand1 returns the union data inside the JsonPathOperand as a JsonPathOperand1
+func (t JsonPathOperand) AsJsonPathOperand1() (JsonPathOperand1, error) {
+	var body JsonPathOperand1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromJsonPathOperand1 overwrites any union data inside the JsonPathOperand as the provided JsonPathOperand1
+func (t *JsonPathOperand) FromJsonPathOperand1(v JsonPathOperand1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeJsonPathOperand1 performs a merge with any union data inside the JsonPathOperand, using the provided JsonPathOperand1
+func (t *JsonPathOperand) MergeJsonPathOperand1(v JsonPathOperand1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsJsonPathOperand2 returns the union data inside the JsonPathOperand as a JsonPathOperand2
+func (t JsonPathOperand) AsJsonPathOperand2() (JsonPathOperand2, error) {
+	var body JsonPathOperand2
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromJsonPathOperand2 overwrites any union data inside the JsonPathOperand as the provided JsonPathOperand2
+func (t *JsonPathOperand) FromJsonPathOperand2(v JsonPathOperand2) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeJsonPathOperand2 performs a merge with any union data inside the JsonPathOperand, using the provided JsonPathOperand2
+func (t *JsonPathOperand) MergeJsonPathOperand2(v JsonPathOperand2) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t JsonPathOperand) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *JsonPathOperand) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
 
 // AsSchedule0 returns the union data inside the Schedule as a Schedule0
 func (t Schedule) AsSchedule0() (Schedule0, error) {
@@ -2850,6 +3863,42 @@ func NewProjectsListRequest(server string, params *ProjectsListParams) (*http.Re
 		if params.StatsPeriod != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "stats_period", *params.StatsPeriod, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Activity != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "activity", *params.Activity, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ActivityPeriod != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "activity_period", *params.ActivityPeriod, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Platform != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "platform", *params.Platform, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -5166,6 +6215,8 @@ type ProjectsListResponse struct {
 			DigestedEventCount    int32                               `json:"digested_event_count"`
 			DisabledProducts      []Product                           `json:"disabled_products"`
 			Dsn                   nullable.Nullable[string]           `json:"dsn"`
+			ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
+			ForwardEnabled        bool                                `json:"forward_enabled"`
 			Id                    int32                               `json:"id"`
 			Name                  string                              `json:"name"`
 			Platform              nullable.Nullable[string]           `json:"platform"`
@@ -5196,6 +6247,8 @@ func (r ProjectsListResponse) GetJSON200() *struct {
 		DigestedEventCount    int32                               `json:"digested_event_count"`
 		DisabledProducts      []Product                           `json:"disabled_products"`
 		Dsn                   nullable.Nullable[string]           `json:"dsn"`
+		ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
+		ForwardEnabled        bool                                `json:"forward_enabled"`
 		Id                    int32                               `json:"id"`
 		Name                  string                              `json:"name"`
 		Platform              nullable.Nullable[string]           `json:"platform"`
@@ -5426,6 +6479,8 @@ type ProjectsUpdateResponse struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -5445,6 +6500,11 @@ func (r ProjectsUpdateResponse) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ProjectsUpdateResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ProjectsUpdateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -7260,6 +8320,8 @@ type AuthLoginResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *AuthResponse
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *TwoFactorChallengeResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -7271,6 +8333,11 @@ type AuthLoginResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r AuthLoginResponse) GetJSON200() *AuthResponse {
 	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r AuthLoginResponse) GetJSON202() *TwoFactorChallengeResponse {
+	return r.JSON202
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -8460,6 +9527,8 @@ func ParseProjectsListResponse(rsp *http.Response) (*ProjectsListResponse, error
 				DigestedEventCount    int32                               `json:"digested_event_count"`
 				DisabledProducts      []Product                           `json:"disabled_products"`
 				Dsn                   nullable.Nullable[string]           `json:"dsn"`
+				ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
+				ForwardEnabled        bool                                `json:"forward_enabled"`
 				Id                    int32                               `json:"id"`
 				Name                  string                              `json:"name"`
 				Platform              nullable.Nullable[string]           `json:"platform"`
@@ -8653,6 +9722,13 @@ func ParseProjectsUpdateResponse(rsp *http.Response) (*ProjectsUpdateResponse, e
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -10030,6 +11106,13 @@ func ParseAuthLoginResponse(rsp *http.Response) (*AuthLoginResponse, error) {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest TwoFactorChallengeResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponse

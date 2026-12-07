@@ -17,7 +17,7 @@ import (
 )
 
 // fakeRetention serves the retention settings of a Rustrak newer than the
-// provider: they hold a window the provider does not know (metrics_days).
+// provider: they hold a window the provider does not know (profiles_days).
 // Every PUT replaces them whole, as Rustrak does.
 type fakeRetention struct {
 	mu       sync.Mutex
@@ -32,7 +32,7 @@ func (f *fakeRetention) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case r.URL.Path == "/health/version":
-		_, _ = w.Write([]byte(`{"version":"0.37.0"}`))
+		_, _ = w.Write([]byte(`{"version":"0.38.1"}`))
 
 	case r.URL.Path == "/api/storage/retention" && r.Method == http.MethodPut:
 		var settings map[string]any
@@ -83,18 +83,18 @@ func (f *fakeRetention) expectWindow(projectID float64, key string, want any) re
 	}
 }
 
-// TestRetentionKeepsWindowsItDoesNotKnow covers what a real 0.37.0 server
+// TestRetentionKeepsWindowsItDoesNotKnow covers what the tested Rustrak
 // cannot show: settings with a window added by a newer Rustrak keep it
 // through an apply and a destroy, in the defaults and in an override.
 func TestRetentionKeepsWindowsItDoesNotKnow(t *testing.T) {
 	fake := &fakeRetention{settings: map[string]any{
 		"defaults": map[string]any{
 			"events_days": nil, "transactions_days": nil, "logs_days": nil, "uptime_days": nil, "crons_days": nil,
-			"metrics_days": float64(60),
+			"metrics_days": nil, "profiles_days": float64(60),
 		},
 		"overrides": []any{map[string]any{
 			"project_id": float64(4), "events_days": nil, "transactions_days": nil, "logs_days": nil,
-			"uptime_days": nil, "crons_days": nil, "metrics_days": float64(10),
+			"uptime_days": nil, "crons_days": nil, "metrics_days": nil, "profiles_days": float64(10),
 		}},
 		"frequency": "daily", "hour": float64(3), "weekday": float64(0),
 		"plugins": map[string]any{"uptime": float64(30)},
@@ -123,15 +123,15 @@ resource "rustrak_retention" "test" {
 `, srv.URL),
 				Check: resource.ComposeTestCheckFunc(
 					fake.expectWindow(0, "events_days", float64(90)),
-					fake.expectWindow(0, "metrics_days", float64(60)),
+					fake.expectWindow(0, "profiles_days", float64(60)),
 					fake.expectWindow(4, "events_days", float64(7)),
-					fake.expectWindow(4, "metrics_days", float64(10)),
+					fake.expectWindow(4, "profiles_days", float64(10)),
 				),
 			},
 		},
 		CheckDestroy: resource.ComposeTestCheckFunc(
 			fake.expectWindow(0, "events_days", nil),
-			fake.expectWindow(0, "metrics_days", float64(60)),
+			fake.expectWindow(0, "profiles_days", float64(60)),
 		),
 	})
 }

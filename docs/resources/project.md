@@ -39,7 +39,7 @@ output "api_dsn" {
 ### Optional
 
 - `deletion_protection` (Boolean) Refuse to delete the project. Deleting a project deletes all its data, so this defaults to `true`: set it to `false` and apply before destroying the project.
-- `disabled_products` (Set of String) Products the project stops storing: `agents`, `crons`, `feedback`, `logs`, `performance` or `releases`. Data already stored is kept. Defaults to none.
+- `disabled_products` (Set of String) Products the project stops storing: `agents`, `crons`, `feedback`, `logs`, `metrics`, `performance` or `releases`. Data already stored is kept. Defaults to none.
 - `platform` (String) Platform of the project, such as `python-django` or `javascript-nextjs`. When not set, Rustrak assigns one from the first event the project receives. Can be changed later, but not cleared.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts, like `rate_limit_per_minute`.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts. It can only tighten the instance-wide limit, never raise it. Not set means no project limit.

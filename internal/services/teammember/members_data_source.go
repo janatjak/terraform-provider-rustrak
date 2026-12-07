@@ -68,6 +68,10 @@ func (d *membersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 							MarkdownDescription: "Whether the user is the instance's first owner.",
 							Computed:            true,
 						},
+						"two_factor_enabled": schema.BoolAttribute{
+							MarkdownDescription: "Whether the user signs in with a code from an authenticator app.",
+							Computed:            true,
+						},
 					},
 				},
 			},

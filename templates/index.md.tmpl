@@ -8,7 +8,7 @@ description: |-
 
 Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance, the Sentry-compatible error tracker.
 
-The provider is developed and tested primarily with **OpenTofu** (1.12 or later) and also works with Terraform 1.12 or later. It requires Rustrak 0.37.0 or later; with an older server it reports a warning.
+The provider is developed and tested primarily with **OpenTofu** (1.12 or later) and also works with Terraform 1.12 or later. It requires Rustrak 0.38.1 or later; with an older server it reports a warning.
 
 ## Example usage
 

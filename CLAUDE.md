@@ -10,7 +10,7 @@ OpenTofu/Terraform provider for [Rustrak](https://github.com/rustrak/rustrak), a
 
 ## Hard constraints
 
-- Minimum versions: OpenTofu 1.12, Terraform 1.12, Rustrak 0.37.0 (the first release with uptime and cron check-in retention windows, which a client generated from an older spec would reset).
+- Minimum versions: OpenTofu 1.12, Terraform 1.12, Rustrak 0.38.1. Each Rustrak release adds fields to objects the provider manages (0.38 added metrics retention, uptime assertions, an issue type condition and Sentry forwarding); an older server drops the ones it does not know, so the provider tracks one minimum instead of gating fields by version.
 - Use only provider features OpenTofu actually calls: protocol 6, resource identity, write-only attributes, ephemeral resources, provider-defined functions, `MoveResourceState`. **Never** list resources, actions, deferred actions or `provider_meta`: OpenTofu ignores them.
 - `terraform-plugin-framework` only. No `terraform-plugin-sdk/v2` (golangci `depguard` blocks it) and no HashiCorp codegen (`terraform-plugin-codegen-*`, tech preview).
 - Nested attributes (`webhook = { … }`), not blocks.
@@ -24,7 +24,7 @@ OpenTofu/Terraform provider for [Rustrak](https://github.com/rustrak/rustrak), a
 
 - `make build`, `make lint` (root and `tools/` modules), `make fmt` (gofumpt + gci via `golangci-lint fmt`, `tofu fmt` for examples)
 - `make test`: unit tests. Provider-level unit tests (`internal/provider`) start the provider through `tofu` against an `httptest` fake, so a CLI must be on PATH; the Makefile exports `TF_ACC_TERRAFORM_PATH` and friends for OpenTofu.
-- `make rustrak-up` / `make rustrak-down`: disposable Rustrak (`docker-compose.test.yml`, port 18080, `RUSTRAK_VERSION` selects the image tag, default `v0.37.0`). The Makefile exports the matching `RUSTRAK_ENDPOINT` and `RUSTRAK_TOKEN`.
+- `make rustrak-up` / `make rustrak-down`: disposable Rustrak (`docker-compose.test.yml`, port 18080, `RUSTRAK_VERSION` selects the image tag, default `v0.38.1`). The Makefile exports the matching `RUSTRAK_ENDPOINT` and `RUSTRAK_TOKEN`.
 - `make testacc` (= `testacc-tofu`) and `make testacc-terraform`: acceptance tests against that container.
 - Single test: `make testacc-tofu` passes extra flags poorly; run `go test ./internal/services/<pkg> -run TestAccName -v` with `TF_ACC=1` and the env vars from the Makefile (README shows the full line).
 - `make generate`: `api-generate` (download pinned spec, verify checksum, strip prose with `tools/specstrip`, run oapi-codegen) and `docs` (`scripts/docs.sh`: dumps the schema through `tofu providers schema -json` with a dev override, then tfplugindocs). CI fails if the committed output differs.

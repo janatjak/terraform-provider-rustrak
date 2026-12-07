@@ -1,3 +1,3 @@
 kind: Added
-body: '`rustrak_api_token` resource: API tokens created by the token the provider uses, never holding more than it, with the value kept in state as a sensitive value. Requires Rustrak 0.37.0.'
+body: '`rustrak_api_token` resource: API tokens created by the token the provider uses, never holding more than it, with the value kept in state as a sensitive value.'
 time: 2026-12-02T21:00:00.000000+01:00

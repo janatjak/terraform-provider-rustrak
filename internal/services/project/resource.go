@@ -40,7 +40,7 @@ var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 // disableableProducts are the products a project can stop storing; issues
 // cannot be disabled.
-var disableableProducts = []string{"agents", "crons", "feedback", "logs", "performance", "releases"}
+var disableableProducts = []string{"agents", "crons", "feedback", "logs", "metrics", "performance", "releases"}
 
 // Limits Rustrak enforces on project settings.
 const (
@@ -124,7 +124,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"disabled_products": schema.SetAttribute{
 				MarkdownDescription: "Products the project stops storing: `agents`, `crons`, `feedback`, `logs`, " +
-					"`performance` or `releases`. Data already stored is kept. Defaults to none.",
+					"`metrics`, `performance` or `releases`. Data already stored is kept. Defaults to none.",
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,

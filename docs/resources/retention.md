@@ -46,6 +46,7 @@ resource "rustrak_retention" "this" {
 - `frequency` (String) How often the cleanup runs: `daily` (the default) or `weekly`.
 - `hour` (Number) Hour of the day the cleanup runs, in UTC (0 to 23). Defaults to `3`.
 - `logs_days` (Number) Days to keep logs. 1 to 36500; not set keeps them forever.
+- `metrics_days` (Number) Days to keep application metrics. 1 to 36500; not set keeps them forever.
 - `project_overrides` (Attributes Set) Projects that keep their data for other windows. An override replaces the defaults whole: a window it leaves out keeps that kind forever. Defaults to none. (see [below for nested schema](#nestedatt--project_overrides))
 - `transactions_days` (Number) Days to keep transactions with their spans. 1 to 36500; not set keeps them forever.
 - `uptime_days` (Number) Days to keep the results of uptime checks. 1 to 36500; not set keeps them forever.
@@ -67,6 +68,7 @@ Optional:
 - `crons_days` (Number) Days the project keeps cron monitor check-ins. 1 to 36500; not set keeps them forever.
 - `events_days` (Number) Days the project keeps error events. 1 to 36500; not set keeps them forever.
 - `logs_days` (Number) Days the project keeps logs. 1 to 36500; not set keeps them forever.
+- `metrics_days` (Number) Days the project keeps application metrics. 1 to 36500; not set keeps them forever.
 - `transactions_days` (Number) Days the project keeps transactions. 1 to 36500; not set keeps them forever.
 - `uptime_days` (Number) Days the project keeps the results of uptime checks. 1 to 36500; not set keeps them forever.
 

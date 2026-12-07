@@ -23,7 +23,7 @@ import (
 )
 
 // MinServerVersion is the oldest Rustrak release this provider is tested against.
-const MinServerVersion = "0.37.0"
+const MinServerVersion = "0.38.1"
 
 // Config holds what is needed to reach a Rustrak instance.
 type Config struct {

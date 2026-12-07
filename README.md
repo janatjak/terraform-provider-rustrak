@@ -3,7 +3,7 @@
 Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (the Sentry-compatible error tracker) as code.
 
 - **OpenTofu first:** developed and tested primarily with OpenTofu 1.12 or later; Terraform 1.12 or later works too.
-- **Rustrak 0.37.0 or later.** The provider checks the server version and warns on older servers.
+- **Rustrak 0.38.1 or later.** The provider checks the server version and warns on older servers.
 - Built on [terraform-plugin-framework](https://github.com/hashicorp/terraform-plugin-framework), plugin protocol 6.
 
 | Resource | Data source | Manages |
