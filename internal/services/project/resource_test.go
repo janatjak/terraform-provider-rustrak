@@ -59,7 +59,7 @@ resource "rustrak_project" "test" {
   platform              = "python-django"
   rate_limit_per_minute = 100
   rate_limit_per_hour   = 2000
-  resolve_age           = 72
+  resolve_age_hours     = 72
   disabled_products     = ["logs", "agents", "metrics"]
   deletion_protection   = false
 }
@@ -75,7 +75,7 @@ resource "rustrak_project" "test" {
 				expectAttribute("platform", knownvalue.StringExact("python-django")),
 				expectAttribute("rate_limit_per_minute", knownvalue.Int64Exact(100)),
 				expectAttribute("rate_limit_per_hour", knownvalue.Int64Exact(2000)),
-				expectAttribute("resolve_age", knownvalue.Int64Exact(72)),
+				expectAttribute("resolve_age_hours", knownvalue.Int64Exact(72)),
 				expectAttribute("disabled_products", knownvalue.SetExact([]knownvalue.Check{
 					knownvalue.StringExact("agents"),
 					knownvalue.StringExact("logs"),
@@ -96,7 +96,7 @@ resource "rustrak_project" "test" {
 				expectAttribute("platform", knownvalue.StringExact("python-django")),
 				expectAttribute("rate_limit_per_minute", knownvalue.Null()),
 				expectAttribute("rate_limit_per_hour", knownvalue.Null()),
-				expectAttribute("resolve_age", knownvalue.Null()),
+				expectAttribute("resolve_age_hours", knownvalue.Null()),
 				expectAttribute("disabled_products", knownvalue.SetSizeExact(0)),
 			},
 		},
@@ -136,14 +136,14 @@ resource "rustrak_project" "test" {
   name                  = %q
   slug                  = %q
   rate_limit_per_minute = 50
-  resolve_age           = 24
+  resolve_age_hours     = 24
   disabled_products     = ["releases"]
   deletion_protection   = false
 }
 `, name, name),
 			ConfigStateChecks: []statecheck.StateCheck{
 				expectAttribute("rate_limit_per_minute", knownvalue.Int64Exact(50)),
-				expectAttribute("resolve_age", knownvalue.Int64Exact(24)),
+				expectAttribute("resolve_age_hours", knownvalue.Int64Exact(24)),
 				expectAttribute("disabled_products", knownvalue.SetExact([]knownvalue.Check{
 					knownvalue.StringExact("releases"),
 				})),
@@ -443,7 +443,7 @@ func TestAccProjectResource_validation(t *testing.T) {
 			error: "value must be one of",
 		},
 		"resolve age too high": {
-			body:  `name = "valid"` + "\n" + `resolve_age = 721`,
+			body:  `name = "valid"` + "\n" + `resolve_age_hours = 721`,
 			error: "must be between 1 and 720",
 		},
 		"zero rate limit": {

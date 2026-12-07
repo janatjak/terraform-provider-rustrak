@@ -19,7 +19,7 @@ func planWith(settings func(*resourceModel)) resourceModel {
 			Platform:           types.StringNull(),
 			RateLimitPerMinute: types.Int64Null(),
 			RateLimitPerHour:   types.Int64Null(),
-			ResolveAge:         types.Int64Null(),
+			ResolveAgeHours:    types.Int64Null(),
 			DisabledProducts:   types.SetValueMust(types.StringType, []attr.Value{}),
 		},
 		ForwardDSN:         types.StringNull(),

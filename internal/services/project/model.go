@@ -22,7 +22,7 @@ type projectAttributes struct {
 	Platform           types.String `tfsdk:"platform"`
 	RateLimitPerMinute types.Int64  `tfsdk:"rate_limit_per_minute"`
 	RateLimitPerHour   types.Int64  `tfsdk:"rate_limit_per_hour"`
-	ResolveAge         types.Int64  `tfsdk:"resolve_age"`
+	ResolveAgeHours    types.Int64  `tfsdk:"resolve_age_hours"`
 	DisabledProducts   types.Set    `tfsdk:"disabled_products"`
 	DSN                types.String `tfsdk:"dsn"`
 	SentryKey          types.String `tfsdk:"sentry_key"`
@@ -91,7 +91,7 @@ func (a *projectAttributes) readFrom(ctx context.Context, project *rustrakapi.Pr
 	a.Platform = common.StringFromNullable(project.Platform)
 	a.RateLimitPerMinute = common.Int64FromNullable(project.RateLimitPerMinute)
 	a.RateLimitPerHour = common.Int64FromNullable(project.RateLimitPerHour)
-	a.ResolveAge = common.Int64FromNullable(project.ResolveAge)
+	a.ResolveAgeHours = common.Int64FromNullable(project.ResolveAge)
 	a.DSN = common.StringFromNullable(project.Dsn)
 	a.SentryKey = common.StringFromNullable(project.SentryKey)
 
@@ -126,13 +126,13 @@ func settingsRequest(ctx context.Context, plan resourceModel) (rustrakapi.Update
 
 	needed := !plan.RateLimitPerMinute.IsNull() ||
 		!plan.RateLimitPerHour.IsNull() ||
-		!plan.ResolveAge.IsNull() ||
+		!plan.ResolveAgeHours.IsNull() ||
 		len(products) > 0
 
 	body := rustrakapi.UpdateProject{
 		RateLimitPerMinute: common.NullableInt64(plan.RateLimitPerMinute),
 		RateLimitPerHour:   common.NullableInt64(plan.RateLimitPerHour),
-		ResolveAge:         common.NullableInt64(plan.ResolveAge),
+		ResolveAge:         common.NullableInt64(plan.ResolveAgeHours),
 		DisabledProducts:   nullable.NewNullableWithValue(products),
 	}
 
