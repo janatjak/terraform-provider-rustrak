@@ -60,11 +60,11 @@ func (d *membersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 							MarkdownDescription: "Instance role: `admin` (holds everything) or `member` (holds what roles give).",
 							Computed:            true,
 						},
-						"is_active": schema.BoolAttribute{
+						"active": schema.BoolAttribute{
 							MarkdownDescription: "Whether the user can sign in.",
 							Computed:            true,
 						},
-						"is_primary": schema.BoolAttribute{
+						"primary": schema.BoolAttribute{
 							MarkdownDescription: "Whether the user is the instance's first owner.",
 							Computed:            true,
 						},

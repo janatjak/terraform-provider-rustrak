@@ -34,8 +34,8 @@ type model struct {
 	Email     types.String `tfsdk:"email"`
 	ID        types.Int64  `tfsdk:"id"`
 	Role      types.String `tfsdk:"role"`
-	IsActive  types.Bool   `tfsdk:"is_active"`
-	IsPrimary types.Bool   `tfsdk:"is_primary"`
+	Active    types.Bool   `tfsdk:"active"`
+	Primary   types.Bool   `tfsdk:"primary"`
 	TwoFactor types.Bool   `tfsdk:"two_factor_enabled"`
 }
 
@@ -60,11 +60,11 @@ func (d *memberDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				MarkdownDescription: "Instance role: `admin` (holds everything) or `member` (holds what roles give).",
 				Computed:            true,
 			},
-			"is_active": schema.BoolAttribute{
+			"active": schema.BoolAttribute{
 				MarkdownDescription: "Whether the user can sign in.",
 				Computed:            true,
 			},
-			"is_primary": schema.BoolAttribute{
+			"primary": schema.BoolAttribute{
 				MarkdownDescription: "Whether the user is the instance's first owner.",
 				Computed:            true,
 			},
@@ -111,8 +111,8 @@ func modelFrom(member *rustrakapi.TeamMemberResponse) model {
 		Email:     types.StringValue(member.Email),
 		ID:        types.Int64Value(int64(member.Id)),
 		Role:      types.StringValue(string(member.Role)),
-		IsActive:  types.BoolValue(member.IsActive),
-		IsPrimary: types.BoolValue(member.IsPrimary),
+		Active:    types.BoolValue(member.IsActive),
+		Primary:   types.BoolValue(member.IsPrimary),
 		TwoFactor: types.BoolValue(member.TwoFactorEnabled),
 	}
 }
