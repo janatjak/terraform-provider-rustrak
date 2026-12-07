@@ -17,7 +17,6 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 | `rustrak_retention` | | Retention windows and the cleanup schedule |
 | `rustrak_role` | `rustrak_role` | Roles: named sets of permissions |
 | `rustrak_project_member` | | The roles a person holds on a project |
-| `rustrak_invitation` | | Invitations, the way people join an instance without single sign-on |
 | `rustrak_api_token` | | API tokens for CI and other tools, created by the provider's token |
 | | `rustrak_team_member` | A user by email address |
 | | `rustrak_team_members` | Every user, for giving roles to people once they have an account |

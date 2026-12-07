@@ -2531,9 +2531,6 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	AlertChannelsUpdate(ctx context.Context, id int32, body AlertChannelsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// InvitationsList performs a GET /api/invitations (the `InvitationsList` operationId) request.
-	InvitationsList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// InvitationsCreateWithBody performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
 	// with any type of body and a specified content type.
 	InvitationsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2541,9 +2538,6 @@ type ClientInterface interface {
 	// InvitationsCreate performs a POST /api/invitations (the `InvitationsCreate` operationId) request.
 	// Takes a body of the `application/json` content type.
 	InvitationsCreate(ctx context.Context, body InvitationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// InvitationsRevoke performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
-	InvitationsRevoke(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ProjectsList performs a GET /api/projects (the `ProjectsList` operationId) request.
 	ProjectsList(ctx context.Context, params *ProjectsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2867,19 +2861,6 @@ func (c *Client) AlertChannelsUpdate(ctx context.Context, id int32, body AlertCh
 	return c.Client.Do(req)
 }
 
-// InvitationsList performs a GET /api/invitations (the `InvitationsList` operationId) request.
-func (c *Client) InvitationsList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewInvitationsListRequest(c.Server)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // InvitationsCreateWithBody performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
 // with any type of body and a specified content type.
 func (c *Client) InvitationsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -2898,19 +2879,6 @@ func (c *Client) InvitationsCreateWithBody(ctx context.Context, contentType stri
 // Takes a body of the `application/json` content type.
 func (c *Client) InvitationsCreate(ctx context.Context, body InvitationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewInvitationsCreateRequest(c.Server, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// InvitationsRevoke performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
-func (c *Client) InvitationsRevoke(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewInvitationsRevokeRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3933,33 +3901,6 @@ func NewAlertChannelsUpdateRequestWithBody(server string, id int32, contentType 
 	return req, nil
 }
 
-// NewInvitationsListRequest constructs an http.Request for the InvitationsList method
-func NewInvitationsListRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := "/api/invitations"
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewInvitationsCreateRequest calls the generic InvitationsCreate builder with application/json body
 func NewInvitationsCreateRequest(server string, body InvitationsCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -3996,40 +3937,6 @@ func NewInvitationsCreateRequestWithBody(server string, contentType string, body
 	}
 
 	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewInvitationsRevokeRequest constructs an http.Request for the InvitationsRevoke method
-func NewInvitationsRevokeRequest(server string, id string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := "/api/invitations/" + pathParam0
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
 
 	return req, nil
 }
@@ -5876,11 +5783,6 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	AlertChannelsUpdateWithResponse(ctx context.Context, id int32, body AlertChannelsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AlertChannelsUpdateResponse, error)
 
-	// InvitationsListWithResponse performs a GET /api/invitations (the `InvitationsList` operationId) request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	InvitationsListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*InvitationsListResponse, error)
-
 	// InvitationsCreateWithBodyWithResponse performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
 	// with any type of body and a specified content type.
 	//
@@ -5890,11 +5792,6 @@ type ClientWithResponsesInterface interface {
 	// InvitationsCreateWithResponse performs a POST /api/invitations (the `InvitationsCreate` operationId) request.
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	InvitationsCreateWithResponse(ctx context.Context, body InvitationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*InvitationsCreateResponse, error)
-
-	// InvitationsRevokeWithResponse performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	InvitationsRevokeWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*InvitationsRevokeResponse, error)
 
 	// ProjectsListWithResponse performs a GET /api/projects (the `ProjectsList` operationId) request.
 	//
@@ -6501,61 +6398,6 @@ func (r AlertChannelsUpdateResponse) ContentType() string {
 	return ""
 }
 
-type InvitationsListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]InvitationResponse
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r InvitationsListResponse) GetJSON200() *[]InvitationResponse {
-	return r.JSON200
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r InvitationsListResponse) GetJSON401() *ErrorResponse {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r InvitationsListResponse) GetJSON403() *ErrorResponse {
-	return r.JSON403
-}
-
-// GetBody returns the raw response body bytes
-func (r InvitationsListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r InvitationsListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r InvitationsListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r InvitationsListResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type InvitationsCreateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -6619,61 +6461,6 @@ func (r InvitationsCreateResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r InvitationsCreateResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type InvitationsRevokeResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r InvitationsRevokeResponse) GetJSON401() *ErrorResponse {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r InvitationsRevokeResponse) GetJSON403() *ErrorResponse {
-	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r InvitationsRevokeResponse) GetJSON404() *ErrorResponse {
-	return r.JSON404
-}
-
-// GetBody returns the raw response body bytes
-func (r InvitationsRevokeResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r InvitationsRevokeResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r InvitationsRevokeResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r InvitationsRevokeResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -9250,17 +9037,6 @@ func (c *ClientWithResponses) AlertChannelsUpdateWithResponse(ctx context.Contex
 	return ParseAlertChannelsUpdateResponse(rsp)
 }
 
-// InvitationsListWithResponse performs a GET /api/invitations (the `InvitationsList` operationId) request.
-//
-// Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) InvitationsListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*InvitationsListResponse, error) {
-	rsp, err := c.InvitationsList(ctx, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseInvitationsListResponse(rsp)
-}
-
 // InvitationsCreateWithBodyWithResponse performs a POST /api/invitations (the `InvitationsCreate` operationId) request,
 // with any type of body and a specified content type.
 //
@@ -9281,17 +9057,6 @@ func (c *ClientWithResponses) InvitationsCreateWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseInvitationsCreateResponse(rsp)
-}
-
-// InvitationsRevokeWithResponse performs a DELETE /api/invitations/{id} (the `InvitationsRevoke` operationId) request.
-//
-// Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) InvitationsRevokeWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*InvitationsRevokeResponse, error) {
-	rsp, err := c.InvitationsRevoke(ctx, id, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseInvitationsRevokeResponse(rsp)
 }
 
 // ProjectsListWithResponse performs a GET /api/projects (the `ProjectsList` operationId) request.
@@ -10165,46 +9930,6 @@ func ParseAlertChannelsUpdateResponse(rsp *http.Response) (*AlertChannelsUpdateR
 	return response, nil
 }
 
-// ParseInvitationsListResponse parses an HTTP response from a InvitationsListWithResponse call
-func ParseInvitationsListResponse(rsp *http.Response) (*InvitationsListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &InvitationsListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []InvitationResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseInvitationsCreateResponse parses an HTTP response from a InvitationsCreateWithResponse call
 func ParseInvitationsCreateResponse(rsp *http.Response) (*InvitationsCreateResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -10253,49 +9978,6 @@ func ParseInvitationsCreateResponse(rsp *http.Response) (*InvitationsCreateRespo
 			return nil, err
 		}
 		response.JSON409 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseInvitationsRevokeResponse parses an HTTP response from a InvitationsRevokeWithResponse call
-func ParseInvitationsRevokeResponse(rsp *http.Response) (*InvitationsRevokeResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &InvitationsRevokeResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case rsp.StatusCode == 204:
-		break // No content-type
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
 
 	}
 

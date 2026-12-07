@@ -52,9 +52,7 @@ output-options:
     - tokens.create
     - tokens.get
     - tokens.delete
-    - invitations.list
     - invitations.create
-    - invitations.revoke
     - auth.acceptInvitation
     - users.assignments
     - users.setAssignments
