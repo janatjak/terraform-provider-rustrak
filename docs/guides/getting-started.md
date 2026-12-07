@@ -2,7 +2,7 @@
 page_title: "Getting started with a self-hosted Rustrak"
 subcategory: ""
 description: |-
-  Give the provider an API token, set up projects, alerting, cron and uptime monitors, retention and tokens for other tools, and avoid fighting rustrak.toml.
+  Give the provider an API token, set up projects, alerting, cron, uptime and metric monitors, retention and tokens for other tools, and avoid fighting rustrak.toml.
 ---
 
 # Getting started with a self-hosted Rustrak
@@ -165,4 +165,4 @@ output "webhook_secret" {
 
 `random_password` keeps its result in state; that is what makes the output possible.
 
-Everything else the provider stores in state is not secret, except that state files also hold your project DSNs, Slack incoming webhook URLs, the values of `rustrak_api_token`, alert rule `extra_headers`, and any token written into a URL's query string. Send credentials in a write-only attribute instead: `headers_wo` for an uptime monitor, `secret_wo` or `headers_wo` for a webhook channel. Use [state encryption](https://opentofu.org/docs/language/state/encryption/) if your state is stored where others can read it.
+Everything else the provider stores in state is not secret, except that state files also hold your project DSNs and the Sentry DSNs they forward to (`forward_dsn`), Slack incoming webhook URLs, the values of `rustrak_api_token`, alert rule `extra_headers`, and any token written into a URL's query string. Send credentials in a write-only attribute instead: `headers_wo` for an uptime monitor, `secret_wo` or `headers_wo` for a webhook channel. Use [state encryption](https://opentofu.org/docs/language/state/encryption/) if your state is stored where others can read it.
