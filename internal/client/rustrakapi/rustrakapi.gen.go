@@ -444,6 +444,93 @@ func (e JsonPathOperand2JsonpathOp) Valid() bool {
 	}
 }
 
+// Defines values for MetricAggregate.
+const (
+	MetricAggregateAvg       MetricAggregate = "avg"
+	MetricAggregateCount     MetricAggregate = "count"
+	MetricAggregateMax       MetricAggregate = "max"
+	MetricAggregateMin       MetricAggregate = "min"
+	MetricAggregateP50       MetricAggregate = "p50"
+	MetricAggregateP75       MetricAggregate = "p75"
+	MetricAggregateP90       MetricAggregate = "p90"
+	MetricAggregateP95       MetricAggregate = "p95"
+	MetricAggregateP99       MetricAggregate = "p99"
+	MetricAggregatePerMinute MetricAggregate = "per_minute"
+	MetricAggregatePerSecond MetricAggregate = "per_second"
+	MetricAggregateSum       MetricAggregate = "sum"
+)
+
+// Valid indicates whether the value is a known member of the MetricAggregate enum.
+func (e MetricAggregate) Valid() bool {
+	switch e {
+	case MetricAggregateAvg:
+		return true
+	case MetricAggregateCount:
+		return true
+	case MetricAggregateMax:
+		return true
+	case MetricAggregateMin:
+		return true
+	case MetricAggregateP50:
+		return true
+	case MetricAggregateP75:
+		return true
+	case MetricAggregateP90:
+		return true
+	case MetricAggregateP95:
+		return true
+	case MetricAggregateP99:
+		return true
+	case MetricAggregatePerMinute:
+		return true
+	case MetricAggregatePerSecond:
+		return true
+	case MetricAggregateSum:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MetricMonitorStatus.
+const (
+	MetricMonitorStatusOk        MetricMonitorStatus = "ok"
+	MetricMonitorStatusTriggered MetricMonitorStatus = "triggered"
+)
+
+// Valid indicates whether the value is a known member of the MetricMonitorStatus enum.
+func (e MetricMonitorStatus) Valid() bool {
+	switch e {
+	case MetricMonitorStatusOk:
+		return true
+	case MetricMonitorStatusTriggered:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MetricType.
+const (
+	MetricTypeCounter      MetricType = "counter"
+	MetricTypeDistribution MetricType = "distribution"
+	MetricTypeGauge        MetricType = "gauge"
+)
+
+// Valid indicates whether the value is a known member of the MetricType enum.
+func (e MetricType) Valid() bool {
+	switch e {
+	case MetricTypeCounter:
+		return true
+	case MetricTypeDistribution:
+		return true
+	case MetricTypeGauge:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MonitorEnvironmentStatus.
 const (
 	MonitorEnvironmentStatusActive MonitorEnvironmentStatus = "active"
@@ -708,6 +795,24 @@ func (e SortOrder) Valid() bool {
 	case SortOrderAsc:
 		return true
 	case SortOrderDesc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThresholdComparison.
+const (
+	ThresholdComparisonAbove ThresholdComparison = "above"
+	ThresholdComparisonBelow ThresholdComparison = "below"
+)
+
+// Valid indicates whether the value is a known member of the ThresholdComparison enum.
+func (e ThresholdComparison) Valid() bool {
+	switch e {
+	case ThresholdComparisonAbove:
+		return true
+	case ThresholdComparisonBelow:
 		return true
 	default:
 		return false
@@ -1249,11 +1354,55 @@ type MemberRole struct {
 	Name      string `json:"name"`
 }
 
+// MetricAggregate defines model for MetricAggregate.
+type MetricAggregate string
+
 // MetricDelta defines model for MetricDelta.
 type MetricDelta struct {
 	Current  int64                    `json:"current"`
 	Previous nullable.Nullable[int64] `json:"previous"`
 }
+
+// MetricMonitor defines model for MetricMonitor.
+type MetricMonitor struct {
+	Aggregate       MetricAggregate              `json:"aggregate"`
+	Comparison      ThresholdComparison          `json:"comparison"`
+	CreatedAt       time.Time                    `json:"created_at"`
+	Environment     nullable.Nullable[string]    `json:"environment"`
+	Id              openapi_types.UUID           `json:"id"`
+	LastEvaluatedAt nullable.Nullable[time.Time] `json:"last_evaluated_at"`
+	LastValue       nullable.Nullable[float64]   `json:"last_value"`
+	MetricName      string                       `json:"metric_name"`
+	MetricType      MetricType                   `json:"metric_type"`
+	MetricUnit      nullable.Nullable[string]    `json:"metric_unit"`
+	Name            string                       `json:"name"`
+	ProjectId       int32                        `json:"project_id"`
+	Query           nullable.Nullable[string]    `json:"query"`
+	Status          MetricMonitorStatus          `json:"status"`
+	Threshold       float64                      `json:"threshold"`
+	UpdatedAt       time.Time                    `json:"updated_at"`
+	WindowMinutes   int64                        `json:"window_minutes"`
+}
+
+// MetricMonitorInput defines model for MetricMonitorInput.
+type MetricMonitorInput struct {
+	Aggregate     MetricAggregate           `json:"aggregate"`
+	Comparison    ThresholdComparison       `json:"comparison"`
+	Environment   nullable.Nullable[string] `json:"environment,omitempty"`
+	MetricName    string                    `json:"metric_name"`
+	MetricType    MetricType                `json:"metric_type"`
+	MetricUnit    nullable.Nullable[string] `json:"metric_unit,omitempty"`
+	Name          string                    `json:"name"`
+	Query         nullable.Nullable[string] `json:"query,omitempty"`
+	Threshold     float64                   `json:"threshold"`
+	WindowMinutes int64                     `json:"window_minutes"`
+}
+
+// MetricMonitorStatus defines model for MetricMonitorStatus.
+type MetricMonitorStatus string
+
+// MetricType defines model for MetricType.
+type MetricType string
 
 // MonitorConfig defines model for MonitorConfig.
 type MonitorConfig struct {
@@ -1504,6 +1653,9 @@ type TeamMemberResponse struct {
 	TwoFactorEnabled bool                         `json:"two_factor_enabled"`
 }
 
+// ThresholdComparison defines model for ThresholdComparison.
+type ThresholdComparison string
+
 // TwoFactorChallengeResponse defines model for TwoFactorChallengeResponse.
 type TwoFactorChallengeResponse struct {
 	TwoFactorRequired bool `json:"two_factor_required"`
@@ -1667,6 +1819,12 @@ type AlertRulesUpdateJSONRequestBody = UpdateAlertRule
 
 // MembersUpsertJSONRequestBody defines body for MembersUpsert for application/json ContentType.
 type MembersUpsertJSONRequestBody = SetProjectMember
+
+// MetricMonitorsCreateJSONRequestBody defines body for MetricMonitorsCreate for application/json ContentType.
+type MetricMonitorsCreateJSONRequestBody = MetricMonitorInput
+
+// MetricMonitorsUpdateJSONRequestBody defines body for MetricMonitorsUpdate for application/json ContentType.
+type MetricMonitorsUpdateJSONRequestBody = MetricMonitorInput
 
 // MonitorsCreateJSONRequestBody defines body for MonitorsCreate for application/json ContentType.
 type MonitorsCreateJSONRequestBody = CreateMonitor
@@ -2448,6 +2606,28 @@ type ClientInterface interface {
 	// MembersRemove performs a DELETE /api/projects/{project_id}/members/{user_id} (the `MembersRemove` operationId) request.
 	MembersRemove(ctx context.Context, projectId int32, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// MetricMonitorsCreateWithBody performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request,
+	// with any type of body and a specified content type.
+	MetricMonitorsCreateWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MetricMonitorsCreate performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	MetricMonitorsCreate(ctx context.Context, projectId int32, body MetricMonitorsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MetricMonitorsDelete performs a DELETE /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsDelete` operationId) request.
+	MetricMonitorsDelete(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MetricMonitorsGet performs a GET /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsGet` operationId) request.
+	MetricMonitorsGet(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MetricMonitorsUpdateWithBody performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request,
+	// with any type of body and a specified content type.
+	MetricMonitorsUpdateWithBody(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MetricMonitorsUpdate performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request.
+	// Takes a body of the `application/json` content type.
+	MetricMonitorsUpdate(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// MonitorsList performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
 	MonitorsList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -2962,6 +3142,88 @@ func (c *Client) MembersUpsert(ctx context.Context, projectId int32, body Member
 // MembersRemove performs a DELETE /api/projects/{project_id}/members/{user_id} (the `MembersRemove` operationId) request.
 func (c *Client) MembersRemove(ctx context.Context, projectId int32, userId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewMembersRemoveRequest(c.Server, projectId, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MetricMonitorsCreateWithBody performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) MetricMonitorsCreateWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMetricMonitorsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MetricMonitorsCreate performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) MetricMonitorsCreate(ctx context.Context, projectId int32, body MetricMonitorsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMetricMonitorsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MetricMonitorsDelete performs a DELETE /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsDelete` operationId) request.
+func (c *Client) MetricMonitorsDelete(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMetricMonitorsDeleteRequest(c.Server, projectId, monitorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MetricMonitorsGet performs a GET /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsGet` operationId) request.
+func (c *Client) MetricMonitorsGet(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMetricMonitorsGetRequest(c.Server, projectId, monitorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MetricMonitorsUpdateWithBody performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) MetricMonitorsUpdateWithBody(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMetricMonitorsUpdateRequestWithBody(c.Server, projectId, monitorId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MetricMonitorsUpdate performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) MetricMonitorsUpdate(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMetricMonitorsUpdateRequest(c.Server, projectId, monitorId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4382,6 +4644,189 @@ func NewMembersRemoveRequest(server string, projectId int32, userId int32) (*htt
 	return req, nil
 }
 
+// NewMetricMonitorsCreateRequest calls the generic MetricMonitorsCreate builder with application/json body
+func NewMetricMonitorsCreateRequest(server string, projectId int32, body MetricMonitorsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMetricMonitorsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewMetricMonitorsCreateRequestWithBody constructs an http.Request for the MetricMonitorsCreate method, with any body, and a specified content type
+func NewMetricMonitorsCreateRequestWithBody(server string, projectId int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/metric-monitors"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewMetricMonitorsDeleteRequest constructs an http.Request for the MetricMonitorsDelete method
+func NewMetricMonitorsDeleteRequest(server string, projectId int32, monitorId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/metric-monitors/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewMetricMonitorsGetRequest constructs an http.Request for the MetricMonitorsGet method
+func NewMetricMonitorsGetRequest(server string, projectId int32, monitorId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/metric-monitors/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewMetricMonitorsUpdateRequest calls the generic MetricMonitorsUpdate builder with application/json body
+func NewMetricMonitorsUpdateRequest(server string, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMetricMonitorsUpdateRequestWithBody(server, projectId, monitorId, "application/json", bodyReader)
+}
+
+// NewMetricMonitorsUpdateRequestWithBody constructs an http.Request for the MetricMonitorsUpdate method, with any body, and a specified content type
+func NewMetricMonitorsUpdateRequestWithBody(server string, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/projects/" + pathParam0 + "/metric-monitors/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewMonitorsListRequest constructs an http.Request for the MonitorsList method
 func NewMonitorsListRequest(server string, projectId int32) (*http.Request, error) {
 	var err error
@@ -5535,6 +5980,36 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a wrapper object for the known response body format(s).
 	MembersRemoveWithResponse(ctx context.Context, projectId int32, userId int32, reqEditors ...RequestEditorFn) (*MembersRemoveResponse, error)
+
+	// MetricMonitorsCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	MetricMonitorsCreateWithBodyWithResponse(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MetricMonitorsCreateResponse, error)
+
+	// MetricMonitorsCreateWithResponse performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	MetricMonitorsCreateWithResponse(ctx context.Context, projectId int32, body MetricMonitorsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*MetricMonitorsCreateResponse, error)
+
+	// MetricMonitorsDeleteWithResponse performs a DELETE /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsDelete` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	MetricMonitorsDeleteWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*MetricMonitorsDeleteResponse, error)
+
+	// MetricMonitorsGetWithResponse performs a GET /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsGet` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	MetricMonitorsGetWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*MetricMonitorsGetResponse, error)
+
+	// MetricMonitorsUpdateWithBodyWithResponse performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	MetricMonitorsUpdateWithBodyWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MetricMonitorsUpdateResponse, error)
+
+	// MetricMonitorsUpdateWithResponse performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	MetricMonitorsUpdateWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*MetricMonitorsUpdateResponse, error)
 
 	// MonitorsListWithResponse performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
 	//
@@ -6932,6 +7407,261 @@ func (r MembersRemoveResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r MembersRemoveResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MetricMonitorsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *MetricMonitor
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r MetricMonitorsCreateResponse) GetJSON201() *MetricMonitor {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r MetricMonitorsCreateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MetricMonitorsCreateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MetricMonitorsCreateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MetricMonitorsCreateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r MetricMonitorsCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MetricMonitorsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MetricMonitorsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MetricMonitorsCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MetricMonitorsDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MetricMonitorsDeleteResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MetricMonitorsDeleteResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MetricMonitorsDeleteResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r MetricMonitorsDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MetricMonitorsDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MetricMonitorsDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MetricMonitorsDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MetricMonitorsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MetricMonitor
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MetricMonitorsGetResponse) GetJSON200() *MetricMonitor {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MetricMonitorsGetResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MetricMonitorsGetResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MetricMonitorsGetResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r MetricMonitorsGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MetricMonitorsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MetricMonitorsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MetricMonitorsGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MetricMonitorsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MetricMonitor
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MetricMonitorsUpdateResponse) GetJSON200() *MetricMonitor {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r MetricMonitorsUpdateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MetricMonitorsUpdateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MetricMonitorsUpdateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MetricMonitorsUpdateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r MetricMonitorsUpdateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MetricMonitorsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MetricMonitorsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MetricMonitorsUpdateResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -8751,6 +9481,72 @@ func (c *ClientWithResponses) MembersRemoveWithResponse(ctx context.Context, pro
 	return ParseMembersRemoveResponse(rsp)
 }
 
+// MetricMonitorsCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MetricMonitorsCreateWithBodyWithResponse(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MetricMonitorsCreateResponse, error) {
+	rsp, err := c.MetricMonitorsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMetricMonitorsCreateResponse(rsp)
+}
+
+// MetricMonitorsCreateWithResponse performs a POST /api/projects/{project_id}/metric-monitors (the `MetricMonitorsCreate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MetricMonitorsCreateWithResponse(ctx context.Context, projectId int32, body MetricMonitorsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*MetricMonitorsCreateResponse, error) {
+	rsp, err := c.MetricMonitorsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMetricMonitorsCreateResponse(rsp)
+}
+
+// MetricMonitorsDeleteWithResponse performs a DELETE /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsDelete` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MetricMonitorsDeleteWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*MetricMonitorsDeleteResponse, error) {
+	rsp, err := c.MetricMonitorsDelete(ctx, projectId, monitorId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMetricMonitorsDeleteResponse(rsp)
+}
+
+// MetricMonitorsGetWithResponse performs a GET /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsGet` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MetricMonitorsGetWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, reqEditors ...RequestEditorFn) (*MetricMonitorsGetResponse, error) {
+	rsp, err := c.MetricMonitorsGet(ctx, projectId, monitorId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMetricMonitorsGetResponse(rsp)
+}
+
+// MetricMonitorsUpdateWithBodyWithResponse performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MetricMonitorsUpdateWithBodyWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MetricMonitorsUpdateResponse, error) {
+	rsp, err := c.MetricMonitorsUpdateWithBody(ctx, projectId, monitorId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMetricMonitorsUpdateResponse(rsp)
+}
+
+// MetricMonitorsUpdateWithResponse performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) MetricMonitorsUpdateWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*MetricMonitorsUpdateResponse, error) {
+	rsp, err := c.MetricMonitorsUpdate(ctx, projectId, monitorId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMetricMonitorsUpdateResponse(rsp)
+}
+
 // MonitorsListWithResponse performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -10015,6 +10811,204 @@ func ParseMembersRemoveResponse(rsp *http.Response) (*MembersRemoveResponse, err
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMetricMonitorsCreateResponse parses an HTTP response from a MetricMonitorsCreateWithResponse call
+func ParseMetricMonitorsCreateResponse(rsp *http.Response) (*MetricMonitorsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MetricMonitorsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest MetricMonitor
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMetricMonitorsDeleteResponse parses an HTTP response from a MetricMonitorsDeleteWithResponse call
+func ParseMetricMonitorsDeleteResponse(rsp *http.Response) (*MetricMonitorsDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MetricMonitorsDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMetricMonitorsGetResponse parses an HTTP response from a MetricMonitorsGetWithResponse call
+func ParseMetricMonitorsGetResponse(rsp *http.Response) (*MetricMonitorsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MetricMonitorsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MetricMonitor
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMetricMonitorsUpdateResponse parses an HTTP response from a MetricMonitorsUpdateWithResponse call
+func ParseMetricMonitorsUpdateResponse(rsp *http.Response) (*MetricMonitorsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MetricMonitorsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MetricMonitor
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponse

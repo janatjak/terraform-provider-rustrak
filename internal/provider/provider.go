@@ -22,6 +22,7 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/apitoken"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/invitation"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/metricmonitor"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/monitor"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/project"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/projectmember"
@@ -157,6 +158,7 @@ func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resourc
 		alertrule.NewResource,
 		apitoken.NewResource,
 		invitation.NewResource,
+		metricmonitor.NewResource,
 		monitor.NewResource,
 		project.NewResource,
 		projectmember.NewResource,

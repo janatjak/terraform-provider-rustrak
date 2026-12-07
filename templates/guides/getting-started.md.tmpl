@@ -25,11 +25,12 @@ Rustrak grants permissions per resource and action (`<resource>:<action>`). What
 
 | Provider resource | Rustrak permissions |
 | --- | --- |
-| `rustrak_project` | `projects:create` to create, `project:update` and `project:delete` on the project (seeing it needs no permission); `client-keys:read` to see the DSN |
+| `rustrak_project` | `projects:create` to create, `project:update` and `project:delete` on the project (seeing it needs no permission); `client-keys:read` to see the DSN and to set `forward_dsn` or `forward_enabled` |
 | `rustrak_alert_channel` | `integrations:read`, `integrations:create`, `integrations:update`, `integrations:delete` |
 | `rustrak_alert_rule` | `alert-rules:*` on the project; a routing URL other than the channel's own also needs `integrations:update` |
 | `rustrak_monitor` | `monitors:*` on the project |
 | `rustrak_uptime_monitor` | `uptime:*` on the project |
+| `rustrak_metric_monitor` | `monitors:*` and `metrics:read` on the project |
 | `rustrak_retention` | `storage:read` and `storage:update` |
 | `rustrak_role` | `roles:read`, `roles:create`, `roles:update`, `roles:delete`, plus every permission the role gives or takes away |
 | `rustrak_project_member` | `users:read`, and `project-members:update` on the project, plus every permission of the roles it gives or takes away; a token cannot change its own user's roles |
