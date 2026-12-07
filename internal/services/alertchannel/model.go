@@ -276,20 +276,27 @@ func (m *resourceModel) keepMaskedSettings(id int32) diag.Diagnostics {
 
 // masked reports whether Rustrak masked a channel's settings whole, as it
 // does for a token without integrations:update: then every string is the
-// mask, not only the secrets. Only settings that are not secrets tell; a
-// webhook without a URL has none and has nothing to read either.
+// mask, not only the secrets. Only settings that are not secrets tell, and
+// all of them must be the mask: a free-text setting such as a Slack
+// username may hold "****" on its own. A webhook without a URL has no such
+// setting, and nothing to read either.
 func masked(providerType rustrakapi.ProviderType, credentials map[string]any) bool {
+	settings := 0
+
 	for key, value := range credentials {
-		if slices.Contains(secretKeys[providerType], key) {
+		text, isString := value.(string)
+		if !isString || slices.Contains(secretKeys[providerType], key) {
 			continue
 		}
 
-		if value == secretMask {
-			return true
+		if text != secretMask {
+			return false
 		}
+
+		settings++
 	}
 
-	return false
+	return settings > 0
 }
 
 func (m *resourceModel) readCredentials(providerType rustrakapi.ProviderType, object map[string]any) error {

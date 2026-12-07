@@ -185,6 +185,20 @@ func TestMasked(t *testing.T) {
 			want:         true,
 		},
 		{
+			name:         "Slack bot whose username is the mask itself",
+			providerType: rustrakapi.ProviderTypeSlack,
+			credentials:  map[string]any{"method": "bot_token", "token": "****", "channel": "#ops", "username": "****"},
+		},
+		{
+			name:         "email masked whole",
+			providerType: rustrakapi.ProviderTypeEmail,
+			credentials: map[string]any{
+				"smtp_host": "****", "smtp_port": float64(587), "smtp_username": "****",
+				"smtp_password": "****", "from_address": "****",
+			},
+			want: true,
+		},
+		{
 			name:         "email with only a port and a password",
 			providerType: rustrakapi.ProviderTypeEmail,
 			credentials:  map[string]any{"smtp_port": float64(587), "smtp_password": "****"},
