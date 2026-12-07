@@ -64,6 +64,6 @@ release:
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
 
 # Release notes come from changie (.changes/<version>.md), passed by the
-# release workflow with --release-notes.
-changelog:
-  disable: true
+# release workflow with --release-notes. Do not set changelog.disable: it
+# skips the whole changelog step, the notes file included, and leaves the
+# release without notes (v0.1.0 was published that way).
