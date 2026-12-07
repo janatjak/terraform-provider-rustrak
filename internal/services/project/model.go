@@ -32,7 +32,55 @@ type projectAttributes struct {
 type resourceModel struct {
 	projectAttributes
 
-	DeletionProtection types.Bool `tfsdk:"deletion_protection"`
+	ForwardDSN         types.String `tfsdk:"forward_dsn"`
+	ForwardEnabled     types.Bool   `tfsdk:"forward_enabled"`
+	DeletionProtection types.Bool   `tfsdk:"deletion_protection"`
+}
+
+// newProjectForwarding is what a new project forwards: nothing, with
+// forwarding switched on for when a DSN is set.
+var newProjectForwarding = resourceModel{ForwardDSN: types.StringNull(), ForwardEnabled: types.BoolValue(true)}
+
+// readForwarding copies the Sentry forwarding settings into m. Without
+// client-keys:read Rustrak returns no DSN, the project's own or the one it
+// forwards to; m then keeps the one it has.
+func (m *resourceModel) readForwarding(project *rustrakapi.ProjectResponse) {
+	m.ForwardEnabled = types.BoolValue(project.ForwardEnabled)
+
+	if !project.SentryKey.IsSpecified() || project.SentryKey.IsNull() {
+		return
+	}
+
+	m.ForwardDSN = common.StringFromNullable(project.ForwardDsn)
+}
+
+// addForwarding adds to body the forwarding settings that differ between
+// plan and prior, and reports whether there were any. Rustrak refuses a
+// request that names them at all, even as null, without client-keys:read,
+// so they are sent only when they change.
+func addForwarding(body *rustrakapi.UpdateProject, plan, prior resourceModel) bool {
+	changed := false
+
+	if !plan.ForwardDSN.Equal(prior.ForwardDSN) {
+		body.ForwardDsn = nullableString(plan.ForwardDSN)
+		changed = true
+	}
+
+	if !plan.ForwardEnabled.Equal(prior.ForwardEnabled) {
+		body.ForwardEnabled = nullable.NewNullableWithValue(plan.ForwardEnabled.ValueBool())
+		changed = true
+	}
+
+	return changed
+}
+
+// nullableString is value, or an explicit null that clears it.
+func nullableString(value types.String) nullable.Nullable[string] {
+	if value.IsNull() {
+		return nullable.NewNullNullable[string]()
+	}
+
+	return nullable.NewNullableWithValue(value.ValueString())
 }
 
 // readFrom copies a project returned by the API into a.
@@ -93,13 +141,16 @@ func settingsRequest(ctx context.Context, plan resourceModel) (rustrakapi.Update
 
 // updateRequest holds the full desired state of a project. Null optional
 // settings are sent as null, which clears them; a null slug or platform is
-// left out, because Rustrak cannot clear those.
-func updateRequest(ctx context.Context, plan resourceModel) (rustrakapi.UpdateProject, diag.Diagnostics) {
+// left out, because Rustrak cannot clear those. Sentry forwarding is sent
+// only where it differs from state.
+func updateRequest(ctx context.Context, plan, state resourceModel) (rustrakapi.UpdateProject, diag.Diagnostics) {
 	body, _, diags := settingsRequest(ctx, plan)
 
 	body.Name = nullable.NewNullableWithValue(plan.Name.ValueString())
 	body.Slug = common.OptionalString(plan.Slug)
 	body.Platform = common.OptionalString(plan.Platform)
+
+	addForwarding(&body, plan, state)
 
 	return body, diags
 }
