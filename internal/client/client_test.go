@@ -136,3 +136,20 @@ func TestCheckParsesFieldErrors(t *testing.T) {
 		t.Fatal("an expected status must not be an error")
 	}
 }
+
+func TestConflictOn(t *testing.T) {
+	t.Parallel()
+
+	req := httptest.NewRequest(http.MethodPost, "/api/projects", nil)
+	nameTaken := []byte(`{"error":{"type":"conflict","message":"Project with name 'api' already exists","fields":[{"field":"name","code":"already_exists"}]}}`)
+
+	conflict := Check(&http.Response{StatusCode: http.StatusConflict, Request: req}, nameTaken, http.StatusCreated)
+	if !ConflictOn(conflict, "name") || ConflictOn(conflict, "slug") {
+		t.Errorf("ConflictOn(%v) must name only the field in the body", conflict)
+	}
+
+	invalid := Check(&http.Response{StatusCode: http.StatusBadRequest, Request: req}, nameTaken, http.StatusCreated)
+	if ConflictOn(invalid, "name") {
+		t.Error("a 400 must not count as a conflict")
+	}
+}

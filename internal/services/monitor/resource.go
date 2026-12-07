@@ -412,7 +412,9 @@ func projectIDOf(model resourceModel, diags *diag.Diagnostics) (int32, bool) {
 // errors users can fix themselves.
 func describe(err error) string {
 	if client.IsConflict(err) {
-		return err.Error() + "\n\nAnother monitor of this project already uses this slug. Set a different `slug`."
+		return err.Error() + "\n\nAnother monitor of this project already uses this slug. A job that checks in " +
+			"with `monitor_config` creates its monitor itself: to manage that monitor, import it " +
+			"(ID `<project_id>/<slug>`); otherwise set a different `slug`."
 	}
 
 	return err.Error()

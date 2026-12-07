@@ -325,6 +325,31 @@ resource "rustrak_project" "test" {
 	))
 }
 
+// Names are unique too, and Rustrak says which field collided.
+func TestAccProjectResource_nameConflict(t *testing.T) {
+	name := acctest.RandomName()
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: fmt.Sprintf(`
+resource "rustrak_project" "first" {
+  name                = %[1]q
+  deletion_protection = false
+}
+
+resource "rustrak_project" "test" {
+  name                = %[1]q
+  slug                = "%[1]s-second"
+  deletion_protection = false
+
+  depends_on = [rustrak_project.first]
+}
+`, name),
+			ExpectError: acctest.ErrorPattern("Project names are unique"),
+		},
+	))
+}
+
 // A token limited to chosen projects may create a project, but Rustrak does
 // not add the new one to the token's list, so the token can never reach it.
 // The provider must say so and save nothing, both when the new project needs

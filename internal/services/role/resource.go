@@ -194,7 +194,8 @@ func (r *roleResource) ImportState(ctx context.Context, req resource.ImportState
 // errors users can fix themselves.
 func describe(err error) string {
 	if client.IsConflict(err) {
-		return err.Error() + "\n\nRole names are unique, and a role can only be deleted once nobody holds it."
+		return err.Error() + "\n\nRole names are unique, and a role can only be deleted once nobody " +
+			"holds it and no pending invitation gives it."
 	}
 
 	return err.Error()

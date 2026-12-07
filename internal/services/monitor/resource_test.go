@@ -180,6 +180,33 @@ func TestAccMonitorResource_serverValidation(t *testing.T) {
 	))
 }
 
+// The slug may already be taken by a monitor that a job's check-in with
+// monitor_config created, so the error suggests importing it.
+func TestAccMonitorResource_slugConflict(t *testing.T) {
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: projectConfig(acctest.RandomName()) + `
+resource "rustrak_monitor" "first" {
+  project_id = rustrak_project.test.id
+  name       = "Nightly backup"
+  slug       = "nightly-backup"
+  crontab    = "@daily"
+}
+
+resource "rustrak_monitor" "test" {
+  project_id = rustrak_project.test.id
+  name       = "Nightly backup again"
+  slug       = "nightly-backup"
+  crontab    = "@daily"
+
+  depends_on = [rustrak_monitor.first]
+}
+`,
+			ExpectError: acctest.ErrorPattern("to manage that monitor, import it"),
+		},
+	))
+}
+
 // Rustrak counts the characters of a name, not its bytes, and stores a
 // slug with repeated underscores as it is, as SDK check-ins create them.
 func TestAccMonitorResource_multibyteNameAndSlug(t *testing.T) {
