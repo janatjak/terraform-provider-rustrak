@@ -5,12 +5,14 @@ package uptimemonitor
 
 import (
 	"context"
+	"encoding/json"
 	"maps"
 	"net/url"
 	"slices"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/oapi-codegen/nullable"
 
@@ -21,21 +23,22 @@ import (
 // resourceModel is the state of a rustrak_uptime_monitor resource. HeadersWO
 // is write-only: it is only ever set in the configuration.
 type resourceModel struct {
-	ID                types.String `tfsdk:"id"`
-	ProjectID         types.Int64  `tfsdk:"project_id"`
-	Name              types.String `tfsdk:"name"`
-	Environment       types.String `tfsdk:"environment"`
-	URL               types.String `tfsdk:"url"`
-	Method            types.String `tfsdk:"method"`
-	Body              types.String `tfsdk:"body"`
-	IntervalSeconds   types.Int64  `tfsdk:"interval_seconds"`
-	TimeoutMS         types.Int64  `tfsdk:"timeout_ms"`
-	DowntimeThreshold types.Int64  `tfsdk:"downtime_threshold"`
-	RecoveryThreshold types.Int64  `tfsdk:"recovery_threshold"`
-	TraceSampling     types.Bool   `tfsdk:"trace_sampling"`
-	Enabled           types.Bool   `tfsdk:"enabled"`
-	HeadersWO         types.Map    `tfsdk:"headers_wo"`
-	HeadersWOVersion  types.Int64  `tfsdk:"headers_wo_version"`
+	ID                types.String   `tfsdk:"id"`
+	ProjectID         types.Int64    `tfsdk:"project_id"`
+	Name              types.String   `tfsdk:"name"`
+	Environment       types.String   `tfsdk:"environment"`
+	URL               types.String   `tfsdk:"url"`
+	Method            types.String   `tfsdk:"method"`
+	Body              types.String   `tfsdk:"body"`
+	IntervalSeconds   types.Int64    `tfsdk:"interval_seconds"`
+	TimeoutMS         types.Int64    `tfsdk:"timeout_ms"`
+	DowntimeThreshold types.Int64    `tfsdk:"downtime_threshold"`
+	RecoveryThreshold types.Int64    `tfsdk:"recovery_threshold"`
+	TraceSampling     types.Bool     `tfsdk:"trace_sampling"`
+	Assertion         assertionValue `tfsdk:"assertion"`
+	Enabled           types.Bool     `tfsdk:"enabled"`
+	HeadersWO         types.Map      `tfsdk:"headers_wo"`
+	HeadersWOVersion  types.Int64    `tfsdk:"headers_wo_version"`
 }
 
 // identityModel identifies a monitor for import blocks and resource identity.
@@ -46,9 +49,11 @@ type identityModel struct {
 
 // createRequest holds everything a new monitor needs, its headers included.
 func createRequest(ctx context.Context, plan, config resourceModel) (rustrakapi.CreateUptimeMonitor, diag.Diagnostics) {
-	check := checkFromPlan(plan)
+	check, diags := checkFromPlan(plan)
 
-	headers, diags := headersFromConfig(ctx, config)
+	headers, headerDiags := headersFromConfig(ctx, config)
+	diags.Append(headerDiags...)
+
 	check.Headers = nullable.NewNullableWithValue(headers)
 
 	return rustrakapi.CreateUptimeMonitor{
@@ -64,14 +69,12 @@ func createRequest(ctx context.Context, plan, config resourceModel) (rustrakapi.
 // headers are sent only when withHeaders is set; left out, Rustrak keeps the
 // stored ones.
 func updateRequest(ctx context.Context, plan, config resourceModel, withHeaders bool) (rustrakapi.UpdateUptimeMonitor, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	check := checkFromPlan(plan)
+	check, diags := checkFromPlan(plan)
 
 	if withHeaders {
-		var headers [][]any
+		headers, headerDiags := headersFromConfig(ctx, config)
+		diags.Append(headerDiags...)
 
-		headers, diags = headersFromConfig(ctx, config)
 		check.Headers = nullable.NewNullableWithValue(headers)
 	}
 
@@ -92,9 +95,12 @@ func disableRequest() rustrakapi.UpdateUptimeMonitor {
 
 // checkFromPlan is the check without its headers. A null body is sent as
 // "", which Rustrak stores as no body: null or a missing body would keep the
-// one there was.
-func checkFromPlan(plan resourceModel) rustrakapi.UptimeConfigInput {
+// one there was. A null assertion is sent as null for the same reason.
+func checkFromPlan(plan resourceModel) (rustrakapi.UptimeConfigInput, diag.Diagnostics) {
+	assertion, diags := assertionFromPlan(plan.Assertion)
+
 	return rustrakapi.UptimeConfigInput{
+		Assertion:         assertion,
 		Url:               nullable.NewNullableWithValue(plan.URL.ValueString()),
 		Method:            nullable.NewNullableWithValue(rustrakapi.UptimeMethod(plan.Method.ValueString())),
 		Body:              nullable.NewNullableWithValue(plan.Body.ValueString()),
@@ -103,7 +109,43 @@ func checkFromPlan(plan resourceModel) rustrakapi.UptimeConfigInput {
 		DowntimeThreshold: nullable.NewNullableWithValue(int32(plan.DowntimeThreshold.ValueInt64())),
 		RecoveryThreshold: nullable.NewNullableWithValue(int32(plan.RecoveryThreshold.ValueInt64())),
 		TraceSampling:     nullable.NewNullableWithValue(plan.TraceSampling.ValueBool()),
+	}, diags
+}
+
+// assertionFromPlan is the planned assertion, or an explicit null.
+func assertionFromPlan(value assertionValue) (nullable.Nullable[rustrakapi.Assertion], diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	if value.IsNull() {
+		return nullable.NewNullNullable[rustrakapi.Assertion](), diags
 	}
+
+	var assertion rustrakapi.Assertion
+	if err := json.Unmarshal([]byte(value.ValueString()), &assertion); err != nil {
+		diags.AddAttributeError(path.Root("assertion"), "Invalid uptime assertion", err.Error())
+	}
+
+	return nullable.NewNullableWithValue(assertion), diags
+}
+
+// assertionFromAPI is the stored assertion as JSON text, or null.
+func assertionFromAPI(stored nullable.Nullable[rustrakapi.Assertion]) (assertionValue, error) {
+	assertion, err := stored.Get()
+	if err != nil {
+		return assertionNull(), nil //nolint:nilerr // Null or left out: no assertion.
+	}
+
+	text, err := json.Marshal(assertion)
+	if err != nil {
+		return assertionNull(), err
+	}
+
+	compact, err := compactAssertion(string(text))
+	if err != nil {
+		return assertionNull(), err
+	}
+
+	return assertionOf(compact), nil
 }
 
 // headersFromConfig turns the configured headers into Rustrak's [name,
@@ -166,7 +208,9 @@ func statusFromEnabled(enabled bool) rustrakapi.UptimeMonitorStatus {
 
 // readFrom copies what the API returns into the model. The headers are not
 // read: every response masks their values.
-func (m *resourceModel) readFrom(monitor *rustrakapi.UptimeMonitorResponse) {
+func (m *resourceModel) readFrom(monitor *rustrakapi.UptimeMonitorResponse) diag.Diagnostics {
+	var diags diag.Diagnostics
+
 	check := monitor.Config
 
 	m.ID = types.StringValue(monitor.Id.String())
@@ -181,6 +225,15 @@ func (m *resourceModel) readFrom(monitor *rustrakapi.UptimeMonitorResponse) {
 	m.DowntimeThreshold = types.Int64Value(int64(check.DowntimeThreshold))
 	m.RecoveryThreshold = types.Int64Value(int64(check.RecoveryThreshold))
 	m.TraceSampling = types.BoolValue(check.TraceSampling)
+
+	assertion, err := assertionFromAPI(check.Assertion)
+	if err != nil {
+		diags.AddError("Unable to read the uptime assertion", err.Error())
+	}
+
+	m.Assertion = assertion
+
+	return diags
 }
 
 // requestSize is the size of the check's request as Rustrak counts it
