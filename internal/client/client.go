@@ -56,13 +56,16 @@ func New(cfg Config) (*Client, error) {
 
 	httpClient := cfg.HTTPClient
 	if httpClient == nil {
+		// No http.Client.Timeout: it would cover every attempt and the waits
+		// between them, so a rate-limited request could run out of time
+		// while waiting to retry.
 		httpClient = &http.Client{
-			Timeout: 60 * time.Second,
 			Transport: &retryTransport{
-				next:        http.DefaultTransport,
-				maxAttempts: 5,
-				minBackoff:  500 * time.Millisecond,
-				maxBackoff:  15 * time.Second,
+				next:           http.DefaultTransport,
+				maxAttempts:    5,
+				attemptTimeout: 60 * time.Second,
+				minBackoff:     500 * time.Millisecond,
+				maxBackoff:     15 * time.Second,
 			},
 		}
 	}
