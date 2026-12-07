@@ -2564,9 +2564,6 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	ProjectsUpdate(ctx context.Context, id int32, body ProjectsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// AlertRulesList performs a GET /api/projects/{project_id}/alert-rules (the `AlertRulesList` operationId) request.
-	AlertRulesList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// AlertRulesCreateWithBody performs a POST /api/projects/{project_id}/alert-rules (the `AlertRulesCreate` operationId) request,
 	// with any type of body and a specified content type.
 	AlertRulesCreateWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2621,9 +2618,6 @@ type ClientInterface interface {
 	// MetricMonitorsUpdate performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request.
 	// Takes a body of the `application/json` content type.
 	MetricMonitorsUpdate(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// MonitorsList performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
-	MonitorsList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// MonitorsCreateWithBody performs a POST /api/projects/{project_id}/monitors (the `MonitorsCreate` operationId) request,
 	// with any type of body and a specified content type.
@@ -2704,9 +2698,6 @@ type ClientInterface interface {
 
 	// TeamList performs a GET /api/team (the `TeamList` operationId) request.
 	TeamList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TokensList performs a GET /api/tokens (the `TokensList` operationId) request.
-	TokensList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// TokensCreateWithBody performs a POST /api/tokens (the `TokensCreate` operationId) request,
 	// with any type of body and a specified content type.
@@ -2984,19 +2975,6 @@ func (c *Client) ProjectsUpdate(ctx context.Context, id int32, body ProjectsUpda
 	return c.Client.Do(req)
 }
 
-// AlertRulesList performs a GET /api/projects/{project_id}/alert-rules (the `AlertRulesList` operationId) request.
-func (c *Client) AlertRulesList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAlertRulesListRequest(c.Server, projectId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // AlertRulesCreateWithBody performs a POST /api/projects/{project_id}/alert-rules (the `AlertRulesCreate` operationId) request,
 // with any type of body and a specified content type.
 func (c *Client) AlertRulesCreateWithBody(ctx context.Context, projectId int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3192,19 +3170,6 @@ func (c *Client) MetricMonitorsUpdateWithBody(ctx context.Context, projectId int
 // Takes a body of the `application/json` content type.
 func (c *Client) MetricMonitorsUpdate(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewMetricMonitorsUpdateRequest(c.Server, projectId, monitorId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// MonitorsList performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
-func (c *Client) MonitorsList(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewMonitorsListRequest(c.Server, projectId)
 	if err != nil {
 		return nil, err
 	}
@@ -3505,19 +3470,6 @@ func (c *Client) StorageUpdateRetention(ctx context.Context, body StorageUpdateR
 // TeamList performs a GET /api/team (the `TeamList` operationId) request.
 func (c *Client) TeamList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTeamListRequest(c.Server)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// TokensList performs a GET /api/tokens (the `TokensList` operationId) request.
-func (c *Client) TokensList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewTokensListRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -4246,40 +4198,6 @@ func NewProjectsUpdateRequestWithBody(server string, id int32, contentType strin
 	return req, nil
 }
 
-// NewAlertRulesListRequest constructs an http.Request for the AlertRulesList method
-func NewAlertRulesListRequest(server string, projectId int32) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := "/api/projects/" + pathParam0 + "/alert-rules"
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewAlertRulesCreateRequest calls the generic AlertRulesCreate builder with application/json body
 func NewAlertRulesCreateRequest(server string, projectId int32, body AlertRulesCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -4730,40 +4648,6 @@ func NewMetricMonitorsUpdateRequestWithBody(server string, projectId int32, moni
 	}
 
 	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewMonitorsListRequest constructs an http.Request for the MonitorsList method
-func NewMonitorsListRequest(server string, projectId int32) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := "/api/projects/" + pathParam0 + "/monitors"
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
 
 	return req, nil
 }
@@ -5376,33 +5260,6 @@ func NewTeamListRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewTokensListRequest constructs an http.Request for the TokensList method
-func NewTokensListRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := "/api/tokens"
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewTokensCreateRequest calls the generic TokensCreate builder with application/json body
 func NewTokensCreateRequest(server string, body TokensCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -5828,11 +5685,6 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	ProjectsUpdateWithResponse(ctx context.Context, id int32, body ProjectsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ProjectsUpdateResponse, error)
 
-	// AlertRulesListWithResponse performs a GET /api/projects/{project_id}/alert-rules (the `AlertRulesList` operationId) request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	AlertRulesListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*AlertRulesListResponse, error)
-
 	// AlertRulesCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/alert-rules (the `AlertRulesCreate` operationId) request,
 	// with any type of body and a specified content type.
 	//
@@ -5907,11 +5759,6 @@ type ClientWithResponsesInterface interface {
 	// MetricMonitorsUpdateWithResponse performs a PUT /api/projects/{project_id}/metric-monitors/{monitor_id} (the `MetricMonitorsUpdate` operationId) request.
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	MetricMonitorsUpdateWithResponse(ctx context.Context, projectId int32, monitorId openapi_types.UUID, body MetricMonitorsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*MetricMonitorsUpdateResponse, error)
-
-	// MonitorsListWithResponse performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	MonitorsListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*MonitorsListResponse, error)
 
 	// MonitorsCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/monitors (the `MonitorsCreate` operationId) request,
 	// with any type of body and a specified content type.
@@ -6022,11 +5869,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a wrapper object for the known response body format(s).
 	TeamListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*TeamListResponse, error)
-
-	// TokensListWithResponse performs a GET /api/tokens (the `TokensList` operationId) request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	TokensListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*TokensListResponse, error)
 
 	// TokensCreateWithBodyWithResponse performs a POST /api/tokens (the `TokensCreate` operationId) request,
 	// with any type of body and a specified content type.
@@ -6808,61 +6650,6 @@ func (r ProjectsUpdateResponse) ContentType() string {
 	return ""
 }
 
-type AlertRulesListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]AlertRuleResponse
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r AlertRulesListResponse) GetJSON200() *[]AlertRuleResponse {
-	return r.JSON200
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r AlertRulesListResponse) GetJSON401() *ErrorResponse {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r AlertRulesListResponse) GetJSON404() *ErrorResponse {
-	return r.JSON404
-}
-
-// GetBody returns the raw response body bytes
-func (r AlertRulesListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r AlertRulesListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AlertRulesListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r AlertRulesListResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type AlertRulesCreateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -7449,61 +7236,6 @@ func (r MetricMonitorsUpdateResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r MetricMonitorsUpdateResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type MonitorsListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]MonitorResponse
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ErrorResponse
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r MonitorsListResponse) GetJSON200() *[]MonitorResponse {
-	return r.JSON200
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r MonitorsListResponse) GetJSON401() *ErrorResponse {
-	return r.JSON401
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r MonitorsListResponse) GetJSON404() *ErrorResponse {
-	return r.JSON404
-}
-
-// GetBody returns the raw response body bytes
-func (r MonitorsListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r MonitorsListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r MonitorsListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r MonitorsListResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -8426,61 +8158,6 @@ func (r TeamListResponse) ContentType() string {
 	return ""
 }
 
-type TokensListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]AuthTokenResponse
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *ErrorResponse
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ErrorResponse
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r TokensListResponse) GetJSON200() *[]AuthTokenResponse {
-	return r.JSON200
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r TokensListResponse) GetJSON401() *ErrorResponse {
-	return r.JSON401
-}
-
-// GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r TokensListResponse) GetJSON403() *ErrorResponse {
-	return r.JSON403
-}
-
-// GetBody returns the raw response body bytes
-func (r TokensListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r TokensListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r TokensListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r TokensListResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type TokensCreateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -9136,17 +8813,6 @@ func (c *ClientWithResponses) ProjectsUpdateWithResponse(ctx context.Context, id
 	return ParseProjectsUpdateResponse(rsp)
 }
 
-// AlertRulesListWithResponse performs a GET /api/projects/{project_id}/alert-rules (the `AlertRulesList` operationId) request.
-//
-// Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) AlertRulesListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*AlertRulesListResponse, error) {
-	rsp, err := c.AlertRulesList(ctx, projectId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAlertRulesListResponse(rsp)
-}
-
 // AlertRulesCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/alert-rules (the `AlertRulesCreate` operationId) request,
 // with any type of body and a specified content type.
 //
@@ -9310,17 +8976,6 @@ func (c *ClientWithResponses) MetricMonitorsUpdateWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseMetricMonitorsUpdateResponse(rsp)
-}
-
-// MonitorsListWithResponse performs a GET /api/projects/{project_id}/monitors (the `MonitorsList` operationId) request.
-//
-// Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) MonitorsListWithResponse(ctx context.Context, projectId int32, reqEditors ...RequestEditorFn) (*MonitorsListResponse, error) {
-	rsp, err := c.MonitorsList(ctx, projectId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseMonitorsListResponse(rsp)
 }
 
 // MonitorsCreateWithBodyWithResponse performs a POST /api/projects/{project_id}/monitors (the `MonitorsCreate` operationId) request,
@@ -9563,17 +9218,6 @@ func (c *ClientWithResponses) TeamListWithResponse(ctx context.Context, reqEdito
 		return nil, err
 	}
 	return ParseTeamListResponse(rsp)
-}
-
-// TokensListWithResponse performs a GET /api/tokens (the `TokensList` operationId) request.
-//
-// Returns a wrapper object for the known response body format(s).
-func (c *ClientWithResponses) TokensListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*TokensListResponse, error) {
-	rsp, err := c.TokensList(ctx, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseTokensListResponse(rsp)
 }
 
 // TokensCreateWithBodyWithResponse performs a POST /api/tokens (the `TokensCreate` operationId) request,
@@ -10227,46 +9871,6 @@ func ParseProjectsUpdateResponse(rsp *http.Response) (*ProjectsUpdateResponse, e
 	return response, nil
 }
 
-// ParseAlertRulesListResponse parses an HTTP response from a AlertRulesListWithResponse call
-func ParseAlertRulesListResponse(rsp *http.Response) (*AlertRulesListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AlertRulesListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []AlertRuleResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseAlertRulesCreateResponse parses an HTTP response from a AlertRulesCreateWithResponse call
 func ParseAlertRulesCreateResponse(rsp *http.Response) (*AlertRulesCreateResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -10705,46 +10309,6 @@ func ParseMetricMonitorsUpdateResponse(rsp *http.Response) (*MetricMonitorsUpdat
 			return nil, err
 		}
 		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseMonitorsListResponse parses an HTTP response from a MonitorsListWithResponse call
-func ParseMonitorsListResponse(rsp *http.Response) (*MonitorsListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &MonitorsListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []MonitorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -11434,46 +10998,6 @@ func ParseTeamListResponse(rsp *http.Response) (*TeamListResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest []TeamMemberResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseTokensListResponse parses an HTTP response from a TokensListWithResponse call
-func ParseTokensListResponse(rsp *http.Response) (*TokensListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &TokensListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []AuthTokenResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
