@@ -19,7 +19,7 @@ resource "rustrak_project" "api" {
 
   # Optional settings; leaving one out clears it.
   rate_limit_per_minute = 600
-  resolve_age           = 72
+  resolve_age_hours     = 72
   disabled_products     = ["agents"]
 }
 
@@ -45,7 +45,7 @@ output "api_dsn" {
 - `platform` (String) Platform of the project, such as `python-django` or `javascript-nextjs`. When not set, Rustrak assigns one from the first event the project receives. Can be changed later, but not cleared.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts, like `rate_limit_per_minute`.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts. It can only tighten the instance-wide limit, never raise it. Not set means no project limit.
-- `resolve_age` (Number) Resolve an unresolved issue after this many hours without a new event (1 to 720). A later event reopens it as a regression. Not set turns automatic resolving off.
+- `resolve_age_hours` (Number) Resolve an unresolved issue after this many hours without a new event (1 to 720). A later event reopens it as a regression. Not set turns automatic resolving off.
 - `slug` (String) URL-friendly identifier: lowercase letters, digits and single hyphens, up to 100 characters. Derived from the name when not set (Rustrak then appends a number if it is taken). Can be changed later, but not cleared.
 
 ### Read-Only

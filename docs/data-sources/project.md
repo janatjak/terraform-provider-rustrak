@@ -39,5 +39,5 @@ output "frontend_dsn" {
 - `platform` (String) Platform of the project; null until one is set or assigned from the first event.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts; null means no project limit.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts; null means no project limit.
-- `resolve_age` (Number) Hours without a new event after which an issue is resolved; null means never.
+- `resolve_age_hours` (Number) Hours without a new event after which an issue is resolved; null means never.
 - `sentry_key` (String) Public key of the DSN. Null when the token lacks the `client-keys:read` permission.

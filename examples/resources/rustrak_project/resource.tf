@@ -5,7 +5,7 @@ resource "rustrak_project" "api" {
 
   # Optional settings; leaving one out clears it.
   rate_limit_per_minute = 600
-  resolve_age           = 72
+  resolve_age_hours     = 72
   disabled_products     = ["agents"]
 }
 

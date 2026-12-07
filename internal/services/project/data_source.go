@@ -68,7 +68,7 @@ func (d *projectDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				MarkdownDescription: "Maximum events per hour the project accepts; null means no project limit.",
 				Computed:            true,
 			},
-			"resolve_age": schema.Int64Attribute{
+			"resolve_age_hours": schema.Int64Attribute{
 				MarkdownDescription: "Hours without a new event after which an issue is resolved; null means never.",
 				Computed:            true,
 			},

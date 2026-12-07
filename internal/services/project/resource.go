@@ -117,7 +117,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Optional:            true,
 				Validators:          []validator.Int64{int64validator.AtLeast(minRateLimit)},
 			},
-			"resolve_age": schema.Int64Attribute{
+			"resolve_age_hours": schema.Int64Attribute{
 				MarkdownDescription: "Resolve an unresolved issue after this many hours without a new event (1 to 720). " +
 					"A later event reopens it as a regression. Not set turns automatic resolving off.",
 				Optional:   true,
