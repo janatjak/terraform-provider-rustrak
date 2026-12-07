@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
-// Package monitor implements the rustrak_monitor resource.
-package monitor
+// Package cronmonitor implements the rustrak_cron_monitor resource.
+package cronmonitor
 
 import (
 	"encoding/json"
@@ -14,7 +14,7 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 )
 
-// resourceModel is the state of a rustrak_monitor resource. Exactly one of
+// resourceModel is the state of a rustrak_cron_monitor resource. Exactly one of
 // crontab and interval is set.
 type resourceModel struct {
 	ID                    types.String   `tfsdk:"id"`

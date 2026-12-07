@@ -21,8 +21,8 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/alertrule"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/apitoken"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
+	"github.com/janatjak/terraform-provider-rustrak/internal/services/cronmonitor"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/metricmonitor"
-	"github.com/janatjak/terraform-provider-rustrak/internal/services/monitor"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/project"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/projectmember"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/retention"
@@ -156,8 +156,8 @@ func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resourc
 		alertchannel.NewResource,
 		alertrule.NewResource,
 		apitoken.NewResource,
+		cronmonitor.NewResource,
 		metricmonitor.NewResource,
-		monitor.NewResource,
 		project.NewResource,
 		projectmember.NewResource,
 		retention.NewResource,
