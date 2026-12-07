@@ -83,6 +83,7 @@ Verified against the server source (`apps/server/src/models`, `apps/server/src/r
 
 - Acceptance tests run against a real Rustrak container with `TF_ACC=1`, `TF_ACC_TERRAFORM_PATH` pointing at `tofu`, `TF_ACC_PROVIDER_HOST=registry.opentofu.org` and `TF_ACC_PROVIDER_NAMESPACE=janatjak`.
 - `tfversion.SkipBelow` and friends misfire under OpenTofu: `tofu version -json` reports OpenTofu's own version in `terraform_version`. Use the version gates in `internal/acctest` instead.
+- Use one provider configuration per test config. Acceptance tests serve the provider in-process, so an aliased second configuration shares the instance, and the framework keeps only the data of the last `Configure`: its token then serves every resource. Create fixtures that need another token through `acctest.Client` or `acctest.OwnerClient` instead.
 - OpenTofu shows ephemeral resources as `open` actions in the JSON plan, so terraform-plugin-testing sees a non-empty plan; branch on `acctest.UsingOpenTofu()`.
 
 ## Release
