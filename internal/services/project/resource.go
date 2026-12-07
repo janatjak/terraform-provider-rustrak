@@ -38,11 +38,6 @@ var (
 // permanent diff.
 var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
-// sentryDSN matches what Rustrak accepts as a DSN to forward to
-// (ingest/forward.rs): http or https, a key, a host and a numeric project
-// ID as the last path segment.
-var sentryDSN = regexp.MustCompile(`^https?://[^\s:@/]+(:[^\s@/]*)?@[^\s/@]+(/[^\s]*)?/[0-9]+/?$`)
-
 // disableableProducts are the products a project can stop storing; issues
 // cannot be disabled.
 var disableableProducts = []string{"agents", "crons", "feedback", "logs", "metrics", "performance", "releases"}
@@ -151,11 +146,9 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 					"network is skipped unless the server sets `RUSTRAK_ALERTS_ALLOW_PRIVATE_NETWORKS`. Setting or " +
 					"changing it needs the `client-keys:read` permission; without it Rustrak does not return it, and " +
 					"the provider keeps the configured value.",
-				Optional:  true,
-				Sensitive: true,
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(sentryDSN, "must be a Sentry DSN, like https://<key>@sentry.io/<project_id>"),
-				},
+				Optional:   true,
+				Sensitive:  true,
+				Validators: []validator.String{sentryDSNValidator{}, common.TrimmedValidator()},
 			},
 			"forward_enabled": schema.BoolAttribute{
 				MarkdownDescription: "Whether events go on to `forward_dsn`. Defaults to `true`; changing it needs the " +

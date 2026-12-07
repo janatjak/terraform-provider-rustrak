@@ -112,11 +112,18 @@ func checkFromPlan(plan resourceModel) (rustrakapi.UptimeConfigInput, diag.Diagn
 	}, diags
 }
 
-// assertionFromPlan is the planned assertion, or an explicit null.
+// assertionFromPlan is the planned assertion, or an explicit null. It is
+// validated again here: an assertion built from values unknown at plan time
+// skipped the validator, and Rustrak would ignore a misspelt key.
 func assertionFromPlan(value assertionValue) (nullable.Nullable[rustrakapi.Assertion], diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	if value.IsNull() {
+		return nullable.NewNullNullable[rustrakapi.Assertion](), diags
+	}
+
+	if err := validateAssertion(value.ValueString()); err != nil {
+		diags.AddAttributeError(path.Root("assertion"), "Invalid uptime assertion", err.Error())
 		return nullable.NewNullNullable[rustrakapi.Assertion](), diags
 	}
 
