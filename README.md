@@ -13,6 +13,7 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 | `rustrak_alert_rule` | | When a project notifies which channels |
 | `rustrak_monitor` | | Cron monitors |
 | `rustrak_uptime_monitor` | | Uptime monitors: a URL checked on an interval, with write-only request headers |
+| `rustrak_metric_monitor` | | Metric monitors: an application metric read over a window against a threshold |
 | `rustrak_retention` | | Retention windows and the cleanup schedule |
 | `rustrak_role` | `rustrak_role` | Roles: named sets of permissions |
 | `rustrak_project_member` | | The roles a person holds on a project |
