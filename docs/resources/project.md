@@ -40,6 +40,8 @@ output "api_dsn" {
 
 - `deletion_protection` (Boolean) Refuse to delete the project. Deleting a project deletes all its data, so this defaults to `true`: set it to `false` and apply before destroying the project.
 - `disabled_products` (Set of String) Products the project stops storing: `agents`, `crons`, `feedback`, `logs`, `metrics`, `performance` or `releases`. Data already stored is kept. Defaults to none.
+- `forward_dsn` (String, Sensitive) Sentry DSN the project sends every event it receives on to, as it arrived, so Rustrak can run beside Sentry. Best effort: failures are only logged, and a Sentry on a private network is skipped unless the server sets `RUSTRAK_ALERTS_ALLOW_PRIVATE_NETWORKS`. Setting or changing it needs the `client-keys:read` permission; without it Rustrak does not return it, and the provider keeps the configured value.
+- `forward_enabled` (Boolean) Whether events go on to `forward_dsn`. Defaults to `true`; changing it needs the `client-keys:read` permission.
 - `platform` (String) Platform of the project, such as `python-django` or `javascript-nextjs`. When not set, Rustrak assigns one from the first event the project receives. Can be changed later, but not cleared.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts, like `rate_limit_per_minute`.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts. It can only tighten the instance-wide limit, never raise it. Not set means no project limit.

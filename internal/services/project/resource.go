@@ -38,6 +38,11 @@ var (
 // permanent diff.
 var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
+// sentryDSN matches what Rustrak accepts as a DSN to forward to
+// (ingest/forward.rs): http or https, a key, a host and a numeric project
+// ID as the last path segment.
+var sentryDSN = regexp.MustCompile(`^https?://[^\s:@/]+(:[^\s@/]*)?@[^\s/@]+(/[^\s]*)?/[0-9]+/?$`)
+
 // disableableProducts are the products a project can stop storing; issues
 // cannot be disabled.
 var disableableProducts = []string{"agents", "crons", "feedback", "logs", "metrics", "performance", "releases"}
@@ -140,6 +145,25 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed: true,
 				Default:  booldefault.StaticBool(true),
 			},
+			"forward_dsn": schema.StringAttribute{
+				MarkdownDescription: "Sentry DSN the project sends every event it receives on to, as it arrived, so " +
+					"Rustrak can run beside Sentry. Best effort: failures are only logged, and a Sentry on a private " +
+					"network is skipped unless the server sets `RUSTRAK_ALERTS_ALLOW_PRIVATE_NETWORKS`. Setting or " +
+					"changing it needs the `client-keys:read` permission; without it Rustrak does not return it, and " +
+					"the provider keeps the configured value.",
+				Optional:  true,
+				Sensitive: true,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(sentryDSN, "must be a Sentry DSN, like https://<key>@sentry.io/<project_id>"),
+				},
+			},
+			"forward_enabled": schema.BoolAttribute{
+				MarkdownDescription: "Whether events go on to `forward_dsn`. Defaults to `true`; changing it needs the " +
+					"`client-keys:read` permission.",
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
+			},
 			"dsn": schema.StringAttribute{
 				MarkdownDescription: "DSN to configure SDKs with. Null when the token lacks the `client-keys:read` permission.",
 				Computed:            true,
@@ -177,6 +201,10 @@ func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
+	if addForwarding(&settings, plan, newProjectForwarding) {
+		needsSettings = true
+	}
+
 	project, err := r.client.CreateProject(ctx, createRequest(plan))
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create "+errorSummary, describe(err))
@@ -196,6 +224,7 @@ func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 
 	resp.Diagnostics.Append(plan.readFrom(ctx, project)...)
+	plan.readForwarding(project)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity(plan.ID))...)
 }
@@ -243,6 +272,7 @@ func (r *projectResource) Read(ctx context.Context, req resource.ReadRequest, re
 	}
 
 	resp.Diagnostics.Append(state.readFrom(ctx, project)...)
+	state.readForwarding(project)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity(state.ID))...)
 }
@@ -257,12 +287,17 @@ func (r *projectResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
+	var state resourceModel
+	if !common.Append(&resp.Diagnostics, req.State.Get(ctx, &state)) {
+		return
+	}
+
 	id, ok := common.StateID(plan.ID, &resp.Diagnostics)
 	if !ok {
 		return
 	}
 
-	body, diags := updateRequest(ctx, plan)
+	body, diags := updateRequest(ctx, plan, state)
 	if !common.Append(&resp.Diagnostics, diags) {
 		return
 	}
@@ -274,6 +309,7 @@ func (r *projectResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 
 	resp.Diagnostics.Append(plan.readFrom(ctx, project)...)
+	plan.readForwarding(project)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, identity(plan.ID))...)
 }

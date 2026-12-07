@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
 const address = "rustrak_project.test"
@@ -151,6 +152,91 @@ resource "rustrak_project" "test" {
 	))
 }
 
+// Rustrak takes the Sentry forwarding settings only on update, so creating a
+// project with them needs the follow-up request; removing them stops
+// forwarding and switches it back on for a later DSN.
+func TestAccProjectResource_forwarding(t *testing.T) {
+	name := acctest.RandomName()
+	config := func(forwarding string) string {
+		return fmt.Sprintf(`
+resource "rustrak_project" "test" {
+  name                = %q
+  deletion_protection = false
+  %s
+}
+`, name, forwarding)
+	}
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: config(`
+  forward_dsn     = "https://abc123@sentry.example.com/42"
+  forward_enabled = false`),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("forward_dsn", knownvalue.StringExact("https://abc123@sentry.example.com/42")),
+				expectAttribute("forward_enabled", knownvalue.Bool(false)),
+			},
+		},
+		resource.TestStep{
+			Config: config(""),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("forward_dsn", knownvalue.Null()),
+				expectAttribute("forward_enabled", knownvalue.Bool(true)),
+			},
+		},
+		resource.TestStep{
+			ResourceName:            address,
+			ImportState:             true,
+			ImportStateVerify:       true,
+			ImportStateVerifyIgnore: []string{"deletion_protection"},
+		},
+	))
+}
+
+// A token without client-keys:read may still manage a project that does not
+// forward: no request may name the forwarding settings, or Rustrak answers
+// 403.
+func TestAccProjectResource_withoutClientKeys(t *testing.T) {
+	name := acctest.RandomName()
+	restricted := acctest.RestrictedToken(t, []rustrakapi.Permission{
+		{Resource: rustrakapi.ResourceProjects, Action: rustrakapi.ActionCreate},
+		{Resource: rustrakapi.ResourceProject, Action: rustrakapi.ActionUpdate},
+		{Resource: rustrakapi.ResourceProject, Action: rustrakapi.ActionDelete},
+	}, nil)
+	config := func(projectName string) string {
+		return fmt.Sprintf(`
+provider "rustrak" {
+  token = %q
+}
+
+resource "rustrak_project" "test" {
+  name                  = %q
+  rate_limit_per_minute = 100
+  deletion_protection   = false
+}
+`, restricted, projectName)
+	}
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: config(name),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("dsn", knownvalue.Null()),
+				expectAttribute("forward_enabled", knownvalue.Bool(true)),
+			},
+		},
+		resource.TestStep{
+			Config: config(name + "-renamed"),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("name", knownvalue.StringExact(name+"-renamed")),
+			},
+		},
+	))
+}
+
 func TestAccProjectResource_deletionProtection(t *testing.T) {
 	name := acctest.RandomName()
 	protected := fmt.Sprintf(`
@@ -263,6 +349,10 @@ func TestAccProjectResource_validation(t *testing.T) {
 		"zero rate limit": {
 			body:  `name = "valid"` + "\n" + `rate_limit_per_hour = 0`,
 			error: "must be at least 1",
+		},
+		"forward dsn without a project id": {
+			body:  `name = "valid"` + "\n" + `forward_dsn = "https://key@sentry.example.com/"`,
+			error: "must be a Sentry DSN",
 		},
 	}
 

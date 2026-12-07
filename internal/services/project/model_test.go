@@ -22,6 +22,8 @@ func planWith(settings func(*resourceModel)) resourceModel {
 			ResolveAge:         types.Int64Null(),
 			DisabledProducts:   types.SetValueMust(types.StringType, []attr.Value{}),
 		},
+		ForwardDSN:         types.StringNull(),
+		ForwardEnabled:     types.BoolValue(true),
 		DeletionProtection: types.BoolValue(true),
 	}
 
@@ -98,7 +100,7 @@ func TestUpdateRequestLeavesOutUnsetSlugAndPlatform(t *testing.T) {
 		p.DisabledProducts = types.SetValueMust(types.StringType, []attr.Value{types.StringValue("logs")})
 	})
 
-	body, diags := updateRequest(context.Background(), plan)
+	body, diags := updateRequest(context.Background(), plan, planWith(nil))
 	if diags.HasError() {
 		t.Fatal(diags)
 	}
@@ -109,5 +111,62 @@ func TestUpdateRequestLeavesOutUnsetSlugAndPlatform(t *testing.T) {
 
 	if got != want {
 		t.Errorf("updateRequest() = %s, want %s", got, want)
+	}
+}
+
+// Rustrak refuses a request that names the forwarding settings without
+// client-keys:read, even as null, so they are sent only when they change.
+func TestUpdateRequestSendsForwardingOnlyWhenItChanges(t *testing.T) {
+	t.Parallel()
+
+	const dsn = "https://key@sentry.example.com/42"
+
+	forwarding := func(dsn types.String, enabled bool) resourceModel {
+		return planWith(func(p *resourceModel) {
+			p.ForwardDSN = dsn
+			p.ForwardEnabled = types.BoolValue(enabled)
+		})
+	}
+
+	testCases := []struct {
+		name        string
+		plan, state resourceModel
+		want        string
+	}{
+		{
+			name:  "unchanged",
+			plan:  forwarding(types.StringValue(dsn), true),
+			state: forwarding(types.StringValue(dsn), true),
+			want:  `{"disabled_products":[],"name":"API","rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null}`,
+		},
+		{
+			name:  "set",
+			plan:  forwarding(types.StringValue(dsn), true),
+			state: forwarding(types.StringNull(), true),
+			want: `{"disabled_products":[],"forward_dsn":"` + dsn + `","name":"API","rate_limit_per_hour":null,` +
+				`"rate_limit_per_minute":null,"resolve_age":null}`,
+		},
+		{
+			name:  "removed and switched off",
+			plan:  forwarding(types.StringNull(), false),
+			state: forwarding(types.StringValue(dsn), true),
+			want: `{"disabled_products":[],"forward_dsn":null,"forward_enabled":false,"name":"API",` +
+				`"rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null}`,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			body, diags := updateRequest(context.Background(), tc.plan, tc.state)
+			if diags.HasError() {
+				t.Fatal(diags)
+			}
+
+			if got := toJSON(t, body); got != tc.want {
+				t.Errorf("updateRequest() =\n%s\nwant\n%s", got, tc.want)
+			}
+		})
 	}
 }
