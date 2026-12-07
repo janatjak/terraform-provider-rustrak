@@ -49,13 +49,9 @@ func expectAttribute(attribute string, value knownvalue.Check) statecheck.StateC
 	return statecheck.ExpectKnownValue(address, tfjsonpath.New(attribute), value)
 }
 
-func TestAccAlertRuleResource(t *testing.T) {
-	name := acctest.RandomName()
-
-	resource.ParallelTest(t, acctest.TestCase(t,
-		// A rule with filters and every kind of routing.
-		resource.TestStep{
-			Config: fixtures(name) + `
+// ruleWithFilters is a rule with every filter and every kind of routing.
+func ruleWithFilters(name, issueType string) string {
+	return fixtures(name) + fmt.Sprintf(`
 resource "rustrak_alert_rule" "test" {
   project_id       = rustrak_project.test.id
   name             = "New errors"
@@ -64,6 +60,7 @@ resource "rustrak_alert_rule" "test" {
   environments     = ["production", "staging"]
   min_events       = 3
   cooldown_minutes = 30
+  issue_type       = %s
 
   channels = [
     {
@@ -80,15 +77,41 @@ resource "rustrak_alert_rule" "test" {
     },
   ]
 }
-`,
+`, issueType)
+}
+
+func TestAccAlertRuleResource(t *testing.T) {
+	name := acctest.RandomName()
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		// A rule with filters and every kind of routing.
+		resource.TestStep{
+			Config: ruleWithFilters(name, `{ value = "error" }`),
 			ConfigStateChecks: []statecheck.StateCheck{
 				expectAttribute("enabled", knownvalue.Bool(true)),
 				expectAttribute("min_level", knownvalue.StringExact("error")),
 				expectAttribute("min_events", knownvalue.Int64Exact(3)),
 				expectAttribute("environments", knownvalue.SetSizeExact(2)),
 				expectAttribute("channels", knownvalue.SetSizeExact(3)),
+				expectAttribute("issue_type", knownvalue.ObjectExact(map[string]knownvalue.Check{
+					"value":   knownvalue.StringExact("error"),
+					"include": knownvalue.Bool(true),
+				})),
 				statecheck.ExpectIdentityValueMatchesState(address, tfjsonpath.New("id")),
 				statecheck.ExpectIdentityValueMatchesState(address, tfjsonpath.New("project_id")),
+			},
+		},
+		// Every type but uptime issues.
+		resource.TestStep{
+			Config: ruleWithFilters(name, `{ value = "uptime_domain_failure", include = false }`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("issue_type", knownvalue.ObjectExact(map[string]knownvalue.Check{
+					"value":   knownvalue.StringExact("uptime_domain_failure"),
+					"include": knownvalue.Bool(false),
+				})),
 			},
 		},
 		// Clearing the filters and most channels, and disabling the rule, is
@@ -114,6 +137,7 @@ resource "rustrak_alert_rule" "test" {
 				expectAttribute("enabled", knownvalue.Bool(false)),
 				expectAttribute("min_level", knownvalue.Null()),
 				expectAttribute("min_events", knownvalue.Null()),
+				expectAttribute("issue_type", knownvalue.Null()),
 				expectAttribute("environments", knownvalue.SetSizeExact(0)),
 				expectAttribute("cooldown_minutes", knownvalue.Int64Exact(0)),
 				expectAttribute("channels", knownvalue.SetSizeExact(1)),

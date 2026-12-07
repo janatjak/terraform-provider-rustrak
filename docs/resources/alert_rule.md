@@ -60,6 +60,7 @@ resource "rustrak_alert_rule" "api_regressions" {
 - `cooldown_minutes` (Number) After firing for an issue, stay quiet for the same issue this many minutes. Defaults to `0`.
 - `enabled` (Boolean) Whether the rule fires. Defaults to `true`.
 - `environments` (Set of String) Only events from these environments fire. Empty (the default) means every environment.
+- `issue_type` (Attributes) Fire only for issues of one type, or for every type but one. Not set fires for every type. (see [below for nested schema](#nestedatt--issue_type))
 - `min_events` (Number) For `new_issue` rules: fire on the event that brings a new issue to this count instead of on its first event.
 - `min_level` (String) Quietest event level that still fires: `debug`, `info`, `warning`, `error` or `fatal`. Not set means every level.
 
@@ -105,6 +106,19 @@ Optional:
 
 - `extra_headers` (Map of String, Sensitive) Headers added to the channel's own. Rustrak returns them as they are, so they are kept in state, marked sensitive.
 - `url` (String) URL to call instead of the channel's.
+
+
+
+<a id="nestedatt--issue_type"></a>
+### Nested Schema for `issue_type`
+
+Required:
+
+- `value` (String) Issue type: `error` or `uptime_domain_failure` (an uptime monitor that stopped answering).
+
+Optional:
+
+- `include` (Boolean) `true` (the default) fires only for this type; `false` fires for every other type.
 
 ## Import
 
