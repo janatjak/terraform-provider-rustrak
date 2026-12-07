@@ -37,7 +37,7 @@ resource "rustrak_alert_rule" "api_errors" {
   ]
 }
 
-resource "rustrak_monitor" "nightly_backup" {
+resource "rustrak_cron_monitor" "nightly_backup" {
   project_id = rustrak_project.api.id
   name       = "Nightly backup"
   crontab    = "0 3 * * *"

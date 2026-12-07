@@ -1,5 +1,5 @@
 # A nightly job that checks in as "nightly-backup".
-resource "rustrak_monitor" "nightly_backup" {
+resource "rustrak_cron_monitor" "nightly_backup" {
   project_id          = rustrak_project.api.id
   name                = "Nightly backup"
   crontab             = "0 3 * * *"
@@ -8,7 +8,7 @@ resource "rustrak_monitor" "nightly_backup" {
 }
 
 # A job that runs every 15 minutes; open an issue after two misses in a row.
-resource "rustrak_monitor" "sync" {
+resource "rustrak_cron_monitor" "sync" {
   project_id              = rustrak_project.api.id
   name                    = "Catalogue sync"
   slug                    = "catalogue-sync"

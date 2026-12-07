@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-package monitor
+package cronmonitor
 
 import (
 	"context"
@@ -63,7 +63,7 @@ const (
 // errorSummary names the object in diagnostic summaries.
 const errorSummary = "Rustrak cron monitor"
 
-// NewResource returns the rustrak_monitor resource.
+// NewResource returns the rustrak_cron_monitor resource.
 func NewResource() resource.Resource {
 	return &monitorResource{}
 }
@@ -73,7 +73,7 @@ type monitorResource struct {
 }
 
 func (r *monitorResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_monitor"
+	resp.TypeName = req.ProviderTypeName + "_cron_monitor"
 }
 
 func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {

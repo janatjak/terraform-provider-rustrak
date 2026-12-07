@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-package monitor_test
+package cronmonitor_test
 
 import (
 	"context"
@@ -19,7 +19,7 @@ import (
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
 )
 
-const address = "rustrak_monitor.test"
+const address = "rustrak_cron_monitor.test"
 
 func projectConfig(name string) string {
 	return fmt.Sprintf(`
@@ -32,7 +32,7 @@ resource "rustrak_project" "test" {
 
 func monitorConfig(name, body string) string {
 	return projectConfig(name) + fmt.Sprintf(`
-resource "rustrak_monitor" "test" {
+resource "rustrak_cron_monitor" "test" {
   project_id = rustrak_project.test.id
   %s
 }
@@ -186,20 +186,20 @@ func TestAccMonitorResource_slugConflict(t *testing.T) {
 	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
 			Config: projectConfig(acctest.RandomName()) + `
-resource "rustrak_monitor" "first" {
+resource "rustrak_cron_monitor" "first" {
   project_id = rustrak_project.test.id
   name       = "Nightly backup"
   slug       = "nightly-backup"
   crontab    = "@daily"
 }
 
-resource "rustrak_monitor" "test" {
+resource "rustrak_cron_monitor" "test" {
   project_id = rustrak_project.test.id
   name       = "Nightly backup again"
   slug       = "nightly-backup"
   crontab    = "@daily"
 
-  depends_on = [rustrak_monitor.first]
+  depends_on = [rustrak_cron_monitor.first]
 }
 `,
 			ExpectError: acctest.ErrorPattern("to manage that monitor, import it"),
@@ -269,7 +269,7 @@ func TestAccMonitorResource_validation(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			resource.ParallelTest(t, acctest.TestCase(t,
 				resource.TestStep{
-					Config:      fmt.Sprintf("resource \"rustrak_monitor\" \"test\" {\n  project_id = 1\n  %s\n}\n", tc.body),
+					Config:      fmt.Sprintf("resource \"rustrak_cron_monitor\" \"test\" {\n  project_id = 1\n  %s\n}\n", tc.body),
 					PlanOnly:    true,
 					ExpectError: acctest.ErrorPattern(tc.error),
 				},

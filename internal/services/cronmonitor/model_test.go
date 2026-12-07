@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-package monitor
+package cronmonitor
 
 import (
 	"encoding/json"

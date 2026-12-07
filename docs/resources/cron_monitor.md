@@ -1,12 +1,12 @@
 ---
-page_title: "rustrak_monitor Resource - Rustrak"
+page_title: "rustrak_cron_monitor Resource - Rustrak"
 subcategory: ""
 description: |-
   A cron monitor that scheduled jobs check in to, through a Sentry SDK or /api/<project_id>/cron/<slug>/. Missed, failed and timed-out runs open an issue, which alert rules then pick up.
   A check-in that carries monitor_config (a Sentry SDK sends one when the job's code gives it a monitor config) creates the monitor if it does not exist, and otherwise overwrites the settings it names: the schedule (crontab or interval), timezone, checkin_margin_minutes, max_runtime_minutes, failure_issue_threshold and recovery_threshold. Configure a monitor either here or in the job's code, not both, or each undoes the other's changes. A monitor that a check-in created can be imported.
 ---
 
-# rustrak_monitor (Resource)
+# rustrak_cron_monitor (Resource)
 
 A cron monitor that scheduled jobs check in to, through a Sentry SDK or `/api/<project_id>/cron/<slug>/`. Missed, failed and timed-out runs open an issue, which alert rules then pick up.
 
@@ -16,7 +16,7 @@ A check-in that carries `monitor_config` (a Sentry SDK sends one when the job's 
 
 ```terraform
 # A nightly job that checks in as "nightly-backup".
-resource "rustrak_monitor" "nightly_backup" {
+resource "rustrak_cron_monitor" "nightly_backup" {
   project_id          = rustrak_project.api.id
   name                = "Nightly backup"
   crontab             = "0 3 * * *"
@@ -25,7 +25,7 @@ resource "rustrak_monitor" "nightly_backup" {
 }
 
 # A job that runs every 15 minutes; open an issue after two misses in a row.
-resource "rustrak_monitor" "sync" {
+resource "rustrak_cron_monitor" "sync" {
   project_id              = rustrak_project.api.id
   name                    = "Catalogue sync"
   slug                    = "catalogue-sync"
@@ -72,7 +72,7 @@ With OpenTofu 1.12 or Terraform 1.12 and later, an [`import` block](https://open
 
 ```terraform
 import {
-  to = rustrak_monitor.nightly_backup
+  to = rustrak_cron_monitor.nightly_backup
   identity = {
     project_id = 42
     slug       = "nightly-backup"
@@ -92,7 +92,7 @@ An `import` block can also use the import ID:
 
 ```terraform
 import {
-  to = rustrak_monitor.nightly_backup
+  to = rustrak_cron_monitor.nightly_backup
   id = "42/nightly-backup"
 }
 ```
@@ -101,5 +101,5 @@ Or import from the command line with `tofu import` (or `terraform import`):
 
 ```shell
 # Import a monitor as "<project_id>/<slug>".
-tofu import rustrak_monitor.nightly_backup 42/nightly-backup
+tofu import rustrak_cron_monitor.nightly_backup 42/nightly-backup
 ```
