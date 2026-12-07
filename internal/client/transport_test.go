@@ -129,6 +129,10 @@ func TestRetryTransportHonoursRetryAfter(t *testing.T) {
 	}
 }
 
+// A cancelled context stops the wait before the next attempt. Cancelling can
+// also land after the first answer arrived but before the transport chose to
+// retry; the transport then returns that answer. Either way it stops at once
+// and makes no second attempt.
 func TestRetryTransportStopsOnCancel(t *testing.T) {
 	t.Parallel()
 
@@ -144,29 +148,43 @@ func TestRetryTransportStopsOnCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, srv.URL, nil)
 
-	done := make(chan error, 1)
+	type result struct {
+		status int
+		err    error
+	}
+
+	done := make(chan result, 1)
 
 	go func() {
 		resp, err := client.Do(req)
-		if resp != nil {
-			_ = resp.Body.Close()
+		if resp == nil {
+			done <- result{err: err}
+			return
 		}
 
-		done <- err
+		_ = resp.Body.Close()
+		done <- result{status: resp.StatusCode, err: err}
 	}()
 
 	for calls.Load() == 0 {
 		time.Sleep(time.Millisecond)
 	}
 
+	// Give the transport time to reach its wait, so the test usually covers
+	// cancelling it.
+	time.Sleep(50 * time.Millisecond)
 	cancel()
 
 	select {
-	case err := <-done:
-		if err == nil {
-			t.Fatal("expected an error after cancelling")
+	case got := <-done:
+		if got.err == nil && got.status != http.StatusServiceUnavailable {
+			t.Fatalf("got status %d and no error, want an error or the first answer", got.status)
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("request did not stop after the context was cancelled")
+	}
+
+	if n := calls.Load(); n != 1 {
+		t.Errorf("made %d attempts, want 1", n)
 	}
 }
