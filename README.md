@@ -46,7 +46,7 @@ provider "rustrak" {
 data "rustrak_server" "this" {}
 ```
 
-The documentation for every resource and data source lives in [`docs/`](docs/) and on the OpenTofu and Terraform registries.
+The documentation for every resource and data source lives in [`docs/`](docs/) and on the [OpenTofu Registry](https://search.opentofu.org/provider/janatjak/rustrak/latest) and the [Terraform Registry](https://registry.terraform.io/providers/janatjak/rustrak/latest/docs).
 
 ## Development
 
