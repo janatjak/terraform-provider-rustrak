@@ -157,21 +157,55 @@ func (c *Client) GetTeamMember(ctx context.Context, id int32) (*rustrakapi.TeamM
 	return nil, notFound("/api/team", fmt.Sprintf("no user with id %d", id))
 }
 
-// FindTeamMemberByEmail returns the user with email, compared without
-// regard to case, or an *APIError with status 404.
+// FindTeamMemberByEmail returns the user an email address names, or an
+// *APIError with status 404. See memberByEmail for how addresses compare.
 func (c *Client) FindTeamMemberByEmail(ctx context.Context, email string) (*rustrakapi.TeamMemberResponse, error) {
 	members, err := c.ListTeamMembers(ctx)
 	if err != nil {
 		return nil, err
 	}
 
+	return memberByEmail(members, email)
+}
+
+// memberByEmail picks the user an email address names. Rustrak lower-cases
+// the ASCII letters of an address before storing it, and accounts stored
+// before it did may still hold capitals, so addresses compare without
+// regard to the case of ASCII letters only: with SQLite, Rustrak keeps
+// "Žofie@…" and "žofie@…" as two accounts. Several accounts that differ only
+// in ASCII case are ambiguous even when one is spelled exactly so: Rustrak's
+// SSO sign-in picks among them by the spelling the identity provider sends,
+// which nobody here knows.
+func memberByEmail(members []rustrakapi.TeamMemberResponse, email string) (*rustrakapi.TeamMemberResponse, error) {
+	var matches []*rustrakapi.TeamMemberResponse
+
 	for i := range members {
-		if strings.EqualFold(members[i].Email, email) {
-			return &members[i], nil
+		if LowerASCII(members[i].Email) == LowerASCII(email) {
+			matches = append(matches, &members[i])
 		}
 	}
 
-	return nil, notFound("/api/team", fmt.Sprintf("no user with email %q", email))
+	switch len(matches) {
+	case 0:
+		return nil, notFound("/api/team", fmt.Sprintf("no user with email %q", email))
+	case 1:
+		return matches[0], nil
+	default:
+		return nil, fmt.Errorf("%d users have the email address %q in letter cases that differ: tell them apart "+
+			"by their numeric IDs", len(matches), email)
+	}
+}
+
+// LowerASCII lower-cases the ASCII letters of text, as Rustrak's
+// User::normalize_email does, and leaves every other character alone.
+func LowerASCII(text string) string {
+	return strings.Map(func(char rune) rune {
+		if 'A' <= char && char <= 'Z' {
+			return char + ('a' - 'A')
+		}
+
+		return char
+	}, text)
 }
 
 // ListTeamMembers returns every user of the instance.

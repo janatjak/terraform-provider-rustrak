@@ -23,7 +23,7 @@ data "rustrak_team_member" "jane" {
 
 ### Required
 
-- `email` (String) Email address of the user, compared without regard to case.
+- `email` (String) Email address of the user, compared without regard to the case of ASCII letters, as Rustrak compares addresses. Several accounts differing only so are refused as ambiguous.
 
 ### Read-Only
 

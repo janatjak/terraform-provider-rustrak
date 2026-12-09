@@ -57,13 +57,15 @@ resource "rustrak_team_member" "this" {
 }
 
 # People who signed in before their accounts were managed here already have
-# one: take it over instead of creating it again.
+# one: take it over instead of creating it again. Accounts from older Rustrak
+# versions may spell an address with capitals, so the comparison ignores case,
+# and the import ID is the address as the map spells it.
 data "rustrak_team_members" "all" {}
 
 import {
   for_each = toset([
-    for member in data.rustrak_team_members.all.members : lower(member.email)
-    if contains(keys(local.people), lower(member.email))
+    for email in keys(local.people) : email
+    if contains([for member in data.rustrak_team_members.all.members : lower(member.email)], lower(email))
   ])
 
   to = rustrak_team_member.this[each.key]

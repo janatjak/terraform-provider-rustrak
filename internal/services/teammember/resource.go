@@ -65,10 +65,14 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "The account of someone who signs in through single sign-on, created before their " +
 			"first sign-in, so `rustrak_project_member` can give them roles right away. Their first SSO sign-in " +
-			"with this verified email links the account to their identity, whatever `OIDC_LINK_EXISTING_ACCOUNTS` " +
-			"says. The account has no password, so SSO is its only way in. Rustrak creates such accounts only " +
-			"when SSO is configured.\n\n" +
+			"with this email links the account to their identity, whatever `OIDC_LINK_EXISTING_ACCOUNTS` says, " +
+			"but only when the identity provider says the email is verified (`email_verified: true`): with a " +
+			"provider that leaves the claim out, nobody gets in, whatever `OIDC_REQUIRE_EMAIL_VERIFIED` says. " +
+			"The account has no password, so SSO is its only way in. Rustrak creates such accounts only when " +
+			"SSO is configured.\n\n" +
 			"Destroying the resource deletes the account, and with it the API tokens the person created. " +
+			"Rustrak treats the instance's first account (the lowest ID) as its primary account, which can " +
+			"never be deleted: on an instance without users, that is the first account created here. " +
 			"The token needs `users:create`, `users:read`, `users:update` to change the role and `users:delete` " +
 			"to destroy. An account that already exists, for example one created at a first sign-in, is " +
 			"imported instead (by its ID or email).",
@@ -80,9 +84,13 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			},
 			"email": schema.StringAttribute{
 				MarkdownDescription: "Email address the identity provider signs them in with, in lower case as " +
-					"Rustrak stores it. Changing it creates a new account.",
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+					"Rustrak stores it. Changing it replaces the account: the old one is deleted, with the API " +
+					"tokens the person created. `lifecycle { prevent_destroy = true }` guards against that.",
+				Required: true,
+				PlanModifiers: []planmodifier.String{
+					caseOnlyChange(),
+					stringplanmodifier.RequiresReplace(),
+				},
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(emailAddress, "must be an email address"),
 					stringvalidator.RegexMatches(lowerCase, "must be in lower case, as Rustrak stores addresses"),
@@ -94,7 +102,9 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			"role": schema.StringAttribute{
 				MarkdownDescription: "Instance role: `member` (the default) holds what roles give; `admin` holds " +
 					"everything and needs a token with every permission on the whole instance. An imported account " +
-					"gets this role too, so leaving it out demotes an imported owner. With `OIDC_ADMIN_GROUPS` " +
+					"gets this role too, so leaving it out demotes an imported owner, the account of the " +
+					"provider's own token included, which then loses its rights midway through the apply. " +
+					"With `OIDC_ADMIN_GROUPS` " +
 					"set, Rustrak sets the role from the person's groups at every sign-in, so leave it to the " +
 					"groups or to this attribute, not both.",
 				Optional: true,
@@ -111,9 +121,10 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Computed:            true,
 			},
 			"primary": schema.BoolAttribute{
-				MarkdownDescription: "Whether the user is the instance's first owner, which cannot be deleted.",
-				Computed:            true,
-				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+				MarkdownDescription: "Whether this is the instance's first account (the lowest ID), which cannot " +
+					"be deleted and stays an owner.",
+				Computed:      true,
+				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"two_factor_enabled": schema.BoolAttribute{
 				MarkdownDescription: "Whether the user signs in with a code from an authenticator app.",
@@ -236,46 +247,51 @@ func (r *memberResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	}
 }
 
-// ImportState accepts the numeric user ID, as the import ID or through the
-// resource identity, or the user's email address.
+// ImportState accepts the numeric user ID or the user's email address as
+// the import ID, or the user ID through the resource identity.
 func (r *memberResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	if strings.Contains(req.ID, "@") {
-		r.importByEmail(ctx, req.ID, resp)
-		return
+	importID := strings.TrimSpace(req.ID)
+
+	switch {
+	case importID == "" && req.Identity != nil:
+		common.ImportByID(ctx, "a user", req, resp)
+	case strings.Contains(importID, "@"):
+		r.importByEmail(ctx, importID, resp)
+	default:
+		importByNumericID(ctx, importID, resp)
 	}
-
-	if req.ID != "" {
-		if _, err := common.ParseID32(req.ID); err != nil {
-			message := "Import a user by its numeric ID or its email address: " + err.Error()
-			resp.Diagnostics.AddError("Invalid import ID", message)
-
-			return
-		}
-	}
-
-	common.ImportByID(ctx, "a user", req, resp)
 }
 
-// importByEmail imports the account email names, picked as Rustrak's SSO
-// sign-in picks it (accountFor).
+// importByEmail imports the account email names (client.memberByEmail).
 func (r *memberResource) importByEmail(ctx context.Context, email string, resp *resource.ImportStateResponse) {
 	if !common.RequireClient(r.client, &resp.Diagnostics) {
 		return
 	}
 
-	members, err := r.client.ListTeamMembers(ctx)
+	found, err := r.client.FindTeamMemberByEmail(ctx, email)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to import "+errorSummary, err.Error())
 		return
 	}
 
-	found, err := accountFor(members, email)
+	setImported(ctx, types.Int64Value(int64(found.Id)), resp)
+}
+
+// importByNumericID imports the account with the user ID importID.
+func importByNumericID(ctx context.Context, importID string, resp *resource.ImportStateResponse) {
+	id, err := common.ParseID32(importID)
 	if err != nil {
-		resp.Diagnostics.AddError("Unable to import "+errorSummary, err.Error())
+		resp.Diagnostics.AddError("Invalid import ID",
+			"Import a user by its numeric ID or its email address: "+err.Error())
+
 		return
 	}
 
-	id := types.Int64Value(int64(found.Id))
+	setImported(ctx, types.Int64Value(int64(id)), resp)
+}
+
+// setImported stores the ID of an imported user; Read fills in the rest.
+func setImported(ctx context.Context, id types.Int64, resp *resource.ImportStateResponse) {
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), id)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, common.IDIdentity{ID: id})...)
 }
