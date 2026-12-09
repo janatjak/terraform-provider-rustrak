@@ -13,13 +13,14 @@ For people who sign in to Rustrak through your identity provider (OpenID Connect
 
 | Setting | Value | Why |
 | --- | --- | --- |
+| `CREATE_SUPERUSER` | the first owner | Rustrak treats the first account as primary: it can never be deleted and stays an owner. Without this setting, the primary account would be whichever one the configuration happens to create first. |
 | `OIDC_AUTO_PROVISION` | `false`, the default | Only people who have an account can sign in, so the configuration decides who may. With `true`, anyone your identity provider lets through gets an account at their first sign-in, without a role. |
 | `OIDC_DISABLE_PASSWORD_LOGIN` | `true` | Single sign-on becomes the only way in. The first account, created by `CREATE_SUPERUSER`, keeps its password for when the identity provider is down. |
 | `OIDC_ALLOWED_DOMAINS` | your domains | Optional: refuses addresses of other domains. |
 | `OIDC_GROUP_ROLES` | not set | At every sign-in, Rustrak would remove the user's assignments of the roles it names, on every project, including those the configuration gives. |
 | `OIDC_ADMIN_GROUPS` | not set | At every sign-in, Rustrak would set the user's instance role from their groups, over the `role` the configuration gives. |
 
-Rustrak refuses an identity unless the provider says its email is verified (`email_verified`, required while `OIDC_REQUIRE_EMAIL_VERIFIED` keeps its default of `true`). The first sign-in with that verified email links the account to the provider's `sub` claim. Never change what the provider sends as `sub` afterwards: Rustrak then refuses the person, because their account belongs to the identity it was linked to.
+Rustrak links an account created ahead only when the identity provider says its email is verified (`email_verified: true` in the ID token), whatever `OIDC_REQUIRE_EMAIL_VERIFIED` says: check that your provider sends the claim, or nobody can sign in. The first sign-in with that verified email links the account to the provider's `sub` claim. Never change what the provider sends as `sub` afterwards: Rustrak then refuses the person, because their account belongs to the identity it was linked to.
 
 ## Accounts and roles from the configuration
 
@@ -37,4 +38,4 @@ Each person gets one `rustrak_project_member` per project, holding every role th
 - **Someone leaves a group:** the next apply takes the roles away. Rustrak works out what a session or an API token may do on every request, from the roles its user holds at that moment, so open sessions and the person's API tokens lose that access at once.
 - **Someone leaves:** remove them from the map. The apply deletes their account, and with it the API tokens they created. Disable them in the identity provider as well: that stops their sign-ins before the next apply.
 
-The provider's token can neither change its own user's roles nor delete its own account. Use the bootstrap token, or a token of an account that is not in the map. Only a token with every permission on the whole instance, such as the bootstrap token, can create an account with `role = "admin"`.
+The provider's token can neither change its own user's project roles nor delete its own account, and an apply that lowers its own instance role takes its rights away midway. Use the bootstrap token, or a token of an account that is not in the map. Only a token with every permission on the whole instance, such as the bootstrap token, can create an account with `role = "admin"`.

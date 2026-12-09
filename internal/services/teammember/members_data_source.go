@@ -50,8 +50,9 @@ func (d *membersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"email": schema.StringAttribute{
-							MarkdownDescription: "Email address, in lower case as Rustrak stores it.",
-							Computed:            true,
+							MarkdownDescription: "Email address as Rustrak stores it: ASCII letters in lower case, except " +
+								"in accounts from before Rustrak normalised addresses.",
+							Computed: true,
 						},
 						"id": schema.Int64Attribute{
 							MarkdownDescription: "Numeric user ID.",

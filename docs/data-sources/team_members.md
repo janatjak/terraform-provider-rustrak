@@ -34,7 +34,7 @@ locals {
 Read-Only:
 
 - `active` (Boolean) Whether the user can sign in.
-- `email` (String) Email address, in lower case as Rustrak stores it.
+- `email` (String) Email address as Rustrak stores it: ASCII letters in lower case, except in accounts from before Rustrak normalised addresses.
 - `id` (Number) Numeric user ID.
 - `primary` (Boolean) Whether the user is the instance's first owner.
 - `role` (String) Instance role: `admin` (holds everything) or `member` (holds what roles give).

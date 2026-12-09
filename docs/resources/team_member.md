@@ -2,15 +2,15 @@
 page_title: "rustrak_team_member Resource - Rustrak"
 subcategory: ""
 description: |-
-  The account of someone who signs in through single sign-on, created before their first sign-in, so rustrak_project_member can give them roles right away. Their first SSO sign-in with this verified email links the account to their identity, whatever OIDC_LINK_EXISTING_ACCOUNTS says. The account has no password, so SSO is its only way in. Rustrak creates such accounts only when SSO is configured.
-  Destroying the resource deletes the account, and with it the API tokens the person created. The token needs users:create, users:read, users:update to change the role and users:delete to destroy. An account that already exists, for example one created at a first sign-in, is imported instead (by its ID or email).
+  The account of someone who signs in through single sign-on, created before their first sign-in, so rustrak_project_member can give them roles right away. Their first SSO sign-in with this email links the account to their identity, whatever OIDC_LINK_EXISTING_ACCOUNTS says, but only when the identity provider says the email is verified (email_verified: true): with a provider that leaves the claim out, nobody gets in, whatever OIDC_REQUIRE_EMAIL_VERIFIED says. The account has no password, so SSO is its only way in. Rustrak creates such accounts only when SSO is configured.
+  Destroying the resource deletes the account, and with it the API tokens the person created. Rustrak treats the instance's first account (the lowest ID) as its primary account, which can never be deleted: on an instance without users, that is the first account created here. The token needs users:create, users:read, users:update to change the role and users:delete to destroy. An account that already exists, for example one created at a first sign-in, is imported instead (by its ID or email).
 ---
 
 # rustrak_team_member (Resource)
 
-The account of someone who signs in through single sign-on, created before their first sign-in, so `rustrak_project_member` can give them roles right away. Their first SSO sign-in with this verified email links the account to their identity, whatever `OIDC_LINK_EXISTING_ACCOUNTS` says. The account has no password, so SSO is its only way in. Rustrak creates such accounts only when SSO is configured.
+The account of someone who signs in through single sign-on, created before their first sign-in, so `rustrak_project_member` can give them roles right away. Their first SSO sign-in with this email links the account to their identity, whatever `OIDC_LINK_EXISTING_ACCOUNTS` says, but only when the identity provider says the email is verified (`email_verified: true`): with a provider that leaves the claim out, nobody gets in, whatever `OIDC_REQUIRE_EMAIL_VERIFIED` says. The account has no password, so SSO is its only way in. Rustrak creates such accounts only when SSO is configured.
 
-Destroying the resource deletes the account, and with it the API tokens the person created. The token needs `users:create`, `users:read`, `users:update` to change the role and `users:delete` to destroy. An account that already exists, for example one created at a first sign-in, is imported instead (by its ID or email).
+Destroying the resource deletes the account, and with it the API tokens the person created. Rustrak treats the instance's first account (the lowest ID) as its primary account, which can never be deleted: on an instance without users, that is the first account created here. The token needs `users:create`, `users:read`, `users:update` to change the role and `users:delete` to destroy. An account that already exists, for example one created at a first sign-in, is imported instead (by its ID or email).
 
 ## Example Usage
 
@@ -33,17 +33,17 @@ resource "rustrak_project_member" "ada_storefront" {
 
 ### Required
 
-- `email` (String) Email address the identity provider signs them in with, in lower case as Rustrak stores it. Changing it creates a new account.
+- `email` (String) Email address the identity provider signs them in with, in lower case as Rustrak stores it. Changing it replaces the account: the old one is deleted, with the API tokens the person created. `lifecycle { prevent_destroy = true }` guards against that.
 
 ### Optional
 
-- `role` (String) Instance role: `member` (the default) holds what roles give; `admin` holds everything and needs a token with every permission on the whole instance. An imported account gets this role too, so leaving it out demotes an imported owner. With `OIDC_ADMIN_GROUPS` set, Rustrak sets the role from the person's groups at every sign-in, so leave it to the groups or to this attribute, not both.
+- `role` (String) Instance role: `member` (the default) holds what roles give; `admin` holds everything and needs a token with every permission on the whole instance. An imported account gets this role too, so leaving it out demotes an imported owner, the account of the provider's own token included, which then loses its rights midway through the apply. With `OIDC_ADMIN_GROUPS` set, Rustrak sets the role from the person's groups at every sign-in, so leave it to the groups or to this attribute, not both.
 
 ### Read-Only
 
 - `active` (Boolean) Whether the user can sign in.
 - `id` (Number) Numeric user ID.
-- `primary` (Boolean) Whether the user is the instance's first owner, which cannot be deleted.
+- `primary` (Boolean) Whether this is the instance's first account (the lowest ID), which cannot be deleted and stays an owner.
 - `two_factor_enabled` (Boolean) Whether the user signs in with a code from an authenticator app.
 
 ## Import

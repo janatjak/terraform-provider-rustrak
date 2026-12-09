@@ -167,6 +167,31 @@ func TestAccTeamMemberResource_importedOwner(t *testing.T) {
 	resource.ParallelTest(t, testCase)
 }
 
+// Rustrak lower-cases only ASCII letters, so it stores "Ž…" as written. A
+// configuration that then spells it "ž…" is refused at plan time instead of
+// replacing, and so deleting, the account.
+func TestAccTeamMemberResource_caseOnlyChange(t *testing.T) {
+	local := strings.ToLower(acctest.RandomName()) + "@example.com"
+	email := "Ž" + local
+
+	testCase := acctest.TestCase(t,
+		resource.TestStep{
+			Config: memberConfig(email, ""),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("email", knownvalue.StringExact(email)),
+			},
+		},
+		resource.TestStep{
+			Config:      memberConfig("ž"+local, ""),
+			PlanOnly:    true,
+			ExpectError: acctest.ErrorPattern("Address differs only in letter case"),
+		},
+	)
+	testCase.CheckDestroy = expectDeleted(t, email)
+
+	resource.ParallelTest(t, testCase)
+}
+
 // An address that already has an account is imported, not created again.
 func TestAccTeamMemberResource_existingAccount(t *testing.T) {
 	user := acctest.CreateUser(t)
