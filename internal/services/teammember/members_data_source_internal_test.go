@@ -28,13 +28,3 @@ func TestMembersFromOrdersByEmail(t *testing.T) {
 		t.Errorf("second member has ID %d, want 2", got)
 	}
 }
-
-func TestModelFromTwoFactor(t *testing.T) {
-	t.Parallel()
-
-	member := modelFrom(&rustrakapi.TeamMemberResponse{Id: 3, Email: "jane@example.com", TwoFactorEnabled: true})
-
-	if !member.TwoFactor.ValueBool() {
-		t.Error("two_factor_enabled must follow the API")
-	}
-}

@@ -36,6 +36,10 @@ var (
 // errorSummary names the object in diagnostic summaries.
 const errorSummary = "Rustrak user"
 
+// ssoNotConfiguredMessage is part of what Rustrak (routes/team.rs,
+// create_user) answers when SSO is not configured.
+const ssoNotConfiguredMessage = "created ahead only for SSO"
+
 // emailAddress is a loose check; Rustrak validates the address itself.
 var emailAddress = regexp.MustCompile(`^[^@\s]+@[^@\s]+$`)
 
@@ -58,8 +62,6 @@ func (r *memberResource) Metadata(_ context.Context, req resource.MetadataReques
 }
 
 func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	known := []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}
-
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "The account of someone who signs in through single sign-on, created before their " +
 			"first sign-in, so `rustrak_project_member` can give them roles right away. Their first SSO sign-in " +
@@ -84,6 +86,9 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(emailAddress, "must be an email address"),
 					stringvalidator.RegexMatches(lowerCase, "must be in lower case, as Rustrak stores addresses"),
+					// The regexp sees only ASCII whitespace; Rustrak also trims
+					// a no-break space and the other Unicode spaces.
+					common.TrimmedValidator(),
 				},
 			},
 			"role": schema.StringAttribute{
@@ -99,20 +104,20 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 					stringvalidator.OneOf(string(rustrakapi.UserRoleMember), string(rustrakapi.UserRoleAdmin)),
 				},
 			},
+			// active and two_factor_enabled change outside the provider, so an
+			// update shows them as unknown instead of promising the old value.
 			"active": schema.BoolAttribute{
 				MarkdownDescription: "Whether the user can sign in.",
 				Computed:            true,
-				PlanModifiers:       known,
 			},
 			"primary": schema.BoolAttribute{
 				MarkdownDescription: "Whether the user is the instance's first owner, which cannot be deleted.",
 				Computed:            true,
-				PlanModifiers:       known,
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"two_factor_enabled": schema.BoolAttribute{
 				MarkdownDescription: "Whether the user signs in with a code from an authenticator app.",
 				Computed:            true,
-				PlanModifiers:       known,
 			},
 		},
 	}
@@ -234,16 +239,37 @@ func (r *memberResource) Delete(ctx context.Context, req resource.DeleteRequest,
 // ImportState accepts the numeric user ID, as the import ID or through the
 // resource identity, or the user's email address.
 func (r *memberResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	if !strings.Contains(req.ID, "@") {
-		common.ImportByID(ctx, "a user", req, resp)
+	if strings.Contains(req.ID, "@") {
+		r.importByEmail(ctx, req.ID, resp)
 		return
 	}
 
+	if req.ID != "" {
+		if _, err := common.ParseID32(req.ID); err != nil {
+			message := "Import a user by its numeric ID or its email address: " + err.Error()
+			resp.Diagnostics.AddError("Invalid import ID", message)
+
+			return
+		}
+	}
+
+	common.ImportByID(ctx, "a user", req, resp)
+}
+
+// importByEmail imports the account email names, picked as Rustrak's SSO
+// sign-in picks it (accountFor).
+func (r *memberResource) importByEmail(ctx context.Context, email string, resp *resource.ImportStateResponse) {
 	if !common.RequireClient(r.client, &resp.Diagnostics) {
 		return
 	}
 
-	found, err := r.client.FindTeamMemberByEmail(ctx, req.ID)
+	members, err := r.client.ListTeamMembers(ctx)
+	if err != nil {
+		resp.Diagnostics.AddError("Unable to import "+errorSummary, err.Error())
+		return
+	}
+
+	found, err := accountFor(members, email)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to import "+errorSummary, err.Error())
 		return
@@ -252,38 +278,6 @@ func (r *memberResource) ImportState(ctx context.Context, req resource.ImportSta
 	id := types.Int64Value(int64(found.Id))
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), id)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, common.IDIdentity{ID: id})...)
-}
-
-// stateFrom copies a user returned by the API into the resource's state.
-// The email is kept in lower case: an account created before Rustrak
-// normalised addresses may still hold capitals, Rustrak compares addresses
-// without regard to case, and the configuration must spell the address in
-// lower case, so any other spelling would replace, and delete, the account.
-func stateFrom(member *rustrakapi.TeamMemberResponse) model {
-	state := modelFrom(member)
-	state.Email = types.StringValue(lowerASCII(member.Email))
-
-	return state
-}
-
-// lowerASCII lower-cases the ASCII letters of text, as Rustrak's
-// User::normalize_email does, and leaves every other character alone.
-func lowerASCII(text string) string {
-	return strings.Map(func(char rune) rune {
-		if 'A' <= char && char <= 'Z' {
-			return char + ('a' - 'A')
-		}
-
-		return char
-	}, text)
-}
-
-// createRequest holds what Rustrak needs to create the account.
-func createRequest(plan model) rustrakapi.CreateTeamUser {
-	return rustrakapi.CreateTeamUser{
-		Email: plan.Email.ValueString(),
-		Role:  rustrakapi.UserRole(plan.Role.ValueString()),
-	}
 }
 
 // describeCreate turns an error of the create call into a diagnostic
@@ -304,10 +298,11 @@ func describeCreate(err error) string {
 	return err.Error()
 }
 
-// ssoNotConfigured reports the 400 Rustrak returns when SSO is off: the
-// only 400 of the create call that blames no field of the request.
+// ssoNotConfigured reports the 400 Rustrak returns when SSO is off. The
+// message is checked too: a proxy in front of Rustrak may answer 400 as well.
 func ssoNotConfigured(err error) bool {
 	var apiErr *client.APIError
 
-	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest && len(apiErr.Fields) == 0
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest &&
+		strings.Contains(apiErr.Message, ssoNotConfiguredMessage)
 }

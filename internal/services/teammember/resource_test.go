@@ -76,6 +76,12 @@ func TestAccTeamMemberResource(t *testing.T) {
 			ImportState:     true,
 			ImportStateKind: resource.ImportBlockWithResourceIdentity,
 		},
+		resource.TestStep{
+			ResourceName:  address,
+			ImportState:   true,
+			ImportStateId: "ada",
+			ExpectError:   acctest.ErrorPattern("Import a user by its numeric ID or its email address"),
+		},
 	)
 	testCase.CheckDestroy = expectDeleted(t, email)
 
@@ -126,13 +132,24 @@ resource "rustrak_project_member" "test" {
 func TestAccTeamMemberResource_importedOwner(t *testing.T) {
 	email := strings.ToLower(acctest.RandomName()) + "@example.com"
 
-	_, err := acctest.Client(t).CreateTeamMember(context.Background(), rustrakapi.CreateTeamUser{
+	api := acctest.Client(t)
+
+	owner, err := api.CreateTeamMember(context.Background(), rustrakapi.CreateTeamUser{
 		Email: email,
 		Role:  rustrakapi.UserRoleAdmin,
 	})
 	if err != nil {
 		t.Fatalf("creating the owner %s: %s", email, err)
 	}
+
+	// The resource's destroy deletes the account only once the import
+	// worked; an extra owner left behind would skew later tests.
+	t.Cleanup(func() {
+		err := api.DeleteTeamMember(context.Background(), owner.Id)
+		if err != nil && !client.IsNotFound(err) {
+			t.Errorf("deleting the owner %s: %s", email, err)
+		}
+	})
 
 	testCase := acctest.TestCase(t,
 		resource.TestStep{
@@ -168,10 +185,11 @@ func TestAccTeamMemberResource_validation(t *testing.T) {
 		role  string
 		error string
 	}{
-		"upper case":    {email: "Alice@example.com", error: "must be in lower case"},
-		"not an email":  {email: "alice", error: "must be an email address"},
-		"unknown role":  {email: "alice@example.com", role: "owner", error: "value must be one of"},
-		"empty address": {email: "", error: "must be an email address"},
+		"upper case":     {email: "Alice@example.com", error: "must be in lower case"},
+		"not an email":   {email: "alice", error: "must be an email address"},
+		"unknown role":   {email: "alice@example.com", role: "owner", error: "value must be one of"},
+		"empty address":  {email: "", error: "must be an email address"},
+		"no-break space": {email: "alice@example.com\u00a0", error: "must not start or end with whitespace"},
 	}
 
 	for name, tc := range tests {
