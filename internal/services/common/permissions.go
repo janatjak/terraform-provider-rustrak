@@ -17,7 +17,7 @@ import (
 // compares it with GET /api/access/catalog of the tested Rustrak.
 var permissionActions = map[string][]string{
 	"projects":        {"create"},
-	"users":           {"read", "update", "delete"},
+	"users":           {"read", "create", "update", "delete"},
 	"invitations":     {"read", "create", "delete"},
 	"roles":           {"read", "create", "update", "delete"},
 	"api-tokens":      {"read", "create", "delete"},

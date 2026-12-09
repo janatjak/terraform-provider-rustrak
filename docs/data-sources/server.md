@@ -26,4 +26,4 @@ output "rustrak_version" {
 ### Read-Only
 
 - `endpoint` (String) Base URL of the instance, as configured in the provider.
-- `version` (String) Rustrak version the server reports, for example `0.38.1`.
+- `version` (String) Rustrak version the server reports, for example `0.38.2`.
