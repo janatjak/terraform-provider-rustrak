@@ -20,4 +20,12 @@ services:
       # it, recreate the container with `make rustrak-down rustrak-up`.
       CREATE_SUPERUSER: ${RUSTRAK_ACC_OWNER:-owner@example.com:acceptance-tests-only-owner-password}
       PUBLIC_URL: http://localhost:${RUSTRAK_PORT:-18080}
+      # SSO counts as configured once these four are set, which is all
+      # `POST /api/team` (rustrak_team_member) checks. Nothing listens at the
+      # issuer: discovery keeps failing in the background and nobody can sign
+      # in through SSO, which no test needs.
+      OIDC_ISSUER_URL: http://localhost:9/acceptance-tests-only
+      OIDC_CLIENT_ID: acceptance-tests-only
+      OIDC_CLIENT_SECRET: acceptance-tests-only
+      OIDC_REDIRECT_URL: http://localhost:${RUSTRAK_PORT:-18080}/auth/sso/callback
       RUSTRAK_TELEMETRY: "off"

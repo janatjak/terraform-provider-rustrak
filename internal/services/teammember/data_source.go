@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
-// Package teammember implements the rustrak_team_member and rustrak_team_members
-// data sources.
+// Package teammember implements the rustrak_team_member resource and data source
+// and the rustrak_team_members data source.
 package teammember
 
 import (
