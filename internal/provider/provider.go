@@ -162,6 +162,7 @@ func (p *rustrakProvider) Resources(_ context.Context) []func() resource.Resourc
 		projectmember.NewResource,
 		retention.NewResource,
 		role.NewResource,
+		teammember.NewResource,
 		uptimemonitor.NewResource,
 	}
 }

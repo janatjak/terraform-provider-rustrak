@@ -69,8 +69,9 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "The roles one person holds on one project. The resource owns all of that person's " +
 			"roles on the project: roles held on every project and personal permissions are left alone, even " +
-			"when the same role is held on every project too. People join the instance through single sign-on or " +
-			"an invitation sent from Rustrak; look them up with `rustrak_team_member`. The token needs `users:read`, " +
+			"when the same role is held on every project too. Create the accounts of people who sign in through " +
+			"single sign-on with the `rustrak_team_member` resource, or look up existing users with the data source " +
+			"of that name. The token needs `users:read`, " +
 			"`project-members:update` on the project and every permission of the roles it gives or takes away.",
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.Int64Attribute{

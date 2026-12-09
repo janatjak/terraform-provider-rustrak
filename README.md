@@ -18,8 +18,8 @@ Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (th
 | `rustrak_role` | `rustrak_role` | Roles: named sets of permissions |
 | `rustrak_project_member` | | The roles a person holds on a project |
 | `rustrak_api_token` | | API tokens for CI and other tools, created by the provider's token |
-| | `rustrak_team_member` | A user by email address |
-| | `rustrak_team_members` | Every user, for giving roles to people once they have an account |
+| `rustrak_team_member` | `rustrak_team_member` | Accounts of people who sign in through single sign-on, created before their first sign-in; the data source finds a user by email address |
+| | `rustrak_team_members` | Every user, for example to import the accounts that already exist |
 | | `rustrak_server` | Version of the connected instance |
 
 Start with the [getting started guide](docs/guides/getting-started.md). For people who sign in through an identity provider, see [members who sign in through single sign-on](docs/guides/single-sign-on.md).

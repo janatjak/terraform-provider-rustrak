@@ -33,6 +33,7 @@ Rustrak grants permissions per resource and action (`<resource>:<action>`). What
 | `rustrak_metric_monitor` | `monitors:*` and `metrics:read` on the project |
 | `rustrak_retention` | `storage:read` and `storage:update` |
 | `rustrak_role` | `roles:read`, `roles:create`, `roles:update`, `roles:delete`, plus every permission the role gives or takes away |
+| `rustrak_team_member` | `users:create`, `users:read`, `users:update` to change the role and `users:delete`; an `admin` account needs a token with every permission on the whole instance, and a token cannot delete its own user |
 | `rustrak_project_member` | `users:read`, and `project-members:update` on the project, plus every permission of the roles it gives or takes away; a token cannot change its own user's roles |
 | `rustrak_api_token` | `api-tokens:create`, `api-tokens:read` and `api-tokens:delete`, plus every permission and project the new token gets |
 

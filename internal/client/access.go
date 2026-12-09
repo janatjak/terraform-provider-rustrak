@@ -188,6 +188,43 @@ func (c *Client) ListTeamMembers(ctx context.Context) ([]rustrakapi.TeamMemberRe
 	return decodedList(resp.JSON200, "GET /api/team")
 }
 
+// CreateTeamMember creates the account of someone who will sign in through
+// SSO, before their first sign-in. Rustrak refuses it with a 400 when SSO is
+// not configured, and with a 409 when the email already has an account or a
+// pending invitation.
+func (c *Client) CreateTeamMember(ctx context.Context, body rustrakapi.CreateTeamUser) (*rustrakapi.TeamMemberResponse, error) {
+	resp, err := c.API.TeamCreateUserWithResponse(ctx, body)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := Check(resp.HTTPResponse, resp.Body, http.StatusCreated); err != nil {
+		return nil, err
+	}
+
+	return decoded(resp.JSON201, "POST /api/team")
+}
+
+// UpdateTeamMemberRole changes a user's instance role.
+func (c *Client) UpdateTeamMemberRole(ctx context.Context, id int32, role rustrakapi.UserRole) error {
+	resp, err := c.API.TeamUpdateRoleWithResponse(ctx, id, rustrakapi.UpdateUserRole{Role: role})
+	if err != nil {
+		return err
+	}
+
+	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
+}
+
+// DeleteTeamMember deletes a user's account, and with it their API tokens.
+func (c *Client) DeleteTeamMember(ctx context.Context, id int32) error {
+	resp, err := c.API.TeamDeleteUserWithResponse(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	return Check(resp.HTTPResponse, resp.Body, http.StatusNoContent)
+}
+
 // CreateToken creates an API token. The response is the only one that holds
 // the token's value.
 func (c *Client) CreateToken(ctx context.Context, body rustrakapi.CreateAuthToken) (*rustrakapi.AuthTokenCreatedResponse, error) {
