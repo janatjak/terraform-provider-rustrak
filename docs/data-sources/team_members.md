@@ -3,12 +3,12 @@
 page_title: "rustrak_team_members Data Source - Rustrak"
 subcategory: ""
 description: |-
-  Every user of the instance. Unlike rustrak_team_member, it does not fail for someone who has no account yet, so a configuration can give roles to a list of people and pick up each one once they have signed in for the first time. Needs the users:read permission.
+  Every user of the instance. Unlike the rustrak_team_member data source, it does not fail for someone who has no account, so a configuration can tell who has one, for example to import the accounts that already exist into the rustrak_team_member resource. Needs the users:read permission.
 ---
 
 # rustrak_team_members (Data Source)
 
-Every user of the instance. Unlike `rustrak_team_member`, it does not fail for someone who has no account yet, so a configuration can give roles to a list of people and pick up each one once they have signed in for the first time. Needs the `users:read` permission.
+Every user of the instance. Unlike the `rustrak_team_member` data source, it does not fail for someone who has no account, so a configuration can tell who has one, for example to import the accounts that already exist into the `rustrak_team_member` resource. Needs the `users:read` permission.
 
 ## Example Usage
 
