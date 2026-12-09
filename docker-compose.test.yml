@@ -7,7 +7,7 @@ name: terraform-provider-rustrak-test
 
 services:
   rustrak:
-    image: rustrak/rustrak-server:${RUSTRAK_VERSION:-v0.38.1}
+    image: rustrak/rustrak-server:${RUSTRAK_VERSION:-v0.38.2}
     ports:
       - "127.0.0.1:${RUSTRAK_PORT:-18080}:8080"
     environment:

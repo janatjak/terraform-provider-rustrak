@@ -10,7 +10,7 @@ OpenTofu/Terraform provider for [Rustrak](https://github.com/rustrak/rustrak), a
 
 ## Hard constraints
 
-- Minimum versions: OpenTofu 1.12, Terraform 1.12, Rustrak 0.38.1. Each Rustrak release adds fields to objects the provider manages (0.38 added metrics retention, uptime assertions, an issue type condition and Sentry forwarding); an older server drops the ones it does not know, so the provider tracks one minimum instead of gating fields by version.
+- Minimum versions: OpenTofu 1.12, Terraform 1.12, Rustrak 0.38.2. Each Rustrak release adds fields or endpoints the provider uses (0.38 added metrics retention, uptime assertions, an issue type condition and Sentry forwarding, 0.38.2 accounts created ahead of their first SSO sign-in); an older server drops the ones it does not know, so the provider tracks one minimum instead of gating fields by version.
 - Use only provider features OpenTofu actually calls: protocol 6, resource identity, write-only attributes, ephemeral resources, provider-defined functions, `MoveResourceState`. **Never** list resources, actions, deferred actions or `provider_meta`: OpenTofu ignores them.
 - `terraform-plugin-framework` only. No `terraform-plugin-sdk/v2` (golangci `depguard` blocks it) and no HashiCorp codegen (`terraform-plugin-codegen-*`, tech preview).
 - Nested attributes (`webhook = { … }`), not blocks.
@@ -24,7 +24,7 @@ OpenTofu/Terraform provider for [Rustrak](https://github.com/rustrak/rustrak), a
 
 - `make build`, `make lint` (root and `tools/` modules), `make fmt` (gofumpt + gci via `golangci-lint fmt`, `tofu fmt` for examples)
 - `make test`: unit tests. Provider-level unit tests (`internal/provider`) start the provider through `tofu` against an `httptest` fake, so a CLI must be on PATH; the Makefile exports `TF_ACC_TERRAFORM_PATH` and friends for OpenTofu.
-- `make rustrak-up` / `make rustrak-down`: disposable Rustrak (`docker-compose.test.yml`, port 18080, `RUSTRAK_VERSION` selects the image tag, default `v0.38.1`). The Makefile exports the matching `RUSTRAK_ENDPOINT` and `RUSTRAK_TOKEN`.
+- `make rustrak-up` / `make rustrak-down`: disposable Rustrak (`docker-compose.test.yml`, port 18080, `RUSTRAK_VERSION` selects the image tag, default `v0.38.2`). The Makefile exports the matching `RUSTRAK_ENDPOINT` and `RUSTRAK_TOKEN`.
 - `make testacc` (= `testacc-tofu`) and `make testacc-terraform`: acceptance tests against that container.
 - Single test: `make testacc-tofu` passes extra flags poorly; run `go test ./internal/services/<pkg> -run TestAccName -v` with `TF_ACC=1` and the env vars from the Makefile (README shows the full line).
 - `make generate`: `api-generate` (download pinned spec, verify checksum, strip prose with `tools/specstrip`, run oapi-codegen) and `docs` (`scripts/docs.sh`: dumps the schema through `tofu providers schema -json` with a dev override, then tfplugindocs). CI fails if the committed output differs.
@@ -55,7 +55,7 @@ Readable, cleanly structured code is a requirement, not a preference. `make lint
 
 ## Rustrak API behaviour the provider must handle
 
-Verified against the server source (`apps/server/src/models`, `apps/server/src/routes` in rustrak/rustrak, v0.37.0, and the v0.37.0..v0.38.1 diff). The OpenAPI spec alone is not enough for these:
+Verified against the server source (`apps/server/src/models`, `apps/server/src/routes` in rustrak/rustrak, v0.37.0, and the v0.37.0..v0.38.2 diff). The OpenAPI spec alone is not enough for these:
 
 - **Create accepts fewer fields than update.** Project rate limits, `resolve_age`, `disabled_products`, `forward_dsn` and `forward_enabled`, alert rule `is_enabled` and cron monitor `is_muted` are update-only. A request that names `forward_dsn` or `forward_enabled` at all, even as null, needs `client-keys:read`, so the provider sends them only when they change (`project.addForwarding`), and keeps the prior `forward_dsn` when Rustrak hides it. `Create` does POST then PATCH; if the PATCH fails, delete the new object and return the error without saving state (saving state with an error taints it, and `deletion_protection` would then block the replace). A project's POST is always followed by the PATCH or a GET: a token limited to chosen projects may create a project but never reach it (Rustrak does not add it to the token's list), which shows as a 404 there; the provider then reports the project it left behind instead of rolling back.
 - **PATCH null semantics differ per field.** Project `rate_limit_per_minute`, `rate_limit_per_hour`, `resolve_age`: absent = unchanged, `null` = cleared. Project `slug` and `platform`: `null` = unchanged, so they cannot be cleared and are optional + computed (the server also auto-assigns `platform` from the first event).

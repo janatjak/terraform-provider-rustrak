@@ -9,7 +9,7 @@ SPEC_SHA256 := $(shell cat api/openapi.sha256)
 CACHE       := .cache
 
 # Acceptance tests run against docker-compose.test.yml.
-RUSTRAK_VERSION ?= v0.38.1
+RUSTRAK_VERSION ?= v0.38.2
 RUSTRAK_PORT    ?= 18080
 export RUSTRAK_ENDPOINT ?= http://localhost:$(RUSTRAK_PORT)
 export RUSTRAK_TOKEN    ?= 0123456789abcdef0123456789abcdef01234567
@@ -63,7 +63,7 @@ api-generate: $(CACHE)/openapi.stripped.json
 docs:
 	./scripts/docs.sh
 
-# Pin a new Rustrak release: make api-pin RUSTRAK_TAG=v0.38.1
+# Pin a new Rustrak release: make api-pin RUSTRAK_TAG=v0.38.2
 api-pin:
 	@test -n "$(RUSTRAK_TAG)" || { echo "usage: make api-pin RUSTRAK_TAG=vX.Y.Z"; exit 2; }
 	echo "https://raw.githubusercontent.com/rustrak/rustrak/$(RUSTRAK_TAG)/apps/server/openapi.json" > api/openapi.url

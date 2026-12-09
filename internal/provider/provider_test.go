@@ -35,7 +35,7 @@ func TestProviderSchemaIsValid(t *testing.T) {
 	}
 }
 
-// fakeRustrak answers /health/version with 0.38.1 for the token "good".
+// fakeRustrak answers /health/version with 0.38.2 for the token "good".
 func fakeRustrak(t *testing.T) *httptest.Server {
 	t.Helper()
 
@@ -53,7 +53,7 @@ func fakeRustrak(t *testing.T) *httptest.Server {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"version":"0.38.1"}`))
+		_, _ = w.Write([]byte(`{"version":"0.38.2"}`))
 	}))
 	t.Cleanup(srv.Close)
 
@@ -89,7 +89,7 @@ func TestProviderConfigure(t *testing.T) {
 			{
 				Config: providerConfig(srv.URL+"/", "good"),
 				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.ExpectKnownValue("data.rustrak_server.this", tfjsonpath.New("version"), knownvalue.StringExact("0.38.1")),
+					statecheck.ExpectKnownValue("data.rustrak_server.this", tfjsonpath.New("version"), knownvalue.StringExact("0.38.2")),
 					statecheck.ExpectKnownValue("data.rustrak_server.this", tfjsonpath.New("endpoint"), knownvalue.StringExact(srv.URL)),
 				},
 			},
@@ -109,7 +109,7 @@ func TestProviderConfigureFromEnvironment(t *testing.T) {
 			{
 				Config: `data "rustrak_server" "this" {}`,
 				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.ExpectKnownValue("data.rustrak_server.this", tfjsonpath.New("version"), knownvalue.StringExact("0.38.1")),
+					statecheck.ExpectKnownValue("data.rustrak_server.this", tfjsonpath.New("version"), knownvalue.StringExact("0.38.2")),
 				},
 			},
 		},

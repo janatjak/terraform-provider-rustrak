@@ -53,9 +53,10 @@ func TestVersionSupported(t *testing.T) {
 
 	tests := map[string]bool{
 		MinServerVersion: true,
-		"0.38.2":         true,
+		"0.38.3":         true,
 		"1.0.0":          true,
-		"v0.38.1":        true,
+		"v0.38.2":        true,
+		"0.38.1":         false,
 		"0.38.0":         false,
 		"0.37.0":         false,
 		"0.36.1":         false,
@@ -91,7 +92,7 @@ func TestServerVersionSendsTokenAndUserAgent(t *testing.T) {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"version":"0.38.1"}`))
+		_, _ = w.Write([]byte(`{"version":"0.38.2"}`))
 	}))
 	defer srv.Close()
 
@@ -101,8 +102,8 @@ func TestServerVersionSendsTokenAndUserAgent(t *testing.T) {
 	}
 
 	got, err := c.ServerVersion(context.Background())
-	if err != nil || got != "0.38.1" {
-		t.Fatalf("ServerVersion() = %q, %v; want 0.38.1", got, err)
+	if err != nil || got != "0.38.2" {
+		t.Fatalf("ServerVersion() = %q, %v; want 0.38.2", got, err)
 	}
 
 	bad, err := New(Config{Endpoint: srv.URL, Token: "wrong"})

@@ -46,6 +46,9 @@ output-options:
     - members.upsert
     - members.remove
     - team.list
+    - team.createUser
+    - team.updateRole
+    - team.deleteUser
     - tokens.create
     - tokens.get
     - tokens.delete
