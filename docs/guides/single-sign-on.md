@@ -26,12 +26,15 @@ Rustrak links an account created ahead only when the identity provider says its 
 
 One map says who is in which group, another what each group gets in Rustrak. `rustrak_team_member` creates an account for everyone in the first map. People who signed in before their accounts were managed here already have one, so the `import` block takes it over instead.
 
+Write each address as Rustrak stores it. Rustrak lower-cases only the letters A to Z and keeps every other letter as it came, so an existing account `Žofie@example.com` must be written that way: `žofie@example.com` makes its import fail.
+
 An imported account gets the `role` the configuration gives, and the default is `member`: list every owner of the instance in `owners`, or the apply takes the owner role away from them. The first owner, created by `CREATE_SUPERUSER`, cannot lose it, so leaving them out makes the apply fail.
 
 ```terraform
 locals {
   # Who is in which group: the same map can feed the identity provider.
-  # Email addresses in lower case, as Rustrak stores them.
+  # Email addresses as Rustrak stores them: the letters A to Z in lower case,
+  # any other letter as the existing account spells it.
   people = {
     "alice@example.com" = ["shop-admin"]
     "bob@example.com"   = ["shop-developer"]

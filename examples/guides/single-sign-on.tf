@@ -1,6 +1,7 @@
 locals {
   # Who is in which group: the same map can feed the identity provider.
-  # Email addresses in lower case, as Rustrak stores them.
+  # Email addresses as Rustrak stores them: the letters A to Z in lower case,
+  # any other letter as the existing account spells it.
   people = {
     "alice@example.com" = ["shop-admin"]
     "bob@example.com"   = ["shop-developer"]
