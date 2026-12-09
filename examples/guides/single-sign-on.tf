@@ -43,12 +43,29 @@ resource "rustrak_role" "this" {
   permissions = each.value
 }
 
+# Everyone in the map gets an account before their first sign-in. With
+# OIDC_AUTO_PROVISION off, nobody else can sign in.
+resource "rustrak_team_member" "this" {
+  for_each = local.people
+
+  email = each.key
+}
+
+# People who signed in before their accounts were managed here already have
+# one: take it over instead of creating it again.
 data "rustrak_team_members" "all" {}
 
-locals {
-  # People who have signed in at least once: Rustrak creates the account then.
-  user_ids = { for member in data.rustrak_team_members.all.members : member.email => member.id }
+import {
+  for_each = toset([
+    for member in data.rustrak_team_members.all.members : member.email
+    if contains(keys(local.people), member.email)
+  ])
 
+  to = rustrak_team_member.this[each.key]
+  id = each.key
+}
+
+locals {
   # One membership per person and project, with every role their groups give
   # there. Two resources for the same person and project would overwrite
   # each other.
@@ -60,7 +77,6 @@ locals {
         ]
       ]
     ])) : "${pair.email}/${pair.project}" => pair
-    if contains(keys(local.user_ids), pair.email)
   }
 }
 
@@ -68,7 +84,7 @@ resource "rustrak_project_member" "this" {
   for_each = local.memberships
 
   project_id = rustrak_project.this[each.value.project].id
-  user_id    = local.user_ids[each.value.email]
+  user_id    = rustrak_team_member.this[each.value.email].id
   role_ids = toset([
     for group in local.people[each.value.email] : rustrak_role.this[local.groups[group].role].id
     if contains(local.groups[group].projects, each.value.project)
