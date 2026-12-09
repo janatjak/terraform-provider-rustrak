@@ -25,6 +25,8 @@ Rustrak refuses an identity unless the provider says its email is verified (`ema
 
 One map says who is in which group, another what each group gets in Rustrak. `rustrak_team_member` creates an account for everyone in the first map. People who signed in before their accounts were managed here already have one, so the `import` block takes it over instead.
 
+An imported account gets the `role` the configuration gives, and the default is `member`: list every owner of the instance in `owners`, or the apply takes the owner role away from them. The first owner, created by `CREATE_SUPERUSER`, cannot lose it, so leaving them out makes the apply fail.
+
 ```terraform
 locals {
   # Who is in which group: the same map can feed the identity provider.
@@ -34,6 +36,10 @@ locals {
     "bob@example.com"   = ["shop-developer"]
     "eve@example.com"   = ["shop-admin", "shop-developer"]
   }
+
+  # Who owns the whole instance. Everyone else is a member and holds what
+  # their roles give.
+  owners = ["alice@example.com"]
 
   # What each group gets in Rustrak: one role on some projects.
   groups = {
@@ -77,6 +83,7 @@ resource "rustrak_team_member" "this" {
   for_each = local.people
 
   email = each.key
+  role  = contains(local.owners, each.key) ? "admin" : "member"
 }
 
 # People who signed in before their accounts were managed here already have
@@ -85,8 +92,8 @@ data "rustrak_team_members" "all" {}
 
 import {
   for_each = toset([
-    for member in data.rustrak_team_members.all.members : member.email
-    if contains(keys(local.people), member.email)
+    for member in data.rustrak_team_members.all.members : lower(member.email)
+    if contains(keys(local.people), lower(member.email))
   ])
 
   to = rustrak_team_member.this[each.key]

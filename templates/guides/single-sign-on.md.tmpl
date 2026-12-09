@@ -25,6 +25,8 @@ Rustrak refuses an identity unless the provider says its email is verified (`ema
 
 One map says who is in which group, another what each group gets in Rustrak. `rustrak_team_member` creates an account for everyone in the first map. People who signed in before their accounts were managed here already have one, so the `import` block takes it over instead.
 
+An imported account gets the `role` the configuration gives, and the default is `member`: list every owner of the instance in `owners`, or the apply takes the owner role away from them. The first owner, created by `CREATE_SUPERUSER`, cannot lose it, so leaving them out makes the apply fail.
+
 {{ tffile "examples/guides/single-sign-on.tf" }}
 
 Each person gets one `rustrak_project_member` per project, holding every role their groups give there: the resource owns all of a person's roles on its project.
