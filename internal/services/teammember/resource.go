@@ -88,9 +88,10 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			},
 			"role": schema.StringAttribute{
 				MarkdownDescription: "Instance role: `member` (the default) holds what roles give; `admin` holds " +
-					"everything and needs a token with every permission on the whole instance. With " +
-					"`OIDC_ADMIN_GROUPS` set, Rustrak sets the role from the person's groups at every sign-in, " +
-					"so leave it to the groups or to this attribute, not both.",
+					"everything and needs a token with every permission on the whole instance. An imported account " +
+					"gets this role too, so leaving it out demotes an imported owner. With `OIDC_ADMIN_GROUPS` " +
+					"set, Rustrak sets the role from the person's groups at every sign-in, so leave it to the " +
+					"groups or to this attribute, not both.",
 				Optional: true,
 				Computed: true,
 				Default:  stringdefault.StaticString(string(rustrakapi.UserRoleMember)),
@@ -141,7 +142,7 @@ func (r *memberResource) Create(ctx context.Context, req resource.CreateRequest,
 		return
 	}
 
-	member := modelFrom(created)
+	member := stateFrom(created)
 	resp.Diagnostics.Append(resp.State.Set(ctx, member)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, common.IDIdentity{ID: member.ID})...)
 }
@@ -172,7 +173,7 @@ func (r *memberResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
-	member := modelFrom(found)
+	member := stateFrom(found)
 	resp.Diagnostics.Append(resp.State.Set(ctx, member)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, common.IDIdentity{ID: member.ID})...)
 }
@@ -205,7 +206,7 @@ func (r *memberResource) Update(ctx context.Context, req resource.UpdateRequest,
 		return
 	}
 
-	member := modelFrom(updated)
+	member := stateFrom(updated)
 	resp.Diagnostics.Append(resp.State.Set(ctx, member)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, common.IDIdentity{ID: member.ID})...)
 }
@@ -251,6 +252,30 @@ func (r *memberResource) ImportState(ctx context.Context, req resource.ImportSta
 	id := types.Int64Value(int64(found.Id))
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), id)...)
 	resp.Diagnostics.Append(common.SetIdentity(ctx, resp.Identity, common.IDIdentity{ID: id})...)
+}
+
+// stateFrom copies a user returned by the API into the resource's state.
+// The email is kept in lower case: an account created before Rustrak
+// normalised addresses may still hold capitals, Rustrak compares addresses
+// without regard to case, and the configuration must spell the address in
+// lower case, so any other spelling would replace, and delete, the account.
+func stateFrom(member *rustrakapi.TeamMemberResponse) model {
+	state := modelFrom(member)
+	state.Email = types.StringValue(lowerASCII(member.Email))
+
+	return state
+}
+
+// lowerASCII lower-cases the ASCII letters of text, as Rustrak's
+// User::normalize_email does, and leaves every other character alone.
+func lowerASCII(text string) string {
+	return strings.Map(func(char rune) rune {
+		if 'A' <= char && char <= 'Z' {
+			return char + ('a' - 'A')
+		}
+
+		return char
+	}, text)
 }
 
 // createRequest holds what Rustrak needs to create the account.

@@ -7,6 +7,10 @@ locals {
     "eve@example.com"   = ["shop-admin", "shop-developer"]
   }
 
+  # Who owns the whole instance. Everyone else is a member and holds what
+  # their roles give.
+  owners = ["alice@example.com"]
+
   # What each group gets in Rustrak: one role on some projects.
   groups = {
     "shop-admin"     = { role = "project-admin", projects = ["shop-web", "shop-api"] }
@@ -49,6 +53,7 @@ resource "rustrak_team_member" "this" {
   for_each = local.people
 
   email = each.key
+  role  = contains(local.owners, each.key) ? "admin" : "member"
 }
 
 # People who signed in before their accounts were managed here already have
@@ -57,8 +62,8 @@ data "rustrak_team_members" "all" {}
 
 import {
   for_each = toset([
-    for member in data.rustrak_team_members.all.members : member.email
-    if contains(keys(local.people), member.email)
+    for member in data.rustrak_team_members.all.members : lower(member.email)
+    if contains(keys(local.people), lower(member.email))
   ])
 
   to = rustrak_team_member.this[each.key]

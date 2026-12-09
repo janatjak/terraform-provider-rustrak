@@ -37,7 +37,7 @@ resource "rustrak_project_member" "ada_storefront" {
 
 ### Optional
 
-- `role` (String) Instance role: `member` (the default) holds what roles give; `admin` holds everything and needs a token with every permission on the whole instance. With `OIDC_ADMIN_GROUPS` set, Rustrak sets the role from the person's groups at every sign-in, so leave it to the groups or to this attribute, not both.
+- `role` (String) Instance role: `member` (the default) holds what roles give; `admin` holds everything and needs a token with every permission on the whole instance. An imported account gets this role too, so leaving it out demotes an imported owner. With `OIDC_ADMIN_GROUPS` set, Rustrak sets the role from the person's groups at every sign-in, so leave it to the groups or to this attribute, not both.
 
 ### Read-Only
 

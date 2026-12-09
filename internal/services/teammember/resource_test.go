@@ -19,6 +19,7 @@ import (
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/acctest"
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
+	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 )
 
 const address = "rustrak_team_member.test"
@@ -118,6 +119,35 @@ resource "rustrak_project_member" "test" {
 			},
 		},
 	))
+}
+
+// role defaults to member for an imported account too: an owner imported
+// without a role is demoted, which the guide and the attribute warn about.
+func TestAccTeamMemberResource_importedOwner(t *testing.T) {
+	email := strings.ToLower(acctest.RandomName()) + "@example.com"
+
+	_, err := acctest.Client(t).CreateTeamMember(context.Background(), rustrakapi.CreateTeamUser{
+		Email: email,
+		Role:  rustrakapi.UserRoleAdmin,
+	})
+	if err != nil {
+		t.Fatalf("creating the owner %s: %s", email, err)
+	}
+
+	testCase := acctest.TestCase(t,
+		resource.TestStep{
+			Config: fmt.Sprintf("import {\n  to = %s\n  id = %q\n}\n\n", address, email) + memberConfig(email, ""),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("role", knownvalue.StringExact("member")),
+			},
+		},
+	)
+	testCase.CheckDestroy = expectDeleted(t, email)
+
+	resource.ParallelTest(t, testCase)
 }
 
 // An address that already has an account is imported, not created again.
