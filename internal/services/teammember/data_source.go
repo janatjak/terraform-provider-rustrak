@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
 
-// Package teammember implements the rustrak_team_member resource and data source
-// and the rustrak_team_members data source.
 package teammember
 
 import (
@@ -9,10 +7,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/janatjak/terraform-provider-rustrak/internal/client"
-	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 )
 
@@ -28,15 +24,6 @@ func NewDataSource() datasource.DataSource {
 
 type memberDataSource struct {
 	client *client.Client
-}
-
-type model struct {
-	Email     types.String `tfsdk:"email"`
-	ID        types.Int64  `tfsdk:"id"`
-	Role      types.String `tfsdk:"role"`
-	Active    types.Bool   `tfsdk:"active"`
-	Primary   types.Bool   `tfsdk:"primary"`
-	TwoFactor types.Bool   `tfsdk:"two_factor_enabled"`
 }
 
 func (d *memberDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -102,17 +89,4 @@ func (d *memberDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	member.Email = config.Email
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, member)...)
-}
-
-// modelFrom copies a user returned by the API into a model. The email is
-// the stored one, which Rustrak keeps in lower case.
-func modelFrom(member *rustrakapi.TeamMemberResponse) model {
-	return model{
-		Email:     types.StringValue(member.Email),
-		ID:        types.Int64Value(int64(member.Id)),
-		Role:      types.StringValue(string(member.Role)),
-		Active:    types.BoolValue(member.IsActive),
-		Primary:   types.BoolValue(member.IsPrimary),
-		TwoFactor: types.BoolValue(member.TwoFactorEnabled),
-	}
 }
