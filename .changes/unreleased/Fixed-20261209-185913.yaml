@@ -1,3 +1,0 @@
-kind: Fixed
-body: The `rustrak_team_member` data source compares addresses as Rustrak does, ignoring the case of ASCII letters only, and refuses several accounts that differ only so as ambiguous. It could return another account before, for example `Žofie@…` for `žofie@…`.
-time: 2026-12-09T18:59:13.584126+01:00

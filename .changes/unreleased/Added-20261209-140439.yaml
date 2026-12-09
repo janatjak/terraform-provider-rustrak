@@ -1,3 +1,0 @@
-kind: Added
-body: The `rustrak_team_member` resource creates the account of someone who signs in through single sign-on before their first sign-in, so they have their roles from the start. Destroying it deletes the account. The single sign-on guide now creates accounts from the configuration and works with `OIDC_AUTO_PROVISION` off.
-time: 2026-12-09T14:04:39.900000+01:00
