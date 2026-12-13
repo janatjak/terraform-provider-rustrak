@@ -21,6 +21,9 @@ resource "rustrak_project" "api" {
   rate_limit_per_minute = 600
   resolve_age_hours     = 72
   disabled_products     = ["agents"]
+
+  # Keep the client's IP address out of what the project stores.
+  scrub_ip_addresses = true
 }
 
 # Pass the DSN to the application, for example as an environment variable.
@@ -46,6 +49,7 @@ output "api_dsn" {
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts, like `rate_limit_per_minute`.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts. It can only tighten the instance-wide limit, never raise it. Not set means no project limit.
 - `resolve_age_hours` (Number) Resolve an unresolved issue after this many hours without a new event (1 to 720). A later event reopens it as a regression. Not set turns automatic resolving off.
+- `scrub_ip_addresses` (Boolean) Do not store the client's IP address: the address an event came from and the IP fields of what it carries. It applies to what arrives from then on; data already stored keeps its addresses. Defaults to `false`. A server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores no address for any project, whatever this says.
 - `slug` (String) URL-friendly identifier: lowercase letters, digits and single hyphens, up to 100 characters. Derived from the name when not set (Rustrak then appends a number if it is taken). Can be changed later, but not cleared.
 
 ### Read-Only

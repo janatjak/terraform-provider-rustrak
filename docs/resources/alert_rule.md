@@ -50,7 +50,7 @@ resource "rustrak_alert_rule" "api_regressions" {
 
 ### Required
 
-- `alert_type` (String) When the rule fires: `new_issue`, `regression` (a resolved issue comes back) or `new_feedback`.
+- `alert_type` (String) When the rule fires: `new_issue`, `regression` (a resolved issue comes back), `new_feedback`, `new_event` (every event of an issue, new or not; set `cooldown_minutes` to hear of an issue once in a while) or `escalating` (an archived issue comes back: one archived until it escalates gets more events than forecast, or one archived until a number of events or users reaches it).
 - `name` (String) Display name.
 - `project_id` (Number) ID of the project the rule belongs to. Changing it replaces the rule.
 

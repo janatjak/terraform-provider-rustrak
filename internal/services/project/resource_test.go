@@ -44,6 +44,7 @@ resource "rustrak_project" "test" {
 				expectAttribute("platform", knownvalue.Null()),
 				expectAttribute("rate_limit_per_minute", knownvalue.Null()),
 				expectAttribute("disabled_products", knownvalue.SetSizeExact(0)),
+				expectAttribute("scrub_ip_addresses", knownvalue.Bool(false)),
 				expectAttribute("dsn", knownvalue.StringRegexp(regexp.MustCompile(`^https?://[0-9a-f]{32}@.+/\d+$`))),
 				expectAttribute("sentry_key", knownvalue.StringRegexp(
 					regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`))),
@@ -61,6 +62,7 @@ resource "rustrak_project" "test" {
   rate_limit_per_hour   = 2000
   resolve_age_hours     = 72
   disabled_products     = ["logs", "agents", "metrics"]
+  scrub_ip_addresses    = true
   deletion_protection   = false
 }
 `, renamed),
@@ -81,6 +83,7 @@ resource "rustrak_project" "test" {
 					knownvalue.StringExact("logs"),
 					knownvalue.StringExact("metrics"),
 				})),
+				expectAttribute("scrub_ip_addresses", knownvalue.Bool(true)),
 			},
 		},
 		// Removing optional settings clears them; slug and platform stay.
@@ -98,6 +101,7 @@ resource "rustrak_project" "test" {
 				expectAttribute("rate_limit_per_hour", knownvalue.Null()),
 				expectAttribute("resolve_age_hours", knownvalue.Null()),
 				expectAttribute("disabled_products", knownvalue.SetSizeExact(0)),
+				expectAttribute("scrub_ip_addresses", knownvalue.Bool(false)),
 			},
 		},
 		// Import by ID with the import command.
@@ -138,6 +142,7 @@ resource "rustrak_project" "test" {
   rate_limit_per_minute = 50
   resolve_age_hours     = 24
   disabled_products     = ["releases"]
+  scrub_ip_addresses    = true
   deletion_protection   = false
 }
 `, name, name),
@@ -147,6 +152,7 @@ resource "rustrak_project" "test" {
 				expectAttribute("disabled_products", knownvalue.SetExact([]knownvalue.Check{
 					knownvalue.StringExact("releases"),
 				})),
+				expectAttribute("scrub_ip_addresses", knownvalue.Bool(true)),
 			},
 		},
 	))

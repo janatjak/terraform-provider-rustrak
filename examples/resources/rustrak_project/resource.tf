@@ -7,6 +7,9 @@ resource "rustrak_project" "api" {
   rate_limit_per_minute = 600
   resolve_age_hours     = 72
   disabled_products     = ["agents"]
+
+  # Keep the client's IP address out of what the project stores.
+  scrub_ip_addresses = true
 }
 
 # Pass the DSN to the application, for example as an environment variable.

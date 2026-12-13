@@ -134,6 +134,15 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 					setvalidator.ValueStringsAre(stringvalidator.OneOf(disableableProducts...)),
 				},
 			},
+			"scrub_ip_addresses": schema.BoolAttribute{
+				MarkdownDescription: "Do not store the client's IP address: the address an event came from and the " +
+					"IP fields of what it carries. It applies to what arrives from then on; data already stored keeps " +
+					"its addresses. Defaults to `false`. A server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores no " +
+					"address for any project, whatever this says.",
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(false),
+			},
 			"deletion_protection": schema.BoolAttribute{
 				MarkdownDescription: "Refuse to delete the project. Deleting a project deletes all its data, so this " +
 					"defaults to `true`: set it to `false` and apply before destroying the project.",

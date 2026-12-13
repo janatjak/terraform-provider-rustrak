@@ -1,0 +1,3 @@
+kind: Added
+body: '`rustrak_alert_rule` accepts the alert types `new_event` (every event of an issue) and `escalating` (an archived issue comes back by escalating or by meeting its condition).'
+time: 2026-12-13T12:00:01.000000+01:00
