@@ -178,6 +178,42 @@ resource "rustrak_alert_rule" "test" {
 	))
 }
 
+// The triggers Rustrak 0.39 added, and a change from one to the other in
+// place.
+func TestAccAlertRuleResource_eventAndEscalatingTriggers(t *testing.T) {
+	name := acctest.RandomName()
+
+	config := func(alertType string) string {
+		return fixtures(name) + fmt.Sprintf(`
+resource "rustrak_alert_rule" "test" {
+  project_id       = rustrak_project.test.id
+  name             = "Every event"
+  alert_type       = %q
+  cooldown_minutes = 30
+}
+`, alertType)
+	}
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		resource.TestStep{
+			Config: config("new_event"),
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("alert_type", knownvalue.StringExact("new_event")),
+				expectAttribute("cooldown_minutes", knownvalue.Int64Exact(30)),
+			},
+		},
+		resource.TestStep{
+			Config: config("escalating"),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("alert_type", knownvalue.StringExact("escalating")),
+			},
+		},
+	))
+}
+
 func TestAccAlertRuleResource_disappears(t *testing.T) {
 	config := fixtures(acctest.RandomName()) + `
 resource "rustrak_alert_rule" "test" {

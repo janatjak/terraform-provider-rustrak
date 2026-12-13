@@ -21,6 +21,7 @@ func planWith(settings func(*resourceModel)) resourceModel {
 			RateLimitPerHour:   types.Int64Null(),
 			ResolveAgeHours:    types.Int64Null(),
 			DisabledProducts:   types.SetValueMust(types.StringType, []attr.Value{}),
+			ScrubIPAddresses:   types.BoolValue(false),
 		},
 		ForwardDSN:         types.StringNull(),
 		ForwardEnabled:     types.BoolValue(true),
@@ -85,7 +86,34 @@ func TestSettingsRequestSendsNullForUnsetSettings(t *testing.T) {
 	}
 
 	got := toJSON(t, body)
-	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":100,"resolve_age":null}`
+	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":100,"resolve_age":null,"scrub_ip_addresses":false}`
+
+	if got != want {
+		t.Errorf("settingsRequest() = %s, want %s", got, want)
+	}
+}
+
+// Rustrak takes scrub_ip_addresses only on update, so turning it on for a
+// new project needs the follow-up request.
+func TestSettingsRequestTurnsIPScrubbingOn(t *testing.T) {
+	t.Parallel()
+
+	plan := planWith(func(p *resourceModel) {
+		p.ScrubIPAddresses = types.BoolValue(true)
+	})
+
+	body, needed, diags := settingsRequest(context.Background(), plan)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	if !needed {
+		t.Error("a plan that scrubs IP addresses needs a follow-up update")
+	}
+
+	got := toJSON(t, body)
+	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null,` +
+		`"scrub_ip_addresses":true}`
 
 	if got != want {
 		t.Errorf("settingsRequest() = %s, want %s", got, want)
@@ -107,7 +135,7 @@ func TestUpdateRequestLeavesOutUnsetSlugAndPlatform(t *testing.T) {
 
 	got := toJSON(t, body)
 	want := `{"disabled_products":["logs"],"name":"API","rate_limit_per_hour":null,` +
-		`"rate_limit_per_minute":null,"resolve_age":null,"slug":"api"}`
+		`"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false,"slug":"api"}`
 
 	if got != want {
 		t.Errorf("updateRequest() = %s, want %s", got, want)
@@ -137,21 +165,21 @@ func TestUpdateRequestSendsForwardingOnlyWhenItChanges(t *testing.T) {
 			name:  "unchanged",
 			plan:  forwarding(types.StringValue(dsn), true),
 			state: forwarding(types.StringValue(dsn), true),
-			want:  `{"disabled_products":[],"name":"API","rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null}`,
+			want:  `{"disabled_products":[],"name":"API","rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false}`,
 		},
 		{
 			name:  "set",
 			plan:  forwarding(types.StringValue(dsn), true),
 			state: forwarding(types.StringNull(), true),
 			want: `{"disabled_products":[],"forward_dsn":"` + dsn + `","name":"API","rate_limit_per_hour":null,` +
-				`"rate_limit_per_minute":null,"resolve_age":null}`,
+				`"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false}`,
 		},
 		{
 			name:  "removed and switched off",
 			plan:  forwarding(types.StringNull(), false),
 			state: forwarding(types.StringValue(dsn), true),
 			want: `{"disabled_products":[],"forward_dsn":null,"forward_enabled":false,"name":"API",` +
-				`"rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null}`,
+				`"rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false}`,
 		},
 	}
 

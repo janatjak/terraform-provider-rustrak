@@ -12,15 +12,17 @@ How long the instance keeps each kind of data, by default and per project, and w
 ## Example Usage
 
 ```terraform
-# Keep errors for 90 days, transactions for 30, logs for 14 and uptime checks
-# and cron check-ins for 30, except for the API project, which keeps its
-# errors for a year. Clean up nightly at 02:00 UTC.
+# Keep errors for 90 days, transactions for 30, logs for 14, uptime checks
+# and cron check-ins for 30 and source maps for 180 days after their last
+# use, except for the API project, which keeps its errors for a year. Clean
+# up nightly at 02:00 UTC.
 resource "rustrak_retention" "this" {
   events_days       = 90
   transactions_days = 30
   logs_days         = 14
   uptime_days       = 30
   crons_days        = 30
+  debug_files_days  = 180
   hour              = 2
 
   project_overrides = [
@@ -31,6 +33,7 @@ resource "rustrak_retention" "this" {
       logs_days         = 14
       uptime_days       = 30
       crons_days        = 30
+      debug_files_days  = 180
     },
   ]
 }
@@ -42,6 +45,7 @@ resource "rustrak_retention" "this" {
 ### Optional
 
 - `crons_days` (Number) Days to keep cron monitor check-ins. The newest 720 of each monitor and environment are kept regardless, so a failure threshold can still count them. 1 to 36500; not set keeps them forever.
+- `debug_files_days` (Number) Days to keep source maps, native debug files and ProGuard mappings, counted from their last upload or use, so one that still symbolicates events stays. 1 to 36500; not set keeps them forever.
 - `events_days` (Number) Days to keep error events and the issues they leave empty. 1 to 36500; not set keeps them forever.
 - `frequency` (String) How often the cleanup runs: `daily` (the default) or `weekly`.
 - `hour` (Number) Hour of the day the cleanup runs, in UTC (0 to 23). Defaults to `3`.
@@ -66,6 +70,7 @@ Required:
 Optional:
 
 - `crons_days` (Number) Days the project keeps cron monitor check-ins. 1 to 36500; not set keeps them forever.
+- `debug_files_days` (Number) Days the project keeps source maps, native debug files and ProGuard mappings after their last upload or use. 1 to 36500; not set keeps them forever.
 - `events_days` (Number) Days the project keeps error events. 1 to 36500; not set keeps them forever.
 - `logs_days` (Number) Days the project keeps logs. 1 to 36500; not set keeps them forever.
 - `metrics_days` (Number) Days the project keeps application metrics. 1 to 36500; not set keeps them forever.

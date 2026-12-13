@@ -22,7 +22,7 @@ func TestTeamMemberCreateWithoutSSO(t *testing.T) {
 
 		switch {
 		case r.URL.Path == "/health/version":
-			_, _ = w.Write([]byte(`{"version":"0.38.2"}`))
+			_, _ = w.Write([]byte(`{"version":"0.39.1"}`))
 
 		case r.Method == http.MethodPost && r.URL.Path == "/api/team":
 			w.WriteHeader(http.StatusBadRequest)

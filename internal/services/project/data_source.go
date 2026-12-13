@@ -77,6 +77,11 @@ func (d *projectDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				ElementType:         types.StringType,
 				Computed:            true,
 			},
+			"scrub_ip_addresses": schema.BoolAttribute{
+				MarkdownDescription: "Whether the project leaves the client's IP address out of what it stores. A " +
+					"server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores none for any project, whatever this says.",
+				Computed: true,
+			},
 			"dsn": schema.StringAttribute{
 				MarkdownDescription: "DSN to configure SDKs with. Null when the token lacks the `client-keys:read` permission.",
 				Computed:            true,

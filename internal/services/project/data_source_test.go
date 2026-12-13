@@ -29,6 +29,7 @@ resource "rustrak_project" "test" {
   name                = %q
   slug                = %q
   resolve_age_hours   = 48
+  scrub_ip_addresses  = true
   deletion_protection = false
 }
 
@@ -47,6 +48,8 @@ data "rustrak_project" "by_slug" {
 					"data.rustrak_project.by_slug", tfjsonpath.New("id"), compare.ValuesSame()),
 				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("resolve_age_hours"),
 					knownvalue.Int64Exact(48)),
+				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("scrub_ip_addresses"),
+					knownvalue.Bool(true)),
 				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("name"),
 					knownvalue.StringExact(name)),
 			},

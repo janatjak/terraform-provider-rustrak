@@ -32,7 +32,7 @@ func (f *fakeRetention) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case r.URL.Path == "/health/version":
-		_, _ = w.Write([]byte(`{"version":"0.38.2"}`))
+		_, _ = w.Write([]byte(`{"version":"0.39.1"}`))
 
 	case r.URL.Path == "/api/storage/retention" && r.Method == http.MethodPut:
 		var settings map[string]any
@@ -90,11 +90,12 @@ func TestRetentionKeepsWindowsItDoesNotKnow(t *testing.T) {
 	fake := &fakeRetention{settings: map[string]any{
 		"defaults": map[string]any{
 			"events_days": nil, "transactions_days": nil, "logs_days": nil, "uptime_days": nil, "crons_days": nil,
-			"metrics_days": nil, "profiles_days": float64(60),
+			"metrics_days": nil, "debug_files_days": nil, "profiles_days": float64(60),
 		},
 		"overrides": []any{map[string]any{
 			"project_id": float64(4), "events_days": nil, "transactions_days": nil, "logs_days": nil,
-			"uptime_days": nil, "crons_days": nil, "metrics_days": nil, "profiles_days": float64(10),
+			"uptime_days": nil, "crons_days": nil, "metrics_days": nil, "debug_files_days": nil,
+			"profiles_days": float64(10),
 		}},
 		"frequency": "daily", "hour": float64(3), "weekday": float64(0),
 		"plugins": map[string]any{"uptime": float64(30)},

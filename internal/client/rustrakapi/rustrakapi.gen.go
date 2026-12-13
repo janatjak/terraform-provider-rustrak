@@ -44,6 +44,8 @@ func (e Action) Valid() bool {
 
 // Defines values for AlertType.
 const (
+	AlertTypeEscalating  AlertType = "escalating"
+	AlertTypeNewEvent    AlertType = "new_event"
 	AlertTypeNewFeedback AlertType = "new_feedback"
 	AlertTypeNewIssue    AlertType = "new_issue"
 	AlertTypeRegression  AlertType = "regression"
@@ -52,6 +54,10 @@ const (
 // Valid indicates whether the value is a known member of the AlertType enum.
 func (e AlertType) Valid() bool {
 	switch e {
+	case AlertTypeEscalating:
+		return true
+	case AlertTypeNewEvent:
+		return true
 	case AlertTypeNewFeedback:
 		return true
 	case AlertTypeNewIssue:
@@ -1110,16 +1116,18 @@ type CheckInStatus string
 
 // CleanupCounts defines model for CleanupCounts.
 type CleanupCounts struct {
-	CronCheckins  int64 `json:"cron_checkins"`
-	Events        int64 `json:"events"`
-	IssuesRemoved int64 `json:"issues_removed"`
-	Logs          int64 `json:"logs"`
-	Metrics       int64 `json:"metrics"`
-	PluginRows    int64 `json:"plugin_rows"`
-	SourceMaps    int64 `json:"source_maps"`
-	Spans         int64 `json:"spans"`
-	Transactions  int64 `json:"transactions"`
-	UptimeChecks  int64 `json:"uptime_checks"`
+	CronCheckins    int64 `json:"cron_checkins"`
+	DebugFiles      int64 `json:"debug_files"`
+	DebugFilesBytes int64 `json:"debug_files_bytes"`
+	Events          int64 `json:"events"`
+	IssuesRemoved   int64 `json:"issues_removed"`
+	Logs            int64 `json:"logs"`
+	Metrics         int64 `json:"metrics"`
+	PluginRows      int64 `json:"plugin_rows"`
+	SourceMaps      int64 `json:"source_maps"`
+	Spans           int64 `json:"spans"`
+	Transactions    int64 `json:"transactions"`
+	UptimeChecks    int64 `json:"uptime_checks"`
 }
 
 // CleanupFrequency defines model for CleanupFrequency.
@@ -1513,6 +1521,7 @@ type ProjectResponse struct {
 	RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 	RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
 	ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
+	ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
 	SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
 	Slug                  string                              `json:"slug"`
 	Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
@@ -1523,6 +1532,7 @@ type ProjectResponse struct {
 // ProjectRetention defines model for ProjectRetention.
 type ProjectRetention struct {
 	CronsDays        nullable.Nullable[int64] `json:"crons_days"`
+	DebugFilesDays   nullable.Nullable[int64] `json:"debug_files_days"`
 	EventsDays       nullable.Nullable[int64] `json:"events_days"`
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
 	MetricsDays      nullable.Nullable[int64] `json:"metrics_days"`
@@ -1569,6 +1579,7 @@ type RetentionSettings struct {
 // RetentionWindows defines model for RetentionWindows.
 type RetentionWindows struct {
 	CronsDays        nullable.Nullable[int64] `json:"crons_days"`
+	DebugFilesDays   nullable.Nullable[int64] `json:"debug_files_days"`
 	EventsDays       nullable.Nullable[int64] `json:"events_days"`
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
 	MetricsDays      nullable.Nullable[int64] `json:"metrics_days"`
@@ -1703,6 +1714,7 @@ type UpdateProject struct {
 	RateLimitPerHour   nullable.Nullable[int64]     `json:"rate_limit_per_hour,omitempty"`
 	RateLimitPerMinute nullable.Nullable[int64]     `json:"rate_limit_per_minute,omitempty"`
 	ResolveAge         nullable.Nullable[int64]     `json:"resolve_age,omitempty"`
+	ScrubIpAddresses   nullable.Nullable[bool]      `json:"scrub_ip_addresses,omitempty"`
 	Slug               nullable.Nullable[string]    `json:"slug,omitempty"`
 }
 
@@ -6582,6 +6594,7 @@ type ProjectsListResponse struct {
 			RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 			RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
 			ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
+			ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
 			SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
 			Slug                  string                              `json:"slug"`
 			Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
@@ -6614,6 +6627,7 @@ func (r ProjectsListResponse) GetJSON200() *struct {
 		RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 		RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
 		ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
+		ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
 		SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
 		Slug                  string                              `json:"slug"`
 		Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
@@ -10167,6 +10181,7 @@ func ParseProjectsListResponse(rsp *http.Response) (*ProjectsListResponse, error
 				RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 				RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
 				ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
+				ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
 				SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
 				Slug                  string                              `json:"slug"`
 				Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`

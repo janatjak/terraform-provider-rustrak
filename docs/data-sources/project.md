@@ -40,4 +40,5 @@ output "frontend_dsn" {
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts; null means no project limit.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts; null means no project limit.
 - `resolve_age_hours` (Number) Hours without a new event after which an issue is resolved; null means never.
+- `scrub_ip_addresses` (Boolean) Whether the project leaves the client's IP address out of what it stores. A server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores none for any project, whatever this says.
 - `sentry_key` (String) Public key of the DSN. Null when the token lacks the `client-keys:read` permission.

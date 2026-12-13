@@ -41,7 +41,7 @@ var (
 )
 
 var (
-	alertTypes = []string{"new_issue", "regression", "new_feedback"}
+	alertTypes = []string{"new_issue", "regression", "new_feedback", "new_event", "escalating"}
 	levels     = []string{"debug", "info", "warning", "error", "fatal"}
 	// issueTypes are the types an issue_type condition can name
 	// (models/alert.rs, ISSUE_TYPES).
@@ -89,8 +89,11 @@ func (r *ruleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
 			"alert_type": schema.StringAttribute{
-				MarkdownDescription: "When the rule fires: `new_issue`, `regression` (a resolved issue comes back) " +
-					"or `new_feedback`.",
+				MarkdownDescription: "When the rule fires: `new_issue`, `regression` (a resolved issue comes back), " +
+					"`new_feedback`, `new_event` (every event of an issue, new or not; set `cooldown_minutes` to " +
+					"hear of an issue once in a while) or `escalating` (an archived issue comes back: one archived " +
+					"until it escalates gets more events than forecast, or one archived until a number of events or " +
+					"users reaches it).",
 				Required:   true,
 				Validators: []validator.String{stringvalidator.OneOf(alertTypes...)},
 			},
