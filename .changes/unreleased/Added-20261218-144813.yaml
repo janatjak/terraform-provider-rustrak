@@ -1,3 +1,0 @@
-kind: Added
-body: '`rustrak_alert_rule` fires on any of several triggers, and on the new trigger `resolved` (an issue is resolved, by hand or by Rustrak). A rule with `resolved` and `min_level` gets a warning: a resolution has no level, so it never passes the filter.'
-time: 2026-12-18T14:48:13.607491+01:00

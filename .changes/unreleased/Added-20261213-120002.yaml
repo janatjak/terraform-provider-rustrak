@@ -1,3 +1,0 @@
-kind: Added
-body: '`rustrak_retention` manages `debug_files_days`, the window for source maps, native debug files and ProGuard mappings, by default and per project.'
-time: 2026-12-13T12:00:02.000000+01:00

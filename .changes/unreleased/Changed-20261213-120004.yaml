@@ -1,3 +1,0 @@
-kind: Changed
-body: '`rustrak_retention` now owns the debug file window: a configuration that does not set `debug_files_days` keeps those files forever, and the next apply clears a window set in the dashboard. Set `debug_files_days` to keep it.'
-time: 2026-12-13T12:00:04.000000+01:00

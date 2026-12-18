@@ -1,3 +1,0 @@
-kind: Added
-body: '`rustrak_project` has `scrub_ip_addresses`, which keeps the client''s IP address out of what the project stores. The `rustrak_project` data source shows it.'
-time: 2026-12-13T12:00:00.000000+01:00

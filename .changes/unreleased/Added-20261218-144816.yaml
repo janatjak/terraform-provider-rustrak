@@ -1,3 +1,0 @@
-kind: Added
-body: '`rustrak_role` and `rustrak_api_token` accept the `replays` permission (`read`, `delete`).'
-time: 2026-12-18T14:48:16.813341+01:00

@@ -1,3 +1,0 @@
-kind: Changed
-body: '`rustrak_project` now owns the replay issue settings, which default to `true`: the next apply turns them back on for a project that had them turned off in the dashboard. `rustrak_retention` now owns the session replay window: a configuration that does not set `replays_days` keeps replays forever, and the next apply clears a window set in the dashboard.'
-time: 2026-12-18T14:48:17.880876+01:00
