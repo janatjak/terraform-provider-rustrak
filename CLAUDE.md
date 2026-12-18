@@ -25,8 +25,8 @@ OpenTofu/Terraform provider for [Rustrak](https://github.com/rustrak/rustrak), a
 - `make build`, `make lint` (root and `tools/` modules), `make fmt` (gofumpt + gci via `golangci-lint fmt`, `tofu fmt` for examples)
 - `make test`: unit tests. Provider-level unit tests (`internal/provider`) start the provider through `tofu` against an `httptest` fake, so a CLI must be on PATH; the Makefile exports `TF_ACC_TERRAFORM_PATH` and friends for OpenTofu.
 - `make rustrak-up` / `make rustrak-down`: disposable Rustrak (`docker-compose.test.yml`, port 18080, `RUSTRAK_VERSION` selects the image tag, default `v0.40.0`). The Makefile exports the matching `RUSTRAK_ENDPOINT` and `RUSTRAK_TOKEN`.
-- `make testacc` (= `testacc-tofu`) and `make testacc-terraform`: acceptance tests against that container.
-- Single test: `make testacc-tofu` passes extra flags poorly; run `go test ./internal/services/<pkg> -run TestAccName -v` with `TF_ACC=1` and the env vars from the Makefile (README shows the full line).
+- `make testacc` (= `testacc-tofu`) and `make testacc-terraform`: acceptance tests against that container, with `-count=1`: go test's cache does not see which Rustrak answered, so a cached pass from another version would hide a failure.
+- Single test: `make testacc-tofu` passes extra flags poorly; run `go test -count=1 ./internal/services/<pkg> -run TestAccName -v` with `TF_ACC=1` and the env vars from the Makefile (README shows the full line).
 - `make generate`: `api-generate` (download pinned spec, verify checksum, strip prose with `tools/specstrip`, run oapi-codegen) and `docs` (`scripts/docs.sh`: dumps the schema through `tofu providers schema -json` with a dev override, then tfplugindocs). CI fails if the committed output differs.
 - `make api-pin RUSTRAK_TAG=vX.Y.Z` moves to a newer Rustrak API; `make api-diff` compares the pinned spec with the latest Rustrak release.
 - Generators run from the separate `tools/go.mod` via `go tool -modfile=tools/go.mod …`.

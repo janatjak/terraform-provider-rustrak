@@ -69,7 +69,7 @@ make rustrak-up
 TF_ACC=1 TF_ACC_TERRAFORM_PATH=$(command -v tofu) TF_ACC_PROVIDER_HOST=registry.opentofu.org \
   TF_ACC_PROVIDER_NAMESPACE=janatjak RUSTRAK_ENDPOINT=http://localhost:18080 \
   RUSTRAK_TOKEN=0123456789abcdef0123456789abcdef01234567 \
-  go test ./internal/services/server -run TestAccServerDataSource -v
+  go test -count=1 ./internal/services/server -run TestAccServerDataSource -v
 ```
 
 ### The Rustrak API client

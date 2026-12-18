@@ -88,13 +88,16 @@ rustrak-down:
 
 testacc: testacc-tofu
 
+# Acceptance runs use -count=1: their results depend on the Rustrak under
+# test, which go test's cache does not see, so a cached pass could hide a
+# failure against another version.
 testacc-tofu:
 	TF_ACC=1 TF_ACC_TERRAFORM_PATH="$(TOFU)" TF_ACC_PROVIDER_HOST=registry.opentofu.org \
-	  go test -v -cover -timeout 120m ./...
+	  go test -v -count=1 -cover -timeout 120m ./...
 
 testacc-terraform:
 	TF_ACC=1 TF_ACC_TERRAFORM_PATH="$(TERRAFORM)" TF_ACC_PROVIDER_HOST=registry.terraform.io \
-	  go test -v -cover -timeout 120m ./...
+	  go test -v -count=1 -cover -timeout 120m ./...
 
 .PHONY: default build install lint fmt test generate api-generate docs api-pin api-diff \
 	rustrak-up rustrak-down testacc testacc-tofu testacc-terraform
