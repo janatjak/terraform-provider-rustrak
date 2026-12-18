@@ -14,13 +14,14 @@ import (
 // project the plan no longer lists.
 const stored = `{
   "defaults": {"events_days": 30, "transactions_days": null, "logs_days": null, "uptime_days": null,
-               "crons_days": null, "metrics_days": 14, "debug_files_days": 365, "profiles_days": 60},
+               "crons_days": null, "metrics_days": 14, "replays_days": 30, "debug_files_days": 365,
+               "profiles_days": 60},
   "frequency": "daily", "hour": 3, "weekday": 0,
   "overrides": [
     {"project_id": 4, "events_days": null, "transactions_days": null, "logs_days": null, "uptime_days": null,
-     "crons_days": null, "metrics_days": null, "debug_files_days": null, "profiles_days": 10},
+     "crons_days": null, "metrics_days": null, "replays_days": null, "debug_files_days": null, "profiles_days": 10},
     {"project_id": 9, "events_days": 1, "transactions_days": null, "logs_days": null, "uptime_days": null,
-     "crons_days": null, "metrics_days": null, "debug_files_days": 1, "profiles_days": 1}
+     "crons_days": null, "metrics_days": null, "replays_days": 1, "debug_files_days": 1, "profiles_days": 1}
   ],
   "plugins": {"uptime": 30}
 }`
@@ -46,6 +47,7 @@ func TestMergedKeepsWhatItDoesNotManage(t *testing.T) {
 		UptimeDays:       types.Int64Value(14),
 		CronsDays:        types.Int64Null(),
 		MetricsDays:      types.Int64Value(30),
+		ReplaysDays:      types.Int64Value(14),
 		DebugFilesDays:   types.Int64Value(180),
 		ProjectOverrides: []overrideModel{
 			{
@@ -56,6 +58,7 @@ func TestMergedKeepsWhatItDoesNotManage(t *testing.T) {
 				UptimeDays:       types.Int64Null(),
 				CronsDays:        types.Int64Value(30),
 				MetricsDays:      types.Int64Value(7),
+				ReplaysDays:      types.Int64Value(3),
 				DebugFilesDays:   types.Int64Value(90),
 			},
 			{
@@ -66,6 +69,7 @@ func TestMergedKeepsWhatItDoesNotManage(t *testing.T) {
 				UptimeDays:       types.Int64Null(),
 				CronsDays:        types.Int64Null(),
 				MetricsDays:      types.Int64Null(),
+				ReplaysDays:      types.Int64Null(),
 				DebugFilesDays:   types.Int64Null(),
 			},
 		},
@@ -80,10 +84,10 @@ func TestMergedKeepsWhatItDoesNotManage(t *testing.T) {
 	}
 
 	got, _ := json.Marshal(body)
-	want := `{"defaults":{"crons_days":null,"debug_files_days":180,"events_days":90,"logs_days":null,"metrics_days":30,"profiles_days":60,"transactions_days":null,"uptime_days":14},` +
+	want := `{"defaults":{"crons_days":null,"debug_files_days":180,"events_days":90,"logs_days":null,"metrics_days":30,"profiles_days":60,"replays_days":14,"transactions_days":null,"uptime_days":14},` +
 		`"frequency":"weekly","hour":4,"overrides":[` +
-		`{"crons_days":30,"debug_files_days":90,"events_days":null,"logs_days":null,"metrics_days":7,"profiles_days":10,"project_id":4,"transactions_days":7,"uptime_days":null},` +
-		`{"crons_days":null,"debug_files_days":null,"events_days":2,"logs_days":null,"metrics_days":null,"project_id":5,"transactions_days":null,"uptime_days":null}],` +
+		`{"crons_days":30,"debug_files_days":90,"events_days":null,"logs_days":null,"metrics_days":7,"profiles_days":10,"project_id":4,"replays_days":3,"transactions_days":7,"uptime_days":null},` +
+		`{"crons_days":null,"debug_files_days":null,"events_days":2,"logs_days":null,"metrics_days":null,"project_id":5,"replays_days":null,"transactions_days":null,"uptime_days":null}],` +
 		`"plugins":{"uptime":30},"weekday":6}`
 
 	if string(got) != want {
@@ -100,7 +104,7 @@ func TestMergedDefaultsResetOnlyWhatItManages(t *testing.T) {
 	}
 
 	got, _ := json.Marshal(body)
-	want := `{"defaults":{"crons_days":null,"debug_files_days":null,"events_days":null,"logs_days":null,"metrics_days":null,"profiles_days":60,"transactions_days":null,"uptime_days":null},` +
+	want := `{"defaults":{"crons_days":null,"debug_files_days":null,"events_days":null,"logs_days":null,"metrics_days":null,"profiles_days":60,"replays_days":null,"transactions_days":null,"uptime_days":null},` +
 		`"frequency":"daily","hour":3,"overrides":[],"plugins":{"uptime":30},"weekday":0}`
 
 	if string(got) != want {

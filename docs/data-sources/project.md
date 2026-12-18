@@ -39,6 +39,8 @@ output "frontend_dsn" {
 - `platform` (String) Platform of the project; null until one is set or assigned from the first event.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts; null means no project limit.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts; null means no project limit.
+- `replay_hydration_error_issues` (Boolean) Whether a React hydration error in a session replay opens an issue.
+- `replay_rage_click_issues` (Boolean) Whether a rage click in a session replay opens an issue.
 - `resolve_age_hours` (Number) Hours without a new event after which an issue is resolved; null means never.
 - `scrub_ip_addresses` (Boolean) Whether the project leaves the client's IP address out of what it stores. A server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores none for any project, whatever this says.
 - `sentry_key` (String) Public key of the DSN. Null when the token lacks the `client-keys:read` permission.

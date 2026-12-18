@@ -18,7 +18,7 @@ func TestCreateRequest(t *testing.T) {
 
 	plan := resourceModel{
 		Name:            types.StringValue("New errors"),
-		AlertType:       types.StringValue("new_issue"),
+		AlertTypes:      stringSet([]string{"resolved", "new_issue"}),
 		Enabled:         types.BoolValue(true),
 		MinLevel:        types.StringValue("error"),
 		Environments:    types.SetValueMust(types.StringType, []attr.Value{types.StringValue("production")}),
@@ -47,7 +47,7 @@ func TestCreateRequest(t *testing.T) {
 	}
 
 	got, _ := json.Marshal(body)
-	want := `{"alert_type":"new_issue","channels":[` +
+	want := `{"alert_types":["new_issue","resolved"],"channels":[` +
 		`{"integration_id":4,"routing_override":{"recipients":["ops@example.com"]}},` +
 		`{"integration_id":5,"routing_override":{"channel":"#api"}},` +
 		`{"integration_id":6,"routing_override":{}}],` +
@@ -98,7 +98,7 @@ func TestUpdateRequestKeepsConditionsItDoesNotManage(t *testing.T) {
 
 	plan := resourceModel{
 		Name:            types.StringValue("New errors"),
-		AlertType:       types.StringValue("new_issue"),
+		AlertTypes:      stringSet([]string{"new_issue"}),
 		Enabled:         types.BoolValue(true),
 		MinLevel:        types.StringValue("error"),
 		Environments:    types.SetValueMust(types.StringType, []attr.Value{types.StringValue("production")}),
@@ -139,7 +139,7 @@ func TestUpdateRequestRemovesIssueType(t *testing.T) {
 
 	plan := resourceModel{
 		Name:            types.StringValue("Everything"),
-		AlertType:       types.StringValue("new_issue"),
+		AlertTypes:      stringSet([]string{"new_issue"}),
 		Enabled:         types.BoolValue(true),
 		MinLevel:        types.StringNull(),
 		Environments:    types.SetValueMust(types.StringType, nil),
@@ -156,5 +156,22 @@ func TestUpdateRequestRemovesIssueType(t *testing.T) {
 	got, _ := json.Marshal(body.Conditions)
 	if want := `{"environments":[]}`; string(got) != want {
 		t.Errorf("conditions = %s, want %s", got, want)
+	}
+}
+
+// Rustrak before 0.40 returns the trigger as alert_type, which the
+// generated client does not read: the rule arrives without triggers.
+func TestReadFromRefusesARuleWithoutTriggers(t *testing.T) {
+	t.Parallel()
+
+	var model resourceModel
+
+	diags := model.readFrom(&rustrakapi.AlertRuleResponse{Id: 7, ProjectId: 1, Name: "New errors"})
+	if !diags.HasError() {
+		t.Fatal("readFrom() accepted a rule without alert_types")
+	}
+
+	if !model.ID.IsNull() {
+		t.Error("readFrom() filled in a rule it refused")
 	}
 }

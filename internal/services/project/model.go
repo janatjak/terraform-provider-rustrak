@@ -16,17 +16,19 @@ import (
 
 // projectAttributes are the attributes the resource and the data source share.
 type projectAttributes struct {
-	ID                 types.Int64  `tfsdk:"id"`
-	Name               types.String `tfsdk:"name"`
-	Slug               types.String `tfsdk:"slug"`
-	Platform           types.String `tfsdk:"platform"`
-	RateLimitPerMinute types.Int64  `tfsdk:"rate_limit_per_minute"`
-	RateLimitPerHour   types.Int64  `tfsdk:"rate_limit_per_hour"`
-	ResolveAgeHours    types.Int64  `tfsdk:"resolve_age_hours"`
-	DisabledProducts   types.Set    `tfsdk:"disabled_products"`
-	ScrubIPAddresses   types.Bool   `tfsdk:"scrub_ip_addresses"`
-	DSN                types.String `tfsdk:"dsn"`
-	SentryKey          types.String `tfsdk:"sentry_key"`
+	ID                         types.Int64  `tfsdk:"id"`
+	Name                       types.String `tfsdk:"name"`
+	Slug                       types.String `tfsdk:"slug"`
+	Platform                   types.String `tfsdk:"platform"`
+	RateLimitPerMinute         types.Int64  `tfsdk:"rate_limit_per_minute"`
+	RateLimitPerHour           types.Int64  `tfsdk:"rate_limit_per_hour"`
+	ResolveAgeHours            types.Int64  `tfsdk:"resolve_age_hours"`
+	DisabledProducts           types.Set    `tfsdk:"disabled_products"`
+	ScrubIPAddresses           types.Bool   `tfsdk:"scrub_ip_addresses"`
+	ReplayRageClickIssues      types.Bool   `tfsdk:"replay_rage_click_issues"`
+	ReplayHydrationErrorIssues types.Bool   `tfsdk:"replay_hydration_error_issues"`
+	DSN                        types.String `tfsdk:"dsn"`
+	SentryKey                  types.String `tfsdk:"sentry_key"`
 }
 
 // resourceModel is the state of a rustrak_project resource.
@@ -94,6 +96,8 @@ func (a *projectAttributes) readFrom(ctx context.Context, project *rustrakapi.Pr
 	a.RateLimitPerHour = common.Int64FromNullable(project.RateLimitPerHour)
 	a.ResolveAgeHours = common.Int64FromNullable(project.ResolveAge)
 	a.ScrubIPAddresses = types.BoolValue(project.ScrubIpAddresses)
+	a.ReplayRageClickIssues = types.BoolValue(project.ReplayRageClickIssues)
+	a.ReplayHydrationErrorIssues = types.BoolValue(project.ReplayHydrationErrorIssues)
 	a.DSN = common.StringFromNullable(project.Dsn)
 	a.SentryKey = common.StringFromNullable(project.SentryKey)
 
@@ -119,7 +123,8 @@ func createRequest(plan resourceModel) rustrakapi.CreateProject {
 
 // settingsRequest holds the settings Rustrak accepts only on update. It
 // reports false when the plan leaves all of them at their defaults, so a
-// freshly created project needs no follow-up request.
+// freshly created project needs no follow-up request. The replay issues
+// default to on, the other flags to off.
 func settingsRequest(ctx context.Context, plan resourceModel) (rustrakapi.UpdateProject, bool, diag.Diagnostics) {
 	products, diags := disabledProducts(ctx, plan.DisabledProducts)
 	if diags.HasError() {
@@ -130,14 +135,18 @@ func settingsRequest(ctx context.Context, plan resourceModel) (rustrakapi.Update
 		!plan.RateLimitPerHour.IsNull() ||
 		!plan.ResolveAgeHours.IsNull() ||
 		plan.ScrubIPAddresses.ValueBool() ||
+		!plan.ReplayRageClickIssues.ValueBool() ||
+		!plan.ReplayHydrationErrorIssues.ValueBool() ||
 		len(products) > 0
 
 	body := rustrakapi.UpdateProject{
-		RateLimitPerMinute: common.NullableInt64(plan.RateLimitPerMinute),
-		RateLimitPerHour:   common.NullableInt64(plan.RateLimitPerHour),
-		ResolveAge:         common.NullableInt64(plan.ResolveAgeHours),
-		DisabledProducts:   nullable.NewNullableWithValue(products),
-		ScrubIpAddresses:   nullable.NewNullableWithValue(plan.ScrubIPAddresses.ValueBool()),
+		RateLimitPerMinute:         common.NullableInt64(plan.RateLimitPerMinute),
+		RateLimitPerHour:           common.NullableInt64(plan.RateLimitPerHour),
+		ResolveAge:                 common.NullableInt64(plan.ResolveAgeHours),
+		DisabledProducts:           nullable.NewNullableWithValue(products),
+		ScrubIpAddresses:           nullable.NewNullableWithValue(plan.ScrubIPAddresses.ValueBool()),
+		ReplayRageClickIssues:      nullable.NewNullableWithValue(plan.ReplayRageClickIssues.ValueBool()),
+		ReplayHydrationErrorIssues: nullable.NewNullableWithValue(plan.ReplayHydrationErrorIssues.ValueBool()),
 	}
 
 	return body, needed, diags

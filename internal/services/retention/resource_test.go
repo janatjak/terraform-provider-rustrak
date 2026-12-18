@@ -50,13 +50,21 @@ resource "rustrak_retention" "test" {
   uptime_days       = 21
   crons_days        = 60
   metrics_days      = 45
+  replays_days      = 30
   debug_files_days  = 180
   frequency         = "weekly"
   hour              = 4
   weekday           = 6
 
   project_overrides = [
-    { project_id = rustrak_project.test.id, events_days = 365, crons_days = 7, metrics_days = 3, debug_files_days = 400 },
+    {
+      project_id       = rustrak_project.test.id
+      events_days      = 365
+      crons_days       = 7
+      metrics_days     = 3
+      replays_days     = 2
+      debug_files_days = 400
+    },
   ]
 }
 `,
@@ -66,6 +74,7 @@ resource "rustrak_retention" "test" {
 				expectAttribute(tfjsonpath.New("uptime_days"), knownvalue.Int64Exact(21)),
 				expectAttribute(tfjsonpath.New("crons_days"), knownvalue.Int64Exact(60)),
 				expectAttribute(tfjsonpath.New("metrics_days"), knownvalue.Int64Exact(45)),
+				expectAttribute(tfjsonpath.New("replays_days"), knownvalue.Int64Exact(30)),
 				expectAttribute(tfjsonpath.New("debug_files_days"), knownvalue.Int64Exact(180)),
 				expectAttribute(tfjsonpath.New("frequency"), knownvalue.StringExact("weekly")),
 				expectAttribute(tfjsonpath.New("weekday"), knownvalue.Int64Exact(6)),
@@ -75,6 +84,7 @@ resource "rustrak_retention" "test" {
 						"uptime_days":      knownvalue.Null(),
 						"crons_days":       knownvalue.Int64Exact(7),
 						"metrics_days":     knownvalue.Int64Exact(3),
+						"replays_days":     knownvalue.Int64Exact(2),
 						"debug_files_days": knownvalue.Int64Exact(400),
 					}),
 				})),
@@ -92,6 +102,7 @@ resource "rustrak_retention" "test" {}
 				expectAttribute(tfjsonpath.New("uptime_days"), knownvalue.Null()),
 				expectAttribute(tfjsonpath.New("crons_days"), knownvalue.Null()),
 				expectAttribute(tfjsonpath.New("metrics_days"), knownvalue.Null()),
+				expectAttribute(tfjsonpath.New("replays_days"), knownvalue.Null()),
 				expectAttribute(tfjsonpath.New("debug_files_days"), knownvalue.Null()),
 				expectAttribute(tfjsonpath.New("frequency"), knownvalue.StringExact("daily")),
 				expectAttribute(tfjsonpath.New("hour"), knownvalue.Int64Exact(3)),

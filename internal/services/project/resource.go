@@ -41,7 +41,7 @@ var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 // disableableProducts are the products a project can stop storing; issues
 // cannot be disabled.
-var disableableProducts = []string{"agents", "crons", "feedback", "logs", "metrics", "performance", "releases"}
+var disableableProducts = []string{"agents", "crons", "feedback", "logs", "metrics", "performance", "releases", "replays"}
 
 // Limits Rustrak enforces on project settings.
 const (
@@ -125,7 +125,8 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"disabled_products": schema.SetAttribute{
 				MarkdownDescription: "Products the project stops storing: `agents`, `crons`, `feedback`, `logs`, " +
-					"`metrics`, `performance` or `releases`. Data already stored is kept. Defaults to none.",
+					"`metrics`, `performance`, `releases` or `replays` (session replays). Data already stored is " +
+					"kept. Defaults to none.",
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,
@@ -142,6 +143,20 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Optional: true,
 				Computed: true,
 				Default:  booldefault.StaticBool(false),
+			},
+			"replay_rage_click_issues": schema.BoolAttribute{
+				MarkdownDescription: "Open an issue for a rage click in a session replay: someone clicked the same " +
+					"link, button or input five times or more and the page did not change. Defaults to `true`.",
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
+			},
+			"replay_hydration_error_issues": schema.BoolAttribute{
+				MarkdownDescription: "Open an issue for a React hydration error in a session replay: the HTML the " +
+					"server rendered does not match the page. Defaults to `true`.",
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
 			},
 			"deletion_protection": schema.BoolAttribute{
 				MarkdownDescription: "Refuse to delete the project. Deleting a project deletes all its data, so this " +

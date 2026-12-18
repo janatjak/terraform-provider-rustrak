@@ -5,12 +5,15 @@ package alertrule
 
 import (
 	"context"
+	"fmt"
+	"slices"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/oapi-codegen/nullable"
 
+	"github.com/janatjak/terraform-provider-rustrak/internal/client"
 	"github.com/janatjak/terraform-provider-rustrak/internal/client/rustrakapi"
 	"github.com/janatjak/terraform-provider-rustrak/internal/services/common"
 )
@@ -22,7 +25,7 @@ type resourceModel struct {
 	ID              types.Int64    `tfsdk:"id"`
 	ProjectID       types.Int64    `tfsdk:"project_id"`
 	Name            types.String   `tfsdk:"name"`
-	AlertType       types.String   `tfsdk:"alert_type"`
+	AlertTypes      types.Set      `tfsdk:"alert_types"`
 	Enabled         types.Bool     `tfsdk:"enabled"`
 	MinLevel        types.String   `tfsdk:"min_level"`
 	Environments    types.Set      `tfsdk:"environments"`
@@ -99,6 +102,9 @@ type routing struct {
 func createRequest(ctx context.Context, plan resourceModel) (rustrakapi.CreateAlertRule, diag.Diagnostics) {
 	conditionsObject, diags := conditionsFromPlan(ctx, plan)
 
+	alertTypes, typeDiags := alertTypesFromPlan(ctx, plan.AlertTypes)
+	diags.Append(typeDiags...)
+
 	channels, channelDiags := channelsFromPlan(ctx, plan.Channels)
 	diags.Append(channelDiags...)
 
@@ -106,7 +112,7 @@ func createRequest(ctx context.Context, plan resourceModel) (rustrakapi.CreateAl
 
 	return rustrakapi.CreateAlertRule{
 		Name:            plan.Name.ValueString(),
-		AlertType:       rustrakapi.AlertType(plan.AlertType.ValueString()),
+		AlertTypes:      alertTypes,
 		Conditions:      &conditionsObject,
 		CooldownMinutes: &cooldown,
 		Channels:        &channels,
@@ -125,12 +131,29 @@ func updateRequest(ctx context.Context, plan resourceModel, storedConditions map
 
 	return rustrakapi.UpdateAlertRule{
 		Name:            nullable.NewNullableWithValue(create.Name),
-		AlertType:       nullable.NewNullableWithValue(create.AlertType),
+		AlertTypes:      nullable.NewNullableWithValue(create.AlertTypes),
 		IsEnabled:       nullable.NewNullableWithValue(plan.Enabled.ValueBool()),
 		Conditions:      nullable.NewNullableWithValue(conditions),
 		CooldownMinutes: nullable.NewNullableWithValue(*create.CooldownMinutes),
 		Channels:        nullable.NewNullableWithValue(*create.Channels),
 	}, diags
+}
+
+// alertTypesFromPlan returns the rule's triggers. Rustrak keeps them in the
+// order given, so they are sorted for a request that does not depend on how
+// the set happens to be ordered.
+func alertTypesFromPlan(ctx context.Context, set types.Set) ([]rustrakapi.AlertType, diag.Diagnostics) {
+	var names []string
+
+	diags := common.ElementsAs(ctx, set, &names)
+	slices.Sort(names)
+
+	alertTypes := make([]rustrakapi.AlertType, 0, len(names))
+	for _, name := range names {
+		alertTypes = append(alertTypes, rustrakapi.AlertType(name))
+	}
+
+	return alertTypes, diags
 }
 
 func conditionsFromPlan(ctx context.Context, plan resourceModel) (map[string]any, diag.Diagnostics) {
@@ -223,10 +246,20 @@ func routingFromPlan(ctx context.Context, channel channelModel) (routing, diag.D
 func (m *resourceModel) readFrom(rule *rustrakapi.AlertRuleResponse) diag.Diagnostics {
 	var diags diag.Diagnostics
 
+	// Rustrak refuses a rule without triggers, so none means a server from
+	// before 0.40, which returns the one trigger as alert_type.
+	if len(rule.AlertTypes) == 0 {
+		diags.AddError("Rustrak returned an alert rule without alert_types",
+			fmt.Sprintf("Rustrak before 0.40 returns a rule's trigger as alert_type, which this provider does not "+
+				"read. Upgrade Rustrak to %s or later.", client.MinServerVersion))
+
+		return diags
+	}
+
 	m.ID = types.Int64Value(int64(rule.Id))
 	m.ProjectID = types.Int64Value(int64(rule.ProjectId))
 	m.Name = types.StringValue(rule.Name)
-	m.AlertType = types.StringValue(string(rule.AlertType))
+	m.AlertTypes = alertTypesFromAPI(rule.AlertTypes)
 	m.Enabled = types.BoolValue(rule.IsEnabled)
 	m.CooldownMinutes = types.Int64Value(int64(rule.CooldownMinutes))
 
@@ -288,6 +321,15 @@ func channelFromAPI(channel rustrakapi.AlertRuleChannelInput) (channelModel, err
 	}
 
 	return model, nil
+}
+
+func alertTypesFromAPI(alertTypes []rustrakapi.AlertType) types.Set {
+	names := make([]string, 0, len(alertTypes))
+	for _, alertType := range alertTypes {
+		names = append(names, string(alertType))
+	}
+
+	return stringSet(names)
 }
 
 func stringSet(values []string) types.Set {

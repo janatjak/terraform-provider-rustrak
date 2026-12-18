@@ -34,14 +34,17 @@ import (
 )
 
 var (
-	_ resource.Resource                = (*ruleResource)(nil)
-	_ resource.ResourceWithConfigure   = (*ruleResource)(nil)
-	_ resource.ResourceWithImportState = (*ruleResource)(nil)
-	_ resource.ResourceWithIdentity    = (*ruleResource)(nil)
+	_ resource.Resource                 = (*ruleResource)(nil)
+	_ resource.ResourceWithConfigure    = (*ruleResource)(nil)
+	_ resource.ResourceWithImportState  = (*ruleResource)(nil)
+	_ resource.ResourceWithIdentity     = (*ruleResource)(nil)
+	_ resource.ResourceWithUpgradeState = (*ruleResource)(nil)
 )
 
 var (
-	alertTypes = []string{"new_issue", "regression", "new_feedback", "new_event", "escalating"}
+	// alertTypes are the triggers a rule can name (models/alert.rs,
+	// AlertType).
+	alertTypes = []string{"new_issue", "regression", "new_feedback", "new_event", "escalating", "resolved"}
 	levels     = []string{"debug", "info", "warning", "error", "fatal"}
 	// issueTypes are the types an issue_type condition can name
 	// (models/alert.rs, ISSUE_TYPES).
@@ -68,9 +71,11 @@ func (r *ruleResource) Metadata(_ context.Context, req resource.MetadataRequest,
 
 func (r *ruleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
+		// Version 1 replaced alert_type with alert_types (Rustrak 0.40).
+		Version: 1,
 		MarkdownDescription: "An alert rule says when a project notifies its alert channels: on a new issue, on a " +
-			"regression (a resolved issue comes back) or on new user feedback, optionally filtered by level, " +
-			"environment and event count.",
+			"regression (a resolved issue comes back), on new user feedback, when an issue is resolved and on " +
+			"other triggers, optionally filtered by level, environment and event count.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.Int64Attribute{
 				MarkdownDescription: "Numeric rule ID.",
@@ -88,14 +93,20 @@ func (r *ruleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 				Required:            true,
 				Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
-			"alert_type": schema.StringAttribute{
-				MarkdownDescription: "When the rule fires: `new_issue`, `regression` (a resolved issue comes back), " +
-					"`new_feedback`, `new_event` (every event of an issue, new or not; set `cooldown_minutes` to " +
-					"hear of an issue once in a while) or `escalating` (an archived issue comes back: one archived " +
+			"alert_types": schema.SetAttribute{
+				MarkdownDescription: "What fires the rule, any of: `new_issue`, `regression` (a resolved issue comes " +
+					"back), `new_feedback`, `new_event` (every event of an issue, new or not; set `cooldown_minutes` " +
+					"to hear of an issue once in a while), `escalating` (an archived issue comes back: one archived " +
 					"until it escalates gets more events than forecast, or one archived until a number of events or " +
-					"users reaches it).",
-				Required:   true,
-				Validators: []validator.String{stringvalidator.OneOf(alertTypes...)},
+					"users reaches it) or `resolved` (an issue is resolved, by hand or by Rustrak). An event that " +
+					"meets several of them fires the rule once. Replaces `alert_type` of provider 0.2.0 and " +
+					"earlier: write `alert_types = [\"new_issue\"]` for `alert_type = \"new_issue\"`.",
+				ElementType: types.StringType,
+				Required:    true,
+				Validators: []validator.Set{
+					setvalidator.SizeAtLeast(1),
+					setvalidator.ValueStringsAre(stringvalidator.OneOf(alertTypes...)),
+				},
 			},
 			"enabled": schema.BoolAttribute{
 				MarkdownDescription: "Whether the rule fires. Defaults to `true`.",
@@ -105,20 +116,23 @@ func (r *ruleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 			"min_level": schema.StringAttribute{
 				MarkdownDescription: "Quietest event level that still fires: `debug`, `info`, `warning`, `error` or " +
-					"`fatal`. Not set means every level.",
+					"`fatal`. Not set means every level. A resolution has no level, so with `min_level` set the " +
+					"`resolved` trigger never fires.",
 				Optional:   true,
-				Validators: []validator.String{stringvalidator.OneOf(levels...)},
+				Validators: []validator.String{stringvalidator.OneOf(levels...), levelIgnoresResolutions{}},
 			},
 			"environments": schema.SetAttribute{
-				MarkdownDescription: "Only events from these environments fire. Empty (the default) means every environment.",
-				ElementType:         types.StringType,
-				Optional:            true,
-				Computed:            true,
-				Default:             setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{})),
+				MarkdownDescription: "Only events from these environments fire. Empty (the default) means every " +
+					"environment. A resolution has the environment of its issue only when the issue was seen in one " +
+					"environment, so with environments listed it fires only for such issues.",
+				ElementType: types.StringType,
+				Optional:    true,
+				Computed:    true,
+				Default:     setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{})),
 			},
 			"min_events": schema.Int64Attribute{
-				MarkdownDescription: "For `new_issue` rules: fire on the event that brings a new issue to this count " +
-					"instead of on its first event.",
+				MarkdownDescription: "For the `new_issue` trigger: fire on the event that brings a new issue to this " +
+					"count instead of on its first event. The other triggers do not count events.",
 				Optional:   true,
 				Validators: []validator.Int64{int64validator.AtLeast(1)},
 			},

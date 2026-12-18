@@ -45,6 +45,8 @@ resource "rustrak_project" "test" {
 				expectAttribute("rate_limit_per_minute", knownvalue.Null()),
 				expectAttribute("disabled_products", knownvalue.SetSizeExact(0)),
 				expectAttribute("scrub_ip_addresses", knownvalue.Bool(false)),
+				expectAttribute("replay_rage_click_issues", knownvalue.Bool(true)),
+				expectAttribute("replay_hydration_error_issues", knownvalue.Bool(true)),
 				expectAttribute("dsn", knownvalue.StringRegexp(regexp.MustCompile(`^https?://[0-9a-f]{32}@.+/\d+$`))),
 				expectAttribute("sentry_key", knownvalue.StringRegexp(
 					regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`))),
@@ -61,9 +63,12 @@ resource "rustrak_project" "test" {
   rate_limit_per_minute = 100
   rate_limit_per_hour   = 2000
   resolve_age_hours     = 72
-  disabled_products     = ["logs", "agents", "metrics"]
+  disabled_products     = ["logs", "agents", "metrics", "replays"]
   scrub_ip_addresses    = true
-  deletion_protection   = false
+
+  replay_rage_click_issues      = false
+  replay_hydration_error_issues = false
+  deletion_protection           = false
 }
 `, renamed),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -82,8 +87,11 @@ resource "rustrak_project" "test" {
 					knownvalue.StringExact("agents"),
 					knownvalue.StringExact("logs"),
 					knownvalue.StringExact("metrics"),
+					knownvalue.StringExact("replays"),
 				})),
 				expectAttribute("scrub_ip_addresses", knownvalue.Bool(true)),
+				expectAttribute("replay_rage_click_issues", knownvalue.Bool(false)),
+				expectAttribute("replay_hydration_error_issues", knownvalue.Bool(false)),
 			},
 		},
 		// Removing optional settings clears them; slug and platform stay.
@@ -102,6 +110,8 @@ resource "rustrak_project" "test" {
 				expectAttribute("resolve_age_hours", knownvalue.Null()),
 				expectAttribute("disabled_products", knownvalue.SetSizeExact(0)),
 				expectAttribute("scrub_ip_addresses", knownvalue.Bool(false)),
+				expectAttribute("replay_rage_click_issues", knownvalue.Bool(true)),
+				expectAttribute("replay_hydration_error_issues", knownvalue.Bool(true)),
 			},
 		},
 		// Import by ID with the import command.
@@ -143,7 +153,9 @@ resource "rustrak_project" "test" {
   resolve_age_hours     = 24
   disabled_products     = ["releases"]
   scrub_ip_addresses    = true
-  deletion_protection   = false
+
+  replay_hydration_error_issues = false
+  deletion_protection           = false
 }
 `, name, name),
 			ConfigStateChecks: []statecheck.StateCheck{
@@ -153,6 +165,8 @@ resource "rustrak_project" "test" {
 					knownvalue.StringExact("releases"),
 				})),
 				expectAttribute("scrub_ip_addresses", knownvalue.Bool(true)),
+				expectAttribute("replay_rage_click_issues", knownvalue.Bool(true)),
+				expectAttribute("replay_hydration_error_issues", knownvalue.Bool(false)),
 			},
 		},
 	))

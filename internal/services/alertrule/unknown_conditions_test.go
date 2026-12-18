@@ -35,7 +35,7 @@ func (f *fakeRule) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case r.URL.Path == "/health/version":
-		_, _ = w.Write([]byte(`{"version":"0.39.1"}`))
+		_, _ = w.Write([]byte(`{"version":"0.40.0"}`))
 
 	case r.Method == http.MethodPost && r.URL.Path == "/api/projects/1/alert-rules":
 		f.rule = map[string]any{
@@ -114,8 +114,8 @@ provider "rustrak" {
 
 resource "rustrak_alert_rule" "test" {
   project_id = 1
-  name       = %q
-  alert_type = "new_issue"
+  name        = %q
+  alert_types = ["new_issue"]
   %s
 }
 `, srv.URL, name, conditions)

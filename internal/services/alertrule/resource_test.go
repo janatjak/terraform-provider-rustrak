@@ -55,7 +55,7 @@ func ruleWithFilters(name, issueType string) string {
 resource "rustrak_alert_rule" "test" {
   project_id       = rustrak_project.test.id
   name             = "New errors"
-  alert_type       = "new_issue"
+  alert_types      = ["new_issue"]
   min_level        = "error"
   environments     = ["production", "staging"]
   min_events       = 3
@@ -120,9 +120,9 @@ func TestAccAlertRuleResource(t *testing.T) {
 			Config: fixtures(name) + `
 resource "rustrak_alert_rule" "test" {
   project_id = rustrak_project.test.id
-  name       = "Regressions"
-  alert_type = "regression"
-  enabled    = false
+  name        = "Regressions"
+  alert_types = ["regression"]
+  enabled     = false
 
   channels = [
     { channel_id = rustrak_alert_channel.hook.id },
@@ -133,7 +133,7 @@ resource "rustrak_alert_rule" "test" {
 				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 			},
 			ConfigStateChecks: []statecheck.StateCheck{
-				expectAttribute("alert_type", knownvalue.StringExact("regression")),
+				expectAttribute("alert_types", knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("regression")})),
 				expectAttribute("enabled", knownvalue.Bool(false)),
 				expectAttribute("min_level", knownvalue.Null()),
 				expectAttribute("min_events", knownvalue.Null()),
@@ -165,9 +165,9 @@ func TestAccAlertRuleResource_createDisabled(t *testing.T) {
 			Config: fixtures(name) + `
 resource "rustrak_alert_rule" "test" {
   project_id = rustrak_project.test.id
-  name       = "Feedback"
-  alert_type = "new_feedback"
-  enabled    = false
+  name        = "Feedback"
+  alert_types = ["new_feedback"]
+  enabled     = false
 }
 `,
 			ConfigStateChecks: []statecheck.StateCheck{
@@ -178,38 +178,48 @@ resource "rustrak_alert_rule" "test" {
 	))
 }
 
-// The triggers Rustrak 0.39 added, and a change from one to the other in
-// place.
-func TestAccAlertRuleResource_eventAndEscalatingTriggers(t *testing.T) {
+// A rule with several triggers, among them those Rustrak 0.39 and 0.40
+// added, changes them in place.
+func TestAccAlertRuleResource_triggers(t *testing.T) {
 	name := acctest.RandomName()
 
-	config := func(alertType string) string {
+	config := func(alertTypes string) string {
 		return fixtures(name) + fmt.Sprintf(`
 resource "rustrak_alert_rule" "test" {
   project_id       = rustrak_project.test.id
   name             = "Every event"
-  alert_type       = %q
+  alert_types      = %s
   cooldown_minutes = 30
 }
-`, alertType)
+`, alertTypes)
 	}
 
 	resource.ParallelTest(t, acctest.TestCase(t,
 		resource.TestStep{
-			Config: config("new_event"),
+			Config: config(`["new_event"]`),
 			ConfigStateChecks: []statecheck.StateCheck{
-				expectAttribute("alert_type", knownvalue.StringExact("new_event")),
+				expectAttribute("alert_types", knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("new_event")})),
 				expectAttribute("cooldown_minutes", knownvalue.Int64Exact(30)),
 			},
 		},
 		resource.TestStep{
-			Config: config("escalating"),
+			Config: config(`["resolved", "escalating", "new_event"]`),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 			},
 			ConfigStateChecks: []statecheck.StateCheck{
-				expectAttribute("alert_type", knownvalue.StringExact("escalating")),
+				expectAttribute("alert_types", knownvalue.SetExact([]knownvalue.Check{
+					knownvalue.StringExact("escalating"),
+					knownvalue.StringExact("new_event"),
+					knownvalue.StringExact("resolved"),
+				})),
 			},
+		},
+		resource.TestStep{
+			ResourceName:      address,
+			ImportState:       true,
+			ImportStateIdFunc: importID,
+			ImportStateVerify: true,
 		},
 	))
 }
@@ -218,8 +228,8 @@ func TestAccAlertRuleResource_disappears(t *testing.T) {
 	config := fixtures(acctest.RandomName()) + `
 resource "rustrak_alert_rule" "test" {
   project_id = rustrak_project.test.id
-  name       = "New errors"
-  alert_type = "new_issue"
+  name        = "New errors"
+  alert_types = ["new_issue"]
 }
 `
 
@@ -250,35 +260,44 @@ func TestAccAlertRuleResource_validation(t *testing.T) {
 		error string
 	}{
 		"unknown alert type": {
-			body:  `alert_type = "unmute"`,
+			body:  `alert_types = ["unmute"]`,
 			error: "value must be one of",
 		},
+		"no alert type": {
+			body:  `alert_types = []`,
+			error: "set must contain at least 1 elements",
+		},
+		// Provider 0.2.0 and earlier took a single trigger.
+		"alert_type": {
+			body:  `alert_type = "new_issue"`,
+			error: "Unsupported argument",
+		},
 		"two routings in one channel": {
-			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, email = { recipients = ["a@example.com"] }, webhook = { url = "https://example.com" } }]`,
+			body:  `alert_types = ["new_issue"]` + "\n" + `channels = [{ channel_id = 1, email = { recipients = ["a@example.com"] }, webhook = { url = "https://example.com" } }]`,
 			error: "Invalid Attribute Combination",
 		},
 		"empty slack routing": {
-			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, slack = {} }]`,
+			body:  `alert_types = ["new_issue"]` + "\n" + `channels = [{ channel_id = 1, slack = {} }]`,
 			error: "Invalid Attribute Combination",
 		},
 		"channel id beyond int32": {
-			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 4294967297 }]`,
+			body:  `alert_types = ["new_issue"]` + "\n" + `channels = [{ channel_id = 4294967297 }]`,
 			error: "must be between 1 and 2147483647",
 		},
 		"recipient without at sign": {
-			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, email = { recipients = ["ops"] } }]`,
+			body:  `alert_types = ["new_issue"]` + "\n" + `channels = [{ channel_id = 1, email = { recipients = ["ops"] } }]`,
 			error: "must be an email address",
 		},
 		// Rustrak keeps only the first entry of a channel and drops the rest.
 		"channel listed twice": {
-			body: `alert_type = "new_issue"` + "\n" + `channels = [` +
+			body: `alert_types = ["new_issue"]` + "\n" + `channels = [` +
 				`{ channel_id = 1, webhook = { url = "https://a.example.com" } }, ` +
 				`{ channel_id = 1, webhook = { url = "https://b.example.com" } }]`,
 			error: "Channel 1 is listed more than once",
 		},
 		// An empty map would be sent as no routing at all.
 		"empty extra headers": {
-			body:  `alert_type = "new_issue"` + "\n" + `channels = [{ channel_id = 1, webhook = { extra_headers = {} } }]`,
+			body:  `alert_types = ["new_issue"]` + "\n" + `channels = [{ channel_id = 1, webhook = { extra_headers = {} } }]`,
 			error: "map must contain at least 1 elements",
 		},
 	}

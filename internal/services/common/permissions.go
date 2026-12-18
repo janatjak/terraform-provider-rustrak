@@ -31,6 +31,7 @@ var permissionActions = map[string][]string{
 	"logs":            {"read"},
 	"metrics":         {"read"},
 	"sessions":        {"read"},
+	"replays":         {"read", "delete"},
 	"releases":        {"read", "create", "update", "delete"},
 	"source-maps":     {"read", "create"},
 	"alert-rules":     {"read", "create", "update", "delete"},

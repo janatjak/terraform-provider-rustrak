@@ -24,6 +24,9 @@ resource "rustrak_project" "api" {
 
   # Keep the client's IP address out of what the project stores.
   scrub_ip_addresses = true
+
+  # Do not open issues for rage clicks found in session replays.
+  replay_rage_click_issues = false
 }
 
 # Pass the DSN to the application, for example as an environment variable.
@@ -42,12 +45,14 @@ output "api_dsn" {
 ### Optional
 
 - `deletion_protection` (Boolean) Refuse to delete the project. Deleting a project deletes all its data, so this defaults to `true`: set it to `false` and apply before destroying the project.
-- `disabled_products` (Set of String) Products the project stops storing: `agents`, `crons`, `feedback`, `logs`, `metrics`, `performance` or `releases`. Data already stored is kept. Defaults to none.
+- `disabled_products` (Set of String) Products the project stops storing: `agents`, `crons`, `feedback`, `logs`, `metrics`, `performance`, `releases` or `replays` (session replays). Data already stored is kept. Defaults to none.
 - `forward_dsn` (String, Sensitive) Sentry DSN the project sends every event it receives on to, as it arrived, so Rustrak can run beside Sentry. Best effort: failures are only logged, and a Sentry on a private network is skipped unless the server sets `RUSTRAK_ALERTS_ALLOW_PRIVATE_NETWORKS`. Setting or changing it needs the `client-keys:read` permission; without it Rustrak does not return it, and the provider keeps the configured value.
 - `forward_enabled` (Boolean) Whether events go on to `forward_dsn`. Defaults to `true`; changing it needs the `client-keys:read` permission.
 - `platform` (String) Platform of the project, such as `python-django` or `javascript-nextjs`. When not set, Rustrak assigns one from the first event the project receives. Can be changed later, but not cleared.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts, like `rate_limit_per_minute`.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts. It can only tighten the instance-wide limit, never raise it. Not set means no project limit.
+- `replay_hydration_error_issues` (Boolean) Open an issue for a React hydration error in a session replay: the HTML the server rendered does not match the page. Defaults to `true`.
+- `replay_rage_click_issues` (Boolean) Open an issue for a rage click in a session replay: someone clicked the same link, button or input five times or more and the page did not change. Defaults to `true`.
 - `resolve_age_hours` (Number) Resolve an unresolved issue after this many hours without a new event (1 to 720). A later event reopens it as a regression. Not set turns automatic resolving off.
 - `scrub_ip_addresses` (Boolean) Do not store the client's IP address: the address an event came from and the IP fields of what it carries. It applies to what arrives from then on; data already stored keeps its addresses. Defaults to `false`. A server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores no address for any project, whatever this says.
 - `slug` (String) URL-friendly identifier: lowercase letters, digits and single hyphens, up to 100 characters. Derived from the name when not set (Rustrak then appends a number if it is taken). Can be changed later, but not cleared.

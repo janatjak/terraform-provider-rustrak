@@ -2,12 +2,12 @@
 page_title: "rustrak_alert_rule Resource - Rustrak"
 subcategory: ""
 description: |-
-  An alert rule says when a project notifies its alert channels: on a new issue, on a regression (a resolved issue comes back) or on new user feedback, optionally filtered by level, environment and event count.
+  An alert rule says when a project notifies its alert channels: on a new issue, on a regression (a resolved issue comes back), on new user feedback, when an issue is resolved and on other triggers, optionally filtered by level, environment and event count.
 ---
 
 # rustrak_alert_rule (Resource)
 
-An alert rule says when a project notifies its alert channels: on a new issue, on a regression (a resolved issue comes back) or on new user feedback, optionally filtered by level, environment and event count.
+An alert rule says when a project notifies its alert channels: on a new issue, on a regression (a resolved issue comes back), on new user feedback, when an issue is resolved and on other triggers, optionally filtered by level, environment and event count.
 
 ## Example Usage
 
@@ -16,7 +16,7 @@ An alert rule says when a project notifies its alert channels: on a new issue, o
 resource "rustrak_alert_rule" "api_new_errors" {
   project_id       = rustrak_project.api.id
   name             = "New errors"
-  alert_type       = "new_issue"
+  alert_types      = ["new_issue"]
   min_level        = "error"
   environments     = ["production"]
   cooldown_minutes = 30
@@ -33,11 +33,12 @@ resource "rustrak_alert_rule" "api_new_errors" {
   ]
 }
 
-# Regressions go to the on-call webhook with the channel's own routing.
+# Regressions and resolutions go to the on-call webhook with the channel's
+# own routing.
 resource "rustrak_alert_rule" "api_regressions" {
-  project_id = rustrak_project.api.id
-  name       = "Regressions"
-  alert_type = "regression"
+  project_id  = rustrak_project.api.id
+  name        = "Regressions and resolutions"
+  alert_types = ["regression", "resolved"]
 
   channels = [
     { channel_id = rustrak_alert_channel.ops_webhook.id },
@@ -50,7 +51,7 @@ resource "rustrak_alert_rule" "api_regressions" {
 
 ### Required
 
-- `alert_type` (String) When the rule fires: `new_issue`, `regression` (a resolved issue comes back), `new_feedback`, `new_event` (every event of an issue, new or not; set `cooldown_minutes` to hear of an issue once in a while) or `escalating` (an archived issue comes back: one archived until it escalates gets more events than forecast, or one archived until a number of events or users reaches it).
+- `alert_types` (Set of String) What fires the rule, any of: `new_issue`, `regression` (a resolved issue comes back), `new_feedback`, `new_event` (every event of an issue, new or not; set `cooldown_minutes` to hear of an issue once in a while), `escalating` (an archived issue comes back: one archived until it escalates gets more events than forecast, or one archived until a number of events or users reaches it) or `resolved` (an issue is resolved, by hand or by Rustrak). An event that meets several of them fires the rule once. Replaces `alert_type` of provider 0.2.0 and earlier: write `alert_types = ["new_issue"]` for `alert_type = "new_issue"`.
 - `name` (String) Display name.
 - `project_id` (Number) ID of the project the rule belongs to. Changing it replaces the rule.
 
@@ -59,10 +60,10 @@ resource "rustrak_alert_rule" "api_regressions" {
 - `channels` (Attributes Set) Alert channels the rule notifies. Each entry can override the channel's routing for this rule; set the routing that matches the channel's type. Defaults to none. (see [below for nested schema](#nestedatt--channels))
 - `cooldown_minutes` (Number) After firing for an issue, stay quiet for the same issue this many minutes. Defaults to `0`.
 - `enabled` (Boolean) Whether the rule fires. Defaults to `true`.
-- `environments` (Set of String) Only events from these environments fire. Empty (the default) means every environment.
+- `environments` (Set of String) Only events from these environments fire. Empty (the default) means every environment. A resolution has the environment of its issue only when the issue was seen in one environment, so with environments listed it fires only for such issues.
 - `issue_type` (Attributes) Fire only for issues of one type, or for every type but one. Not set fires for every type. (see [below for nested schema](#nestedatt--issue_type))
-- `min_events` (Number) For `new_issue` rules: fire on the event that brings a new issue to this count instead of on its first event.
-- `min_level` (String) Quietest event level that still fires: `debug`, `info`, `warning`, `error` or `fatal`. Not set means every level.
+- `min_events` (Number) For the `new_issue` trigger: fire on the event that brings a new issue to this count instead of on its first event. The other triggers do not count events.
+- `min_level` (String) Quietest event level that still fires: `debug`, `info`, `warning`, `error` or `fatal`. Not set means every level. A resolution has no level, so with `min_level` set the `resolved` trigger never fires.
 
 ### Read-Only
 

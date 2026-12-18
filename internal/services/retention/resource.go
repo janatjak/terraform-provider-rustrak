@@ -77,6 +77,7 @@ func (r *retentionResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 			"crons_days": daysAttribute("Days to keep cron monitor check-ins. The newest 720 of each monitor and " +
 				"environment are kept regardless, so a failure threshold can still count them."),
 			"metrics_days": daysAttribute("Days to keep application metrics."),
+			"replays_days": daysAttribute("Days to keep session replays, counted from their last segment."),
 			"debug_files_days": daysAttribute("Days to keep source maps, native debug files and ProGuard mappings, " +
 				"counted from their last upload or use, so one that still symbolicates events stays."),
 			"project_overrides": schema.SetNestedAttribute{
@@ -98,6 +99,7 @@ func (r *retentionResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 						"uptime_days":       daysAttribute("Days the project keeps the results of uptime checks."),
 						"crons_days":        daysAttribute("Days the project keeps cron monitor check-ins."),
 						"metrics_days":      daysAttribute("Days the project keeps application metrics."),
+						"replays_days":      daysAttribute("Days the project keeps session replays."),
 						"debug_files_days": daysAttribute("Days the project keeps source maps, native debug files " +
 							"and ProGuard mappings after their last upload or use."),
 					},
@@ -145,6 +147,7 @@ func overrideObjectType() types.ObjectType {
 		"uptime_days":       types.Int64Type,
 		"crons_days":        types.Int64Type,
 		"metrics_days":      types.Int64Type,
+		"replays_days":      types.Int64Type,
 		"debug_files_days":  types.Int64Type,
 	}}
 }
