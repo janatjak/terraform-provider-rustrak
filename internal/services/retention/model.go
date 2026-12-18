@@ -30,6 +30,7 @@ type resourceModel struct {
 	UptimeDays       types.Int64     `tfsdk:"uptime_days"`
 	CronsDays        types.Int64     `tfsdk:"crons_days"`
 	MetricsDays      types.Int64     `tfsdk:"metrics_days"`
+	ReplaysDays      types.Int64     `tfsdk:"replays_days"`
 	DebugFilesDays   types.Int64     `tfsdk:"debug_files_days"`
 	ProjectOverrides []overrideModel `tfsdk:"project_overrides"`
 	Frequency        types.String    `tfsdk:"frequency"`
@@ -45,13 +46,15 @@ type overrideModel struct {
 	UptimeDays       types.Int64 `tfsdk:"uptime_days"`
 	CronsDays        types.Int64 `tfsdk:"crons_days"`
 	MetricsDays      types.Int64 `tfsdk:"metrics_days"`
+	ReplaysDays      types.Int64 `tfsdk:"replays_days"`
 	DebugFilesDays   types.Int64 `tfsdk:"debug_files_days"`
 }
 
 // windowKeys are the retention windows this provider version manages.
 // Rustrak reads a window left out of a request as "keep forever".
 var windowKeys = []string{
-	"events_days", "transactions_days", "logs_days", "uptime_days", "crons_days", "metrics_days", "debug_files_days",
+	"events_days", "transactions_days", "logs_days", "uptime_days", "crons_days", "metrics_days", "replays_days",
+	"debug_files_days",
 }
 
 // settings builds the settings to store from the plan.
@@ -66,6 +69,7 @@ func settings(plan resourceModel) rustrakapi.RetentionSettings {
 			UptimeDays:       common.NullableInt64(override.UptimeDays),
 			CronsDays:        common.NullableInt64(override.CronsDays),
 			MetricsDays:      common.NullableInt64(override.MetricsDays),
+			ReplaysDays:      common.NullableInt64(override.ReplaysDays),
 			DebugFilesDays:   common.NullableInt64(override.DebugFilesDays),
 		})
 	}
@@ -78,6 +82,7 @@ func settings(plan resourceModel) rustrakapi.RetentionSettings {
 			UptimeDays:       common.NullableInt64(plan.UptimeDays),
 			CronsDays:        common.NullableInt64(plan.CronsDays),
 			MetricsDays:      common.NullableInt64(plan.MetricsDays),
+			ReplaysDays:      common.NullableInt64(plan.ReplaysDays),
 			DebugFilesDays:   common.NullableInt64(plan.DebugFilesDays),
 		},
 		Overrides: overrides,
@@ -99,6 +104,7 @@ func defaults() rustrakapi.RetentionSettings {
 		UptimeDays:       forever,
 		CronsDays:        forever,
 		MetricsDays:      forever,
+		ReplaysDays:      forever,
 		DebugFilesDays:   forever,
 		Frequency:        types.StringValue(string(defaultFrequency)),
 		Hour:             types.Int64Value(defaultHour),
@@ -162,6 +168,7 @@ func (m *resourceModel) readFrom(stored *rustrakapi.RetentionSettings) {
 	m.UptimeDays = common.Int64FromNullable(stored.Defaults.UptimeDays)
 	m.CronsDays = common.Int64FromNullable(stored.Defaults.CronsDays)
 	m.MetricsDays = common.Int64FromNullable(stored.Defaults.MetricsDays)
+	m.ReplaysDays = common.Int64FromNullable(stored.Defaults.ReplaysDays)
 	m.DebugFilesDays = common.Int64FromNullable(stored.Defaults.DebugFilesDays)
 	m.Frequency = types.StringValue(string(stored.Frequency))
 	m.Hour = types.Int64Value(int64(stored.Hour))
@@ -177,6 +184,7 @@ func (m *resourceModel) readFrom(stored *rustrakapi.RetentionSettings) {
 			UptimeDays:       common.Int64FromNullable(override.UptimeDays),
 			CronsDays:        common.Int64FromNullable(override.CronsDays),
 			MetricsDays:      common.Int64FromNullable(override.MetricsDays),
+			ReplaysDays:      common.Int64FromNullable(override.ReplaysDays),
 			DebugFilesDays:   common.Int64FromNullable(override.DebugFilesDays),
 		})
 	}

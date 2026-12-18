@@ -2,7 +2,7 @@
 resource "rustrak_alert_rule" "api_new_errors" {
   project_id       = rustrak_project.api.id
   name             = "New errors"
-  alert_type       = "new_issue"
+  alert_types      = ["new_issue"]
   min_level        = "error"
   environments     = ["production"]
   cooldown_minutes = 30
@@ -19,11 +19,12 @@ resource "rustrak_alert_rule" "api_new_errors" {
   ]
 }
 
-# Regressions go to the on-call webhook with the channel's own routing.
+# Regressions and resolutions go to the on-call webhook with the channel's
+# own routing.
 resource "rustrak_alert_rule" "api_regressions" {
-  project_id = rustrak_project.api.id
-  name       = "Regressions"
-  alert_type = "regression"
+  project_id  = rustrak_project.api.id
+  name        = "Regressions and resolutions"
+  alert_types = ["regression", "resolved"]
 
   channels = [
     { channel_id = rustrak_alert_channel.ops_webhook.id },

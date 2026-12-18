@@ -82,6 +82,14 @@ func (d *projectDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 					"server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores none for any project, whatever this says.",
 				Computed: true,
 			},
+			"replay_rage_click_issues": schema.BoolAttribute{
+				MarkdownDescription: "Whether a rage click in a session replay opens an issue.",
+				Computed:            true,
+			},
+			"replay_hydration_error_issues": schema.BoolAttribute{
+				MarkdownDescription: "Whether a React hydration error in a session replay opens an issue.",
+				Computed:            true,
+			},
 			"dsn": schema.StringAttribute{
 				MarkdownDescription: "DSN to configure SDKs with. Null when the token lacks the `client-keys:read` permission.",
 				Computed:            true,

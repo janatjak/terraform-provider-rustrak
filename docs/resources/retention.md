@@ -12,16 +12,17 @@ How long the instance keeps each kind of data, by default and per project, and w
 ## Example Usage
 
 ```terraform
-# Keep errors for 90 days, transactions for 30, logs for 14, uptime checks
-# and cron check-ins for 30 and source maps for 180 days after their last
-# use, except for the API project, which keeps its errors for a year. Clean
-# up nightly at 02:00 UTC.
+# Keep errors for 90 days, transactions for 30, logs for 14, uptime checks,
+# cron check-ins and session replays for 30 and source maps for 180 days
+# after their last use, except for the API project, which keeps its errors
+# for a year. Clean up nightly at 02:00 UTC.
 resource "rustrak_retention" "this" {
   events_days       = 90
   transactions_days = 30
   logs_days         = 14
   uptime_days       = 30
   crons_days        = 30
+  replays_days      = 30
   debug_files_days  = 180
   hour              = 2
 
@@ -33,6 +34,7 @@ resource "rustrak_retention" "this" {
       logs_days         = 14
       uptime_days       = 30
       crons_days        = 30
+      replays_days      = 30
       debug_files_days  = 180
     },
   ]
@@ -52,6 +54,7 @@ resource "rustrak_retention" "this" {
 - `logs_days` (Number) Days to keep logs. 1 to 36500; not set keeps them forever.
 - `metrics_days` (Number) Days to keep application metrics. 1 to 36500; not set keeps them forever.
 - `project_overrides` (Attributes Set) Projects that keep their data for other windows. An override replaces the defaults whole: a window it leaves out keeps that kind forever. Defaults to none. (see [below for nested schema](#nestedatt--project_overrides))
+- `replays_days` (Number) Days to keep session replays, counted from their last segment. 1 to 36500; not set keeps them forever.
 - `transactions_days` (Number) Days to keep transactions with their spans. 1 to 36500; not set keeps them forever.
 - `uptime_days` (Number) Days to keep the results of uptime checks. 1 to 36500; not set keeps them forever.
 - `weekday` (Number) Day a weekly cleanup runs, 0 for Sunday to 6 for Saturday. Defaults to `0`.
@@ -74,6 +77,7 @@ Optional:
 - `events_days` (Number) Days the project keeps error events. 1 to 36500; not set keeps them forever.
 - `logs_days` (Number) Days the project keeps logs. 1 to 36500; not set keeps them forever.
 - `metrics_days` (Number) Days the project keeps application metrics. 1 to 36500; not set keeps them forever.
+- `replays_days` (Number) Days the project keeps session replays. 1 to 36500; not set keeps them forever.
 - `transactions_days` (Number) Days the project keeps transactions. 1 to 36500; not set keeps them forever.
 - `uptime_days` (Number) Days the project keeps the results of uptime checks. 1 to 36500; not set keeps them forever.
 

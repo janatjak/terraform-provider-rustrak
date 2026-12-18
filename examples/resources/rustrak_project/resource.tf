@@ -10,6 +10,9 @@ resource "rustrak_project" "api" {
 
   # Keep the client's IP address out of what the project stores.
   scrub_ip_addresses = true
+
+  # Do not open issues for rage clicks found in session replays.
+  replay_rage_click_issues = false
 }
 
 # Pass the DSN to the application, for example as an environment variable.

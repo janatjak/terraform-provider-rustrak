@@ -14,14 +14,16 @@ import (
 func planWith(settings func(*resourceModel)) resourceModel {
 	plan := resourceModel{
 		projectAttributes: projectAttributes{
-			Name:               types.StringValue("API"),
-			Slug:               types.StringNull(),
-			Platform:           types.StringNull(),
-			RateLimitPerMinute: types.Int64Null(),
-			RateLimitPerHour:   types.Int64Null(),
-			ResolveAgeHours:    types.Int64Null(),
-			DisabledProducts:   types.SetValueMust(types.StringType, []attr.Value{}),
-			ScrubIPAddresses:   types.BoolValue(false),
+			Name:                       types.StringValue("API"),
+			Slug:                       types.StringNull(),
+			Platform:                   types.StringNull(),
+			RateLimitPerMinute:         types.Int64Null(),
+			RateLimitPerHour:           types.Int64Null(),
+			ResolveAgeHours:            types.Int64Null(),
+			DisabledProducts:           types.SetValueMust(types.StringType, []attr.Value{}),
+			ScrubIPAddresses:           types.BoolValue(false),
+			ReplayRageClickIssues:      types.BoolValue(true),
+			ReplayHydrationErrorIssues: types.BoolValue(true),
 		},
 		ForwardDSN:         types.StringNull(),
 		ForwardEnabled:     types.BoolValue(true),
@@ -86,7 +88,7 @@ func TestSettingsRequestSendsNullForUnsetSettings(t *testing.T) {
 	}
 
 	got := toJSON(t, body)
-	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":100,"resolve_age":null,"scrub_ip_addresses":false}`
+	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":100,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`
 
 	if got != want {
 		t.Errorf("settingsRequest() = %s, want %s", got, want)
@@ -112,8 +114,36 @@ func TestSettingsRequestTurnsIPScrubbingOn(t *testing.T) {
 	}
 
 	got := toJSON(t, body)
-	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null,` +
+	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,` +
 		`"scrub_ip_addresses":true}`
+
+	if got != want {
+		t.Errorf("settingsRequest() = %s, want %s", got, want)
+	}
+}
+
+// The replay issues are on by default, and Rustrak takes them only on
+// update, so turning one off for a new project needs the follow-up request.
+func TestSettingsRequestTurnsReplayIssuesOff(t *testing.T) {
+	t.Parallel()
+
+	plan := planWith(func(p *resourceModel) {
+		p.ReplayRageClickIssues = types.BoolValue(false)
+	})
+
+	body, needed, diags := settingsRequest(context.Background(), plan)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	if !needed {
+		t.Error("a plan that turns rage click issues off needs a follow-up update")
+	}
+
+	got := toJSON(t, body)
+	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":null,` +
+		`"replay_hydration_error_issues":true,"replay_rage_click_issues":false,"resolve_age":null,` +
+		`"scrub_ip_addresses":false}`
 
 	if got != want {
 		t.Errorf("settingsRequest() = %s, want %s", got, want)
@@ -135,7 +165,7 @@ func TestUpdateRequestLeavesOutUnsetSlugAndPlatform(t *testing.T) {
 
 	got := toJSON(t, body)
 	want := `{"disabled_products":["logs"],"name":"API","rate_limit_per_hour":null,` +
-		`"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false,"slug":"api"}`
+		`"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false,"slug":"api"}`
 
 	if got != want {
 		t.Errorf("updateRequest() = %s, want %s", got, want)
@@ -165,21 +195,21 @@ func TestUpdateRequestSendsForwardingOnlyWhenItChanges(t *testing.T) {
 			name:  "unchanged",
 			plan:  forwarding(types.StringValue(dsn), true),
 			state: forwarding(types.StringValue(dsn), true),
-			want:  `{"disabled_products":[],"name":"API","rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false}`,
+			want:  `{"disabled_products":[],"name":"API","rate_limit_per_hour":null,"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`,
 		},
 		{
 			name:  "set",
 			plan:  forwarding(types.StringValue(dsn), true),
 			state: forwarding(types.StringNull(), true),
 			want: `{"disabled_products":[],"forward_dsn":"` + dsn + `","name":"API","rate_limit_per_hour":null,` +
-				`"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false}`,
+				`"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`,
 		},
 		{
 			name:  "removed and switched off",
 			plan:  forwarding(types.StringNull(), false),
 			state: forwarding(types.StringValue(dsn), true),
 			want: `{"disabled_products":[],"forward_dsn":null,"forward_enabled":false,"name":"API",` +
-				`"rate_limit_per_hour":null,"rate_limit_per_minute":null,"resolve_age":null,"scrub_ip_addresses":false}`,
+				`"rate_limit_per_hour":null,"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`,
 		},
 	}
 

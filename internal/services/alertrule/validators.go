@@ -5,7 +5,9 @@ package alertrule
 import (
 	"context"
 	"fmt"
+	"slices"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -62,4 +64,35 @@ func channelID(element any) (int64, bool) {
 	}
 
 	return id.ValueInt64(), true
+}
+
+// levelIgnoresResolutions warns when min_level is set on a rule with the
+// resolved trigger. A resolution has no level, and Rustrak, like Sentry's
+// LevelConditionHandler, never lets one past a level filter: that trigger
+// would never fire.
+type levelIgnoresResolutions struct{}
+
+func (levelIgnoresResolutions) Description(context.Context) string {
+	return "keeps the resolved trigger from firing"
+}
+
+func (v levelIgnoresResolutions) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (levelIgnoresResolutions) ValidateString(ctx context.Context, req validator.StringRequest, resp *validator.StringResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+
+	var alertTypes types.Set
+
+	diags := req.Config.GetAttribute(ctx, path.Root("alert_types"), &alertTypes)
+	if diags.HasError() || !slices.ContainsFunc(alertTypes.Elements(), types.StringValue("resolved").Equal) {
+		return
+	}
+
+	resp.Diagnostics.AddAttributeWarning(req.Path, "The resolved trigger never fires with min_level",
+		"A resolution has no level, so Rustrak never lets one past min_level. Remove min_level, or move the "+
+			"resolved trigger to a rule of its own.")
 }

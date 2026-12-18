@@ -25,10 +25,10 @@ resource "rustrak_alert_channel" "slack" {
 }
 
 resource "rustrak_alert_rule" "api_errors" {
-  project_id = rustrak_project.api.id
-  name       = "New errors in production"
-  alert_type = "new_issue"
-  min_level  = "error"
+  project_id  = rustrak_project.api.id
+  name        = "New errors in production"
+  alert_types = ["new_issue"]
+  min_level   = "error"
 
   environments = ["production"]
 

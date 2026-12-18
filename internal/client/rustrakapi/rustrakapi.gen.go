@@ -49,6 +49,7 @@ const (
 	AlertTypeNewFeedback AlertType = "new_feedback"
 	AlertTypeNewIssue    AlertType = "new_issue"
 	AlertTypeRegression  AlertType = "regression"
+	AlertTypeResolved    AlertType = "resolved"
 )
 
 // Valid indicates whether the value is a known member of the AlertType enum.
@@ -63,6 +64,8 @@ func (e AlertType) Valid() bool {
 	case AlertTypeNewIssue:
 		return true
 	case AlertTypeRegression:
+		return true
+	case AlertTypeResolved:
 		return true
 	default:
 		return false
@@ -568,6 +571,7 @@ const (
 	ProductMetrics     Product = "metrics"
 	ProductPerformance Product = "performance"
 	ProductReleases    Product = "releases"
+	ProductReplays     Product = "replays"
 )
 
 // Valid indicates whether the value is a known member of the Product enum.
@@ -588,6 +592,8 @@ func (e Product) Valid() bool {
 	case ProductPerformance:
 		return true
 	case ProductReleases:
+		return true
+	case ProductReplays:
 		return true
 	default:
 		return false
@@ -676,6 +682,7 @@ const (
 	ResourceProjectMembers Resource = "project-members"
 	ResourceProjects       Resource = "projects"
 	ResourceReleases       Resource = "releases"
+	ResourceReplays        Resource = "replays"
 	ResourceRoles          Resource = "roles"
 	ResourceSessions       Resource = "sessions"
 	ResourceSourceMaps     Resource = "source-maps"
@@ -721,6 +728,8 @@ func (e Resource) Valid() bool {
 	case ResourceProjects:
 		return true
 	case ResourceReleases:
+		return true
+	case ResourceReplays:
 		return true
 	case ResourceRoles:
 		return true
@@ -950,7 +959,7 @@ type AlertRuleChannelInput struct {
 
 // AlertRuleResponse defines model for AlertRuleResponse.
 type AlertRuleResponse struct {
-	AlertType       AlertType                    `json:"alert_type"`
+	AlertTypes      []AlertType                  `json:"alert_types"`
 	Channels        []AlertRuleChannelInput      `json:"channels"`
 	Conditions      map[string]any               `json:"conditions"`
 	CooldownMinutes int32                        `json:"cooldown_minutes"`
@@ -1124,6 +1133,7 @@ type CleanupCounts struct {
 	Logs            int64 `json:"logs"`
 	Metrics         int64 `json:"metrics"`
 	PluginRows      int64 `json:"plugin_rows"`
+	Replays         int64 `json:"replays"`
 	SourceMaps      int64 `json:"source_maps"`
 	Spans           int64 `json:"spans"`
 	Transactions    int64 `json:"transactions"`
@@ -1196,7 +1206,7 @@ type CreateAlertIntegration struct {
 
 // CreateAlertRule defines model for CreateAlertRule.
 type CreateAlertRule struct {
-	AlertType       AlertType                `json:"alert_type"`
+	AlertTypes      []AlertType              `json:"alert_types"`
 	Channels        *[]AlertRuleChannelInput `json:"channels,omitempty"`
 	Conditions      *map[string]any          `json:"conditions,omitempty"`
 	CooldownMinutes *int32                   `json:"cooldown_minutes,omitempty"`
@@ -1507,26 +1517,28 @@ type ProjectMember struct {
 
 // ProjectResponse defines model for ProjectResponse.
 type ProjectResponse struct {
-	CreatedAt             time.Time                           `json:"created_at"`
-	DigestedEventCount    int32                               `json:"digested_event_count"`
-	DisabledProducts      []Product                           `json:"disabled_products"`
-	Dsn                   nullable.Nullable[string]           `json:"dsn"`
-	ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
-	ForwardEnabled        bool                                `json:"forward_enabled"`
-	Id                    int32                               `json:"id"`
-	Name                  string                              `json:"name"`
-	Platform              nullable.Nullable[string]           `json:"platform"`
-	ProductOrder          []Product                           `json:"product_order"`
-	RateLimitPerHour      nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
-	RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
-	RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
-	ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
-	ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
-	SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
-	Slug                  string                              `json:"slug"`
-	Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
-	StoredEventCount      int32                               `json:"stored_event_count"`
-	UpdatedAt             time.Time                           `json:"updated_at"`
+	CreatedAt                  time.Time                           `json:"created_at"`
+	DigestedEventCount         int32                               `json:"digested_event_count"`
+	DisabledProducts           []Product                           `json:"disabled_products"`
+	Dsn                        nullable.Nullable[string]           `json:"dsn"`
+	ForwardDsn                 nullable.Nullable[string]           `json:"forward_dsn"`
+	ForwardEnabled             bool                                `json:"forward_enabled"`
+	Id                         int32                               `json:"id"`
+	Name                       string                              `json:"name"`
+	Platform                   nullable.Nullable[string]           `json:"platform"`
+	ProductOrder               []Product                           `json:"product_order"`
+	RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
+	RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
+	RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+	ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
+	ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
+	ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+	ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+	SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
+	Slug                       string                              `json:"slug"`
+	Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
+	StoredEventCount           int32                               `json:"stored_event_count"`
+	UpdatedAt                  time.Time                           `json:"updated_at"`
 }
 
 // ProjectRetention defines model for ProjectRetention.
@@ -1537,6 +1549,7 @@ type ProjectRetention struct {
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
 	MetricsDays      nullable.Nullable[int64] `json:"metrics_days"`
 	ProjectId        int32                    `json:"project_id"`
+	ReplaysDays      nullable.Nullable[int64] `json:"replays_days"`
 	TransactionsDays nullable.Nullable[int64] `json:"transactions_days"`
 	UptimeDays       nullable.Nullable[int64] `json:"uptime_days"`
 }
@@ -1583,6 +1596,7 @@ type RetentionWindows struct {
 	EventsDays       nullable.Nullable[int64] `json:"events_days"`
 	LogsDays         nullable.Nullable[int64] `json:"logs_days"`
 	MetricsDays      nullable.Nullable[int64] `json:"metrics_days"`
+	ReplaysDays      nullable.Nullable[int64] `json:"replays_days"`
 	TransactionsDays nullable.Nullable[int64] `json:"transactions_days"`
 	UptimeDays       nullable.Nullable[int64] `json:"uptime_days"`
 }
@@ -1688,7 +1702,7 @@ type UpdateAlertIntegration struct {
 
 // UpdateAlertRule defines model for UpdateAlertRule.
 type UpdateAlertRule struct {
-	AlertType       nullable.Nullable[AlertType]               `json:"alert_type,omitempty"`
+	AlertTypes      nullable.Nullable[[]AlertType]             `json:"alert_types,omitempty"`
 	Channels        nullable.Nullable[[]AlertRuleChannelInput] `json:"channels,omitempty"`
 	Conditions      nullable.Nullable[map[string]any]          `json:"conditions,omitempty"`
 	CooldownMinutes nullable.Nullable[int32]                   `json:"cooldown_minutes,omitempty"`
@@ -1705,17 +1719,19 @@ type UpdateMonitor struct {
 
 // UpdateProject defines model for UpdateProject.
 type UpdateProject struct {
-	DisabledProducts   nullable.Nullable[[]Product] `json:"disabled_products,omitempty"`
-	ForwardDsn         nullable.Nullable[string]    `json:"forward_dsn,omitempty"`
-	ForwardEnabled     nullable.Nullable[bool]      `json:"forward_enabled,omitempty"`
-	Name               nullable.Nullable[string]    `json:"name,omitempty"`
-	Platform           nullable.Nullable[string]    `json:"platform,omitempty"`
-	ProductOrder       nullable.Nullable[[]Product] `json:"product_order,omitempty"`
-	RateLimitPerHour   nullable.Nullable[int64]     `json:"rate_limit_per_hour,omitempty"`
-	RateLimitPerMinute nullable.Nullable[int64]     `json:"rate_limit_per_minute,omitempty"`
-	ResolveAge         nullable.Nullable[int64]     `json:"resolve_age,omitempty"`
-	ScrubIpAddresses   nullable.Nullable[bool]      `json:"scrub_ip_addresses,omitempty"`
-	Slug               nullable.Nullable[string]    `json:"slug,omitempty"`
+	DisabledProducts           nullable.Nullable[[]Product] `json:"disabled_products,omitempty"`
+	ForwardDsn                 nullable.Nullable[string]    `json:"forward_dsn,omitempty"`
+	ForwardEnabled             nullable.Nullable[bool]      `json:"forward_enabled,omitempty"`
+	Name                       nullable.Nullable[string]    `json:"name,omitempty"`
+	Platform                   nullable.Nullable[string]    `json:"platform,omitempty"`
+	ProductOrder               nullable.Nullable[[]Product] `json:"product_order,omitempty"`
+	RateLimitPerHour           nullable.Nullable[int64]     `json:"rate_limit_per_hour,omitempty"`
+	RateLimitPerMinute         nullable.Nullable[int64]     `json:"rate_limit_per_minute,omitempty"`
+	ReplayHydrationErrorIssues nullable.Nullable[bool]      `json:"replay_hydration_error_issues,omitempty"`
+	ReplayRageClickIssues      nullable.Nullable[bool]      `json:"replay_rage_click_issues,omitempty"`
+	ResolveAge                 nullable.Nullable[int64]     `json:"resolve_age,omitempty"`
+	ScrubIpAddresses           nullable.Nullable[bool]      `json:"scrub_ip_addresses,omitempty"`
+	Slug                       nullable.Nullable[string]    `json:"slug,omitempty"`
 }
 
 // UpdateUptimeMonitor defines model for UpdateUptimeMonitor.
@@ -6580,26 +6596,28 @@ type ProjectsListResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Items []struct {
-			CreatedAt             time.Time                           `json:"created_at"`
-			DigestedEventCount    int32                               `json:"digested_event_count"`
-			DisabledProducts      []Product                           `json:"disabled_products"`
-			Dsn                   nullable.Nullable[string]           `json:"dsn"`
-			ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
-			ForwardEnabled        bool                                `json:"forward_enabled"`
-			Id                    int32                               `json:"id"`
-			Name                  string                              `json:"name"`
-			Platform              nullable.Nullable[string]           `json:"platform"`
-			ProductOrder          []Product                           `json:"product_order"`
-			RateLimitPerHour      nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
-			RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
-			RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
-			ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
-			ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
-			SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
-			Slug                  string                              `json:"slug"`
-			Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
-			StoredEventCount      int32                               `json:"stored_event_count"`
-			UpdatedAt             time.Time                           `json:"updated_at"`
+			CreatedAt                  time.Time                           `json:"created_at"`
+			DigestedEventCount         int32                               `json:"digested_event_count"`
+			DisabledProducts           []Product                           `json:"disabled_products"`
+			Dsn                        nullable.Nullable[string]           `json:"dsn"`
+			ForwardDsn                 nullable.Nullable[string]           `json:"forward_dsn"`
+			ForwardEnabled             bool                                `json:"forward_enabled"`
+			Id                         int32                               `json:"id"`
+			Name                       string                              `json:"name"`
+			Platform                   nullable.Nullable[string]           `json:"platform"`
+			ProductOrder               []Product                           `json:"product_order"`
+			RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
+			RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
+			RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+			ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
+			ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
+			ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+			ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+			SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
+			Slug                       string                              `json:"slug"`
+			Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
+			StoredEventCount           int32                               `json:"stored_event_count"`
+			UpdatedAt                  time.Time                           `json:"updated_at"`
 		} `json:"items"`
 		Page       int64 `json:"page"`
 		PerPage    int64 `json:"per_page"`
@@ -6613,26 +6631,28 @@ type ProjectsListResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ProjectsListResponse) GetJSON200() *struct {
 	Items []struct {
-		CreatedAt             time.Time                           `json:"created_at"`
-		DigestedEventCount    int32                               `json:"digested_event_count"`
-		DisabledProducts      []Product                           `json:"disabled_products"`
-		Dsn                   nullable.Nullable[string]           `json:"dsn"`
-		ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
-		ForwardEnabled        bool                                `json:"forward_enabled"`
-		Id                    int32                               `json:"id"`
-		Name                  string                              `json:"name"`
-		Platform              nullable.Nullable[string]           `json:"platform"`
-		ProductOrder          []Product                           `json:"product_order"`
-		RateLimitPerHour      nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
-		RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
-		RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
-		ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
-		ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
-		SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
-		Slug                  string                              `json:"slug"`
-		Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
-		StoredEventCount      int32                               `json:"stored_event_count"`
-		UpdatedAt             time.Time                           `json:"updated_at"`
+		CreatedAt                  time.Time                           `json:"created_at"`
+		DigestedEventCount         int32                               `json:"digested_event_count"`
+		DisabledProducts           []Product                           `json:"disabled_products"`
+		Dsn                        nullable.Nullable[string]           `json:"dsn"`
+		ForwardDsn                 nullable.Nullable[string]           `json:"forward_dsn"`
+		ForwardEnabled             bool                                `json:"forward_enabled"`
+		Id                         int32                               `json:"id"`
+		Name                       string                              `json:"name"`
+		Platform                   nullable.Nullable[string]           `json:"platform"`
+		ProductOrder               []Product                           `json:"product_order"`
+		RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
+		RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
+		RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+		ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
+		ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
+		ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+		ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+		SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
+		Slug                       string                              `json:"slug"`
+		Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
+		StoredEventCount           int32                               `json:"stored_event_count"`
+		UpdatedAt                  time.Time                           `json:"updated_at"`
 	} `json:"items"`
 	Page       int64 `json:"page"`
 	PerPage    int64 `json:"per_page"`
@@ -10167,26 +10187,28 @@ func ParseProjectsListResponse(rsp *http.Response) (*ProjectsListResponse, error
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Items []struct {
-				CreatedAt             time.Time                           `json:"created_at"`
-				DigestedEventCount    int32                               `json:"digested_event_count"`
-				DisabledProducts      []Product                           `json:"disabled_products"`
-				Dsn                   nullable.Nullable[string]           `json:"dsn"`
-				ForwardDsn            nullable.Nullable[string]           `json:"forward_dsn"`
-				ForwardEnabled        bool                                `json:"forward_enabled"`
-				Id                    int32                               `json:"id"`
-				Name                  string                              `json:"name"`
-				Platform              nullable.Nullable[string]           `json:"platform"`
-				ProductOrder          []Product                           `json:"product_order"`
-				RateLimitPerHour      nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
-				RateLimitPerMinute    nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
-				RateLimitedEventCount int64                               `json:"rate_limited_event_count"`
-				ResolveAge            nullable.Nullable[int64]            `json:"resolve_age"`
-				ScrubIpAddresses      bool                                `json:"scrub_ip_addresses"`
-				SentryKey             nullable.Nullable[string]           `json:"sentry_key"`
-				Slug                  string                              `json:"slug"`
-				Stats                 nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
-				StoredEventCount      int32                               `json:"stored_event_count"`
-				UpdatedAt             time.Time                           `json:"updated_at"`
+				CreatedAt                  time.Time                           `json:"created_at"`
+				DigestedEventCount         int32                               `json:"digested_event_count"`
+				DisabledProducts           []Product                           `json:"disabled_products"`
+				Dsn                        nullable.Nullable[string]           `json:"dsn"`
+				ForwardDsn                 nullable.Nullable[string]           `json:"forward_dsn"`
+				ForwardEnabled             bool                                `json:"forward_enabled"`
+				Id                         int32                               `json:"id"`
+				Name                       string                              `json:"name"`
+				Platform                   nullable.Nullable[string]           `json:"platform"`
+				ProductOrder               []Product                           `json:"product_order"`
+				RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
+				RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
+				RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+				ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
+				ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
+				ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+				ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+				SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
+				Slug                       string                              `json:"slug"`
+				Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
+				StoredEventCount           int32                               `json:"stored_event_count"`
+				UpdatedAt                  time.Time                           `json:"updated_at"`
 			} `json:"items"`
 			Page       int64 `json:"page"`
 			PerPage    int64 `json:"per_page"`
