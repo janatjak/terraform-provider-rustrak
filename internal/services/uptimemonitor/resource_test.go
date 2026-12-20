@@ -341,6 +341,10 @@ func TestAccUptimeMonitorResource_validation(t *testing.T) {
 			body:  required + `url = "https://example.com/"` + "\n" + `headers_wo = { "Host" = "example.org" }`,
 			error: "value must be none of",
 		},
+		"connection header": {
+			body:  required + `url = "https://example.com/"` + "\n" + `headers_wo = { "Connection" = "close" }`,
+			error: "value must be none of",
+		},
 		"invalid header name": {
 			body:  required + `url = "https://example.com/"` + "\n" + `headers_wo = { "X Token" = "secret" }`,
 			error: "must be a valid HTTP header name",
