@@ -59,8 +59,10 @@ var (
 	intervals = []int64{60, 300, 600, 1200, 1800, 3600}
 	methods   = []string{"GET", "POST", "HEAD", "PUT", "DELETE", "PATCH", "OPTIONS"}
 
-	// reservedHeaders are set by Rustrak itself and refused in a monitor.
-	reservedHeaders = []string{"host", "content-length", "transfer-encoding", "sentry-trace"}
+	// reservedHeaders are refused in a monitor: Rustrak sets the first four
+	// itself, and since 0.40.1 refuses Connection, which could name headers a
+	// proxy on the way must drop.
+	reservedHeaders = []string{"host", "content-length", "transfer-encoding", "sentry-trace", "connection"}
 
 	// headerName is an HTTP token; headerValue refuses control characters.
 	headerName  = regexp.MustCompile("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
@@ -185,8 +187,8 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"headers_wo": schema.MapAttribute{
 				MarkdownDescription: "Write-only. Extra request headers, usually carrying credentials. Not stored in " +
 					"state; see above for when they are sent. `Host`, `Content-Length`, `Transfer-Encoding` and " +
-					"`sentry-trace` are set by Rustrak. The request line, headers and body together may take at " +
-					"most 1000 bytes.",
+					"`sentry-trace` are set by Rustrak, and `Connection` is refused. The request line, headers and " +
+					"body together may take at most 1000 bytes.",
 				ElementType: types.StringType,
 				Optional:    true,
 				WriteOnly:   true,

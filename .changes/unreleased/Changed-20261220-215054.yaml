@@ -1,0 +1,3 @@
+kind: Changed
+body: Requires Rustrak 0.40.1 or later, which fixes a vulnerability in uptime monitoring that affects every Rustrak version from 0.38.0 ([GHSA-9447-8gg6-5rhc](https://github.com/rustrak/rustrak/security/advisories/GHSA-9447-8gg6-5rhc)). With Rustrak 0.40.0 the provider still works and warns.
+time: 2026-12-20T21:50:54.110337+01:00
