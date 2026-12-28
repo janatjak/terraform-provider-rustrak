@@ -25,6 +25,27 @@ resource "rustrak_project" "api" {
   # Keep the client's IP address out of what the project stores.
   scrub_ip_addresses = true
 
+  # Rustrak filters passwords, tokens and the like by default. Filter these keys
+  # too, and keep everything under extra.order. Avoid short names: a value that
+  # contains one is filtered as well.
+  sensitive_fields = ["birth_number", "id_card_number"]
+  safe_fields      = ["extra.order.**"]
+
+  # Rules of your own, in the format of Sentry's relayPiiConfig.
+  relay_pii_config = jsonencode({
+    rules = {
+      order = {
+        type      = "pattern"
+        pattern   = "ORD-\\d+"
+        redaction = { method = "replace", text = "[order]" }
+      }
+    }
+    applications = {
+      "$message" = ["order"]
+      "$string"  = ["@email:mask"]
+    }
+  })
+
   # Do not open issues for rage clicks found in session replays.
   replay_rage_click_issues = false
 }
@@ -51,10 +72,15 @@ output "api_dsn" {
 - `platform` (String) Platform of the project, such as `python-django` or `javascript-nextjs`. When not set, Rustrak assigns one from the first event the project receives. Can be changed later, but not cleared.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts, like `rate_limit_per_minute`.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts. It can only tighten the instance-wide limit, never raise it. Not set means no project limit.
+- `relay_pii_config` (String) Advanced data scrubbing: rules, and the selectors each applies to, as JSON in the format of Sentry's `relayPiiConfig`; write it with `jsonencode`. The rules run before the data scrubber, and also with `scrub_data` off. Rustrak checks the selectors and patterns when it is applied, but skips a rule that does not exist, so the plan warns about a name that is neither in `rules` nor starts with `@`; the names of built-in rules are not checked. Not set means no rules. See [Data scrubbing](https://rustrak.dev/usage/data-scrubbing/).
 - `replay_hydration_error_issues` (Boolean) Open an issue for a React hydration error in a session replay: the HTML the server rendered does not match the page. Defaults to `true`.
 - `replay_rage_click_issues` (Boolean) Open an issue for a rage click in a session replay: someone clicked the same link, button or input five times or more and the page did not change. Defaults to `true`.
 - `resolve_age_hours` (Number) Resolve an unresolved issue after this many hours without a new event (1 to 720). A later event reopens it as a regression. Not set turns automatic resolving off.
+- `safe_fields` (Set of String) Keys, or selectors such as `extra.order.**`, that `scrub_data` never filters. `scrub_ip_addresses` skips them too, so an IP address in one is stored, except in the fields made for it, such as `user.ip_address`. The rules in `relay_pii_config` still apply to them. Defaults to none.
+- `scrub_data` (Boolean) Filter personal data out of what the project receives before it is stored (Sentry's *Data Scrubber*), with the default scrubbers and `sensitive_fields`. It applies to what arrives from then on. Defaults to `true`. `relay_pii_config` and `scrub_ip_addresses` work without it, and a server started with `RUSTRAK_SCRUB_DATA` scrubs every project, whatever this says.
+- `scrub_defaults` (Boolean) Use the default scrubbers: passwords, tokens, card numbers and the like become `[Filtered]` or a placeholder such as `[creditcard]`. Defaults to `true`; without `scrub_data` it has no effect. A server started with `RUSTRAK_SCRUB_DEFAULTS` uses them, whatever this says, in every project that `scrub_data` or `RUSTRAK_SCRUB_DATA` scrubs.
 - `scrub_ip_addresses` (Boolean) Do not store the client's IP address: the address an event came from and the IP fields of what it carries. It applies to what arrives from then on; data already stored keeps its addresses. Defaults to `false`. A server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores no address for any project, whatever this says.
+- `sensitive_fields` (Set of String) Names of keys whose values `scrub_data` filters as well, matched in any case and anywhere in a key: `card_number` also filters `old_card_number`. A text value that contains a name is filtered whole too, and what is filtered cannot be recovered, so avoid short names: `pin` would also filter the value `shipping`. Up to 4000 characters all together. Defaults to none.
 - `slug` (String) URL-friendly identifier: lowercase letters, digits and single hyphens, up to 100 characters. Derived from the name when not set (Rustrak then appends a number if it is taken). Can be changed later, but not cleared.
 
 ### Read-Only

@@ -1530,10 +1530,15 @@ type ProjectResponse struct {
 	RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
 	RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 	RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+	RelayPiiConfig             nullable.Nullable[string]           `json:"relay_pii_config"`
 	ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
 	ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
 	ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+	SafeFields                 []string                            `json:"safe_fields"`
+	ScrubData                  bool                                `json:"scrub_data"`
+	ScrubDefaults              bool                                `json:"scrub_defaults"`
 	ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+	SensitiveFields            []string                            `json:"sensitive_fields"`
 	SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
 	Slug                       string                              `json:"slug"`
 	Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
@@ -1727,10 +1732,15 @@ type UpdateProject struct {
 	ProductOrder               nullable.Nullable[[]Product] `json:"product_order,omitempty"`
 	RateLimitPerHour           nullable.Nullable[int64]     `json:"rate_limit_per_hour,omitempty"`
 	RateLimitPerMinute         nullable.Nullable[int64]     `json:"rate_limit_per_minute,omitempty"`
+	RelayPiiConfig             nullable.Nullable[string]    `json:"relay_pii_config,omitempty"`
 	ReplayHydrationErrorIssues nullable.Nullable[bool]      `json:"replay_hydration_error_issues,omitempty"`
 	ReplayRageClickIssues      nullable.Nullable[bool]      `json:"replay_rage_click_issues,omitempty"`
 	ResolveAge                 nullable.Nullable[int64]     `json:"resolve_age,omitempty"`
+	SafeFields                 nullable.Nullable[[]string]  `json:"safe_fields,omitempty"`
+	ScrubData                  nullable.Nullable[bool]      `json:"scrub_data,omitempty"`
+	ScrubDefaults              nullable.Nullable[bool]      `json:"scrub_defaults,omitempty"`
 	ScrubIpAddresses           nullable.Nullable[bool]      `json:"scrub_ip_addresses,omitempty"`
+	SensitiveFields            nullable.Nullable[[]string]  `json:"sensitive_fields,omitempty"`
 	Slug                       nullable.Nullable[string]    `json:"slug,omitempty"`
 }
 
@@ -6609,10 +6619,15 @@ type ProjectsListResponse struct {
 			RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
 			RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 			RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+			RelayPiiConfig             nullable.Nullable[string]           `json:"relay_pii_config"`
 			ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
 			ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
 			ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+			SafeFields                 []string                            `json:"safe_fields"`
+			ScrubData                  bool                                `json:"scrub_data"`
+			ScrubDefaults              bool                                `json:"scrub_defaults"`
 			ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+			SensitiveFields            []string                            `json:"sensitive_fields"`
 			SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
 			Slug                       string                              `json:"slug"`
 			Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
@@ -6644,10 +6659,15 @@ func (r ProjectsListResponse) GetJSON200() *struct {
 		RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
 		RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 		RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+		RelayPiiConfig             nullable.Nullable[string]           `json:"relay_pii_config"`
 		ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
 		ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
 		ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+		SafeFields                 []string                            `json:"safe_fields"`
+		ScrubData                  bool                                `json:"scrub_data"`
+		ScrubDefaults              bool                                `json:"scrub_defaults"`
 		ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+		SensitiveFields            []string                            `json:"sensitive_fields"`
 		SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
 		Slug                       string                              `json:"slug"`
 		Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`
@@ -10200,10 +10220,15 @@ func ParseProjectsListResponse(rsp *http.Response) (*ProjectsListResponse, error
 				RateLimitPerHour           nullable.Nullable[int64]            `json:"rate_limit_per_hour"`
 				RateLimitPerMinute         nullable.Nullable[int64]            `json:"rate_limit_per_minute"`
 				RateLimitedEventCount      int64                               `json:"rate_limited_event_count"`
+				RelayPiiConfig             nullable.Nullable[string]           `json:"relay_pii_config"`
 				ReplayHydrationErrorIssues bool                                `json:"replay_hydration_error_issues"`
 				ReplayRageClickIssues      bool                                `json:"replay_rage_click_issues"`
 				ResolveAge                 nullable.Nullable[int64]            `json:"resolve_age"`
+				SafeFields                 []string                            `json:"safe_fields"`
+				ScrubData                  bool                                `json:"scrub_data"`
+				ScrubDefaults              bool                                `json:"scrub_defaults"`
 				ScrubIpAddresses           bool                                `json:"scrub_ip_addresses"`
+				SensitiveFields            []string                            `json:"sensitive_fields"`
 				SentryKey                  nullable.Nullable[string]           `json:"sentry_key"`
 				Slug                       string                              `json:"slug"`
 				Stats                      nullable.Nullable[ProjectListStats] `json:"stats,omitempty"`

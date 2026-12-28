@@ -1,0 +1,3 @@
+kind: Added
+body: '`rustrak_project` manages data scrubbing, which Rustrak 0.41 adds: `scrub_data` and `scrub_defaults` turn the data scrubber and its default rules on or off, `sensitive_fields` and `safe_fields` name further keys to filter and keys to leave alone, and `relay_pii_config` takes advanced rules in the format of Sentry''s `relayPiiConfig`. The plan refuses unknown top-level keys in those rules and warns about rules that are used but not defined, which Rustrak would skip without an error. The `rustrak_project` data source shows all five.'
+time: 2026-12-28T14:49:01.267861+01:00

@@ -39,8 +39,13 @@ output "frontend_dsn" {
 - `platform` (String) Platform of the project; null until one is set or assigned from the first event.
 - `rate_limit_per_hour` (Number) Maximum events per hour the project accepts; null means no project limit.
 - `rate_limit_per_minute` (Number) Maximum events per minute the project accepts; null means no project limit.
+- `relay_pii_config` (String) Advanced data scrubbing rules, as JSON in the format of Sentry's `relayPiiConfig`; null when there are none.
 - `replay_hydration_error_issues` (Boolean) Whether a React hydration error in a session replay opens an issue.
 - `replay_rage_click_issues` (Boolean) Whether a rage click in a session replay opens an issue.
 - `resolve_age_hours` (Number) Hours without a new event after which an issue is resolved; null means never.
+- `safe_fields` (Set of String) Keys, or selectors, that `scrub_data` and `scrub_ip_addresses` skip. The rules in `relay_pii_config` still apply to them.
+- `scrub_data` (Boolean) Whether the project filters personal data before storing it. A server started with `RUSTRAK_SCRUB_DATA` filters it in every project, whatever this says.
+- `scrub_defaults` (Boolean) Whether the project uses the default scrubbers. A server started with `RUSTRAK_SCRUB_DEFAULTS` uses them, whatever this says. Either way they run only with `scrub_data` or `RUSTRAK_SCRUB_DATA`.
 - `scrub_ip_addresses` (Boolean) Whether the project leaves the client's IP address out of what it stores. A server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores none for any project, whatever this says.
+- `sensitive_fields` (Set of String) Names of keys whose values the project filters as well, with `scrub_data` or `RUSTRAK_SCRUB_DATA`; a text value that contains a name is filtered too.
 - `sentry_key` (String) Public key of the DSN. Null when the token lacks the `client-keys:read` permission.

@@ -4,7 +4,9 @@ package project_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"reflect"
 	"regexp"
 	"strconv"
 	"testing"
@@ -45,6 +47,11 @@ resource "rustrak_project" "test" {
 				expectAttribute("rate_limit_per_minute", knownvalue.Null()),
 				expectAttribute("disabled_products", knownvalue.SetSizeExact(0)),
 				expectAttribute("scrub_ip_addresses", knownvalue.Bool(false)),
+				expectAttribute("scrub_data", knownvalue.Bool(true)),
+				expectAttribute("scrub_defaults", knownvalue.Bool(true)),
+				expectAttribute("sensitive_fields", knownvalue.SetSizeExact(0)),
+				expectAttribute("safe_fields", knownvalue.SetSizeExact(0)),
+				expectAttribute("relay_pii_config", knownvalue.Null()),
 				expectAttribute("replay_rage_click_issues", knownvalue.Bool(true)),
 				expectAttribute("replay_hydration_error_issues", knownvalue.Bool(true)),
 				expectAttribute("dsn", knownvalue.StringRegexp(regexp.MustCompile(`^https?://[0-9a-f]{32}@.+/\d+$`))),
@@ -170,6 +177,136 @@ resource "rustrak_project" "test" {
 			},
 		},
 	))
+}
+
+// Rustrak takes the data scrubbing settings only on update, so creating a
+// project with them needs the follow-up request. Removing them restores the
+// defaults: a null would leave them as they are.
+func TestAccProjectResource_dataScrubbing(t *testing.T) {
+	name := acctest.RandomName()
+	config := func(scrubbing string) string {
+		return fmt.Sprintf(`
+resource "rustrak_project" "test" {
+  name                = %q
+  deletion_protection = false
+  %s
+}
+`, name, scrubbing)
+	}
+
+	const (
+		settings = `
+  scrub_data       = false
+  scrub_defaults   = false
+  sensitive_fields = ["pin", "iban"]
+  safe_fields      = ["extra.order.**", "plan"]
+`
+		rules = `{"applications":{"$message":["order"],"$string":["@ip","@email:mask"]},` +
+			`"rules":{"order":{"pattern":"ORD-\\d+","redaction":{"method":"replace","text":"<order>"},"type":"pattern"}}}`
+	)
+
+	encoded := settings + `
+  relay_pii_config = jsonencode({
+    rules = {
+      order = {
+        type      = "pattern"
+        pattern   = "ORD-\\d+"
+        redaction = { method = "replace", text = "<order>" }
+      }
+    }
+    applications = {
+      "$message" = ["order"]
+      "$string"  = ["@ip", "@email:mask"]
+    }
+  })
+`
+	// The same rules as a file would hold them.
+	written := settings + `
+  relay_pii_config = <<-EOT
+    {
+      "rules": {
+        "order": {
+          "type": "pattern",
+          "pattern": "ORD-\\d+",
+          "redaction": { "method": "replace", "text": "<order>" }
+        }
+      },
+      "applications": { "$string": ["@ip", "@email:mask"], "$message": ["order"] }
+    }
+  EOT
+`
+
+	configured := []statecheck.StateCheck{
+		expectAttribute("scrub_data", knownvalue.Bool(false)),
+		expectAttribute("scrub_defaults", knownvalue.Bool(false)),
+		expectAttribute("sensitive_fields", knownvalue.SetExact([]knownvalue.Check{
+			knownvalue.StringExact("iban"),
+			knownvalue.StringExact("pin"),
+		})),
+		expectAttribute("safe_fields", knownvalue.SetExact([]knownvalue.Check{
+			knownvalue.StringExact("extra.order.**"),
+			knownvalue.StringExact("plan"),
+		})),
+		expectAttribute("relay_pii_config", knownvalue.StringFunc(func(got string) error {
+			return sameJSON(got, rules)
+		})),
+	}
+
+	resource.ParallelTest(t, acctest.TestCase(t,
+		// Written by hand: applying it must leave no change planned.
+		resource.TestStep{
+			Config:            config(written),
+			ConfigStateChecks: configured,
+		},
+		resource.TestStep{
+			Config:            config(encoded),
+			ConfigStateChecks: configured,
+		},
+		// Imported rules have the form jsonencode gives them.
+		resource.TestStep{
+			ResourceName:            address,
+			ImportState:             true,
+			ImportStateVerify:       true,
+			ImportStateVerifyIgnore: []string{"deletion_protection"},
+		},
+		resource.TestStep{
+			Config: config(""),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				expectAttribute("scrub_data", knownvalue.Bool(true)),
+				expectAttribute("scrub_defaults", knownvalue.Bool(true)),
+				expectAttribute("sensitive_fields", knownvalue.SetSizeExact(0)),
+				expectAttribute("safe_fields", knownvalue.SetSizeExact(0)),
+				expectAttribute("relay_pii_config", knownvalue.Null()),
+			},
+		},
+		// Rustrak checks the selectors; its message reaches the user.
+		resource.TestStep{
+			Config:      config(`relay_pii_config = jsonencode({ applications = { "*" = ["@ip"] } })`),
+			ExpectError: acctest.ErrorPattern("wildcard must be part of a path"),
+		},
+	))
+}
+
+// sameJSON reports how two JSON documents differ, if they do.
+func sameJSON(got, want string) error {
+	var gotValue, wantValue any
+
+	if err := json.Unmarshal([]byte(got), &gotValue); err != nil {
+		return err
+	}
+
+	if err := json.Unmarshal([]byte(want), &wantValue); err != nil {
+		return err
+	}
+
+	if !reflect.DeepEqual(gotValue, wantValue) {
+		return fmt.Errorf("got %s, want %s", got, want)
+	}
+
+	return nil
 }
 
 // Rustrak takes the Sentry forwarding settings only on update, so creating a
@@ -469,6 +606,22 @@ func TestAccProjectResource_validation(t *testing.T) {
 		"zero rate limit": {
 			body:  `name = "valid"` + "\n" + `rate_limit_per_hour = 0`,
 			error: "must be at least 1",
+		},
+		"blank sensitive field": {
+			body:  `name = "valid"` + "\n" + `sensitive_fields = [""]`,
+			error: "string length must be at least 1",
+		},
+		"safe field with whitespace": {
+			body:  `name = "valid"` + "\n" + `safe_fields = [" plan"]`,
+			error: "must not start or end with whitespace",
+		},
+		"scrubbing rules that are not JSON": {
+			body:  `name = "valid"` + "\n" + `relay_pii_config = "{"`,
+			error: "Invalid JSON String Value",
+		},
+		"scrubbing rules with a misspelled key": {
+			body:  `name = "valid"` + "\n" + `relay_pii_config = jsonencode({ application = { "$string" = ["@email"] } })`,
+			error: "must have no top-level keys other than applications, rules, vars",
 		},
 		"forward dsn without a project id": {
 			body:  `name = "valid"` + "\n" + `forward_dsn = "https://key@sentry.example.com/"`,

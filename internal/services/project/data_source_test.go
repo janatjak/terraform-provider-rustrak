@@ -33,6 +33,11 @@ resource "rustrak_project" "test" {
   deletion_protection = false
 
   replay_rage_click_issues = false
+
+  scrub_defaults   = false
+  sensitive_fields = ["pin"]
+  safe_fields      = ["plan"]
+  relay_pii_config = jsonencode({ applications = { "$string" = ["@ip"] } })
 }
 
 data "rustrak_project" "by_id" {
@@ -52,6 +57,16 @@ data "rustrak_project" "by_slug" {
 					knownvalue.Int64Exact(48)),
 				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("scrub_ip_addresses"),
 					knownvalue.Bool(true)),
+				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("scrub_data"),
+					knownvalue.Bool(true)),
+				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("scrub_defaults"),
+					knownvalue.Bool(false)),
+				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("sensitive_fields"),
+					knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("pin")})),
+				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("safe_fields"),
+					knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("plan")})),
+				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("relay_pii_config"),
+					knownvalue.StringExact(`{"applications":{"$string":["@ip"]}}`)),
 				statecheck.ExpectKnownValue("data.rustrak_project.by_slug", tfjsonpath.New("replay_rage_click_issues"),
 					knownvalue.Bool(false)),
 				statecheck.ExpectKnownValue("data.rustrak_project.by_slug",
