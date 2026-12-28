@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -144,6 +145,41 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed: true,
 				Default:  booldefault.StaticBool(false),
 			},
+			"scrub_data": schema.BoolAttribute{
+				MarkdownDescription: "Filter personal data out of what the project receives before it is stored " +
+					"(Sentry's *Data Scrubber*), with the default scrubbers and `sensitive_fields`. It applies to what " +
+					"arrives from then on. Defaults to `true`. `relay_pii_config` and `scrub_ip_addresses` work " +
+					"without it, and a server started with `RUSTRAK_SCRUB_DATA` scrubs every project, whatever this says.",
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
+			},
+			"scrub_defaults": schema.BoolAttribute{
+				MarkdownDescription: "Use the default scrubbers: passwords, tokens, card numbers and the like become " +
+					"`[Filtered]` or a placeholder such as `[creditcard]`. Defaults to `true`; without `scrub_data` it has " +
+					"no effect. A server started with `RUSTRAK_SCRUB_DEFAULTS` uses them, whatever this says, in every project " +
+					"that `scrub_data` or `RUSTRAK_SCRUB_DATA` scrubs.",
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
+			},
+			"sensitive_fields": fieldsAttribute("Names of keys whose values `scrub_data` filters as well, matched in any case and " +
+				"anywhere in a key: `card_number` also filters `old_card_number`. A text value that contains a name is " +
+				"filtered whole too, and what is filtered cannot be recovered, so avoid short names: `pin` would also " +
+				"filter the value `shipping`. Up to 4000 characters all together. Defaults to none."),
+			"safe_fields": fieldsAttribute("Keys, or selectors such as `extra.order.**`, that `scrub_data` never filters. " +
+				"`scrub_ip_addresses` skips them too, so an IP address in one is stored, except in the fields made for " +
+				"it, such as `user.ip_address`. The rules in `relay_pii_config` still apply to them. Defaults to none."),
+			"relay_pii_config": schema.StringAttribute{
+				MarkdownDescription: "Advanced data scrubbing: rules, and the selectors each applies to, as JSON in the " +
+					"format of Sentry's `relayPiiConfig`; write it with `jsonencode`. The rules run before the data " +
+					"scrubber, and also with `scrub_data` off. Rustrak checks the selectors and patterns when it is " +
+					"applied, but skips a rule that does not exist, so the plan warns about a name that is neither in " +
+					"`rules` nor starts with `@`; the names of built-in rules are not checked. Not set means no rules. See [Data scrubbing](https://rustrak.dev/usage/data-scrubbing/).",
+				CustomType: jsontypes.NormalizedType{},
+				Optional:   true,
+				Validators: []validator.String{piiConfigValidator{}},
+			},
 			"replay_rage_click_issues": schema.BoolAttribute{
 				MarkdownDescription: "Open an issue for a rage click in a session replay: someone clicked the same " +
 					"link, button or input five times or more and the page did not change. Defaults to `true`.",
@@ -192,6 +228,21 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Computed:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
+		},
+	}
+}
+
+// fieldsAttribute is a set of field names for the data scrubber, empty by
+// default. Rustrak trims the names and drops blank ones.
+func fieldsAttribute(description string) schema.SetAttribute {
+	return schema.SetAttribute{
+		MarkdownDescription: description,
+		ElementType:         types.StringType,
+		Optional:            true,
+		Computed:            true,
+		Default:             setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{})),
+		Validators: []validator.Set{
+			setvalidator.ValueStringsAre(stringvalidator.LengthAtLeast(1), common.TrimmedValidator()),
 		},
 	}
 }

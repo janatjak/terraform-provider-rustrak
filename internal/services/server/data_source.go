@@ -46,7 +46,7 @@ func (d *dataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp 
 				Computed:            true,
 			},
 			"version": schema.StringAttribute{
-				MarkdownDescription: "Rustrak version the server reports, for example `0.40.2`.",
+				MarkdownDescription: "Rustrak version the server reports, for example `0.41.0`.",
 				Computed:            true,
 			},
 		},

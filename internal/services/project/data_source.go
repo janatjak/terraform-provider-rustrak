@@ -5,6 +5,7 @@ package project
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -81,6 +82,35 @@ func (d *projectDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 				MarkdownDescription: "Whether the project leaves the client's IP address out of what it stores. A " +
 					"server started with `RUSTRAK_SCRUB_IP_ADDRESSES` stores none for any project, whatever this says.",
 				Computed: true,
+			},
+			"scrub_data": schema.BoolAttribute{
+				MarkdownDescription: "Whether the project filters personal data before storing it. A server started " +
+					"with `RUSTRAK_SCRUB_DATA` filters it in every project, whatever this says.",
+				Computed: true,
+			},
+			"scrub_defaults": schema.BoolAttribute{
+				MarkdownDescription: "Whether the project uses the default scrubbers. A server started with " +
+					"`RUSTRAK_SCRUB_DEFAULTS` uses them, whatever this says. Either way they run only with `scrub_data` " +
+					"or `RUSTRAK_SCRUB_DATA`.",
+				Computed: true,
+			},
+			"sensitive_fields": schema.SetAttribute{
+				MarkdownDescription: "Names of keys whose values the project filters as well, with `scrub_data` or " +
+					"`RUSTRAK_SCRUB_DATA`; a text value that contains a name is filtered too.",
+				ElementType: types.StringType,
+				Computed:    true,
+			},
+			"safe_fields": schema.SetAttribute{
+				MarkdownDescription: "Keys, or selectors, that `scrub_data` and `scrub_ip_addresses` skip. The rules in " +
+					"`relay_pii_config` still apply to them.",
+				ElementType: types.StringType,
+				Computed:    true,
+			},
+			"relay_pii_config": schema.StringAttribute{
+				MarkdownDescription: "Advanced data scrubbing rules, as JSON in the format of Sentry's " +
+					"`relayPiiConfig`; null when there are none.",
+				CustomType: jsontypes.NormalizedType{},
+				Computed:   true,
 			},
 			"replay_rage_click_issues": schema.BoolAttribute{
 				MarkdownDescription: "Whether a rage click in a session replay opens an issue.",

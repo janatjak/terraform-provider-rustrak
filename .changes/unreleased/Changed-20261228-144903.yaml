@@ -1,0 +1,3 @@
+kind: Changed
+body: '`rustrak_project` now owns the data scrubbing settings: where the configuration leaves them out, the next apply turns `scrub_data` and `scrub_defaults` back on and removes the sensitive fields, safe fields and advanced rules set in the dashboard. Copy them into the configuration before applying.'
+time: 2026-12-28T14:49:03.267861+01:00

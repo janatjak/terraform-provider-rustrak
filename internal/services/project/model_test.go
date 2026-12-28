@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -22,6 +23,11 @@ func planWith(settings func(*resourceModel)) resourceModel {
 			ResolveAgeHours:            types.Int64Null(),
 			DisabledProducts:           types.SetValueMust(types.StringType, []attr.Value{}),
 			ScrubIPAddresses:           types.BoolValue(false),
+			ScrubData:                  types.BoolValue(true),
+			ScrubDefaults:              types.BoolValue(true),
+			SensitiveFields:            types.SetValueMust(types.StringType, []attr.Value{}),
+			SafeFields:                 types.SetValueMust(types.StringType, []attr.Value{}),
+			RelayPIIConfig:             jsontypes.NewNormalizedNull(),
 			ReplayRageClickIssues:      types.BoolValue(true),
 			ReplayHydrationErrorIssues: types.BoolValue(true),
 		},
@@ -88,7 +94,7 @@ func TestSettingsRequestSendsNullForUnsetSettings(t *testing.T) {
 	}
 
 	got := toJSON(t, body)
-	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":100,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`
+	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":100,"relay_pii_config":"","replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"safe_fields":[],"scrub_data":true,"scrub_defaults":true,"scrub_ip_addresses":false,"sensitive_fields":[]}`
 
 	if got != want {
 		t.Errorf("settingsRequest() = %s, want %s", got, want)
@@ -114,8 +120,8 @@ func TestSettingsRequestTurnsIPScrubbingOn(t *testing.T) {
 	}
 
 	got := toJSON(t, body)
-	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,` +
-		`"scrub_ip_addresses":true}`
+	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":null,"relay_pii_config":"","replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,` +
+		`"safe_fields":[],"scrub_data":true,"scrub_defaults":true,"scrub_ip_addresses":true,"sensitive_fields":[]}`
 
 	if got != want {
 		t.Errorf("settingsRequest() = %s, want %s", got, want)
@@ -142,8 +148,8 @@ func TestSettingsRequestTurnsReplayIssuesOff(t *testing.T) {
 
 	got := toJSON(t, body)
 	want := `{"disabled_products":[],"rate_limit_per_hour":null,"rate_limit_per_minute":null,` +
-		`"replay_hydration_error_issues":true,"replay_rage_click_issues":false,"resolve_age":null,` +
-		`"scrub_ip_addresses":false}`
+		`"relay_pii_config":"","replay_hydration_error_issues":true,"replay_rage_click_issues":false,"resolve_age":null,` +
+		`"safe_fields":[],"scrub_data":true,"scrub_defaults":true,"scrub_ip_addresses":false,"sensitive_fields":[]}`
 
 	if got != want {
 		t.Errorf("settingsRequest() = %s, want %s", got, want)
@@ -165,7 +171,7 @@ func TestUpdateRequestLeavesOutUnsetSlugAndPlatform(t *testing.T) {
 
 	got := toJSON(t, body)
 	want := `{"disabled_products":["logs"],"name":"API","rate_limit_per_hour":null,` +
-		`"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false,"slug":"api"}`
+		`"rate_limit_per_minute":null,"relay_pii_config":"","replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"safe_fields":[],"scrub_data":true,"scrub_defaults":true,"scrub_ip_addresses":false,"sensitive_fields":[],"slug":"api"}`
 
 	if got != want {
 		t.Errorf("updateRequest() = %s, want %s", got, want)
@@ -195,21 +201,21 @@ func TestUpdateRequestSendsForwardingOnlyWhenItChanges(t *testing.T) {
 			name:  "unchanged",
 			plan:  forwarding(types.StringValue(dsn), true),
 			state: forwarding(types.StringValue(dsn), true),
-			want:  `{"disabled_products":[],"name":"API","rate_limit_per_hour":null,"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`,
+			want:  `{"disabled_products":[],"name":"API","rate_limit_per_hour":null,"rate_limit_per_minute":null,"relay_pii_config":"","replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"safe_fields":[],"scrub_data":true,"scrub_defaults":true,"scrub_ip_addresses":false,"sensitive_fields":[]}`,
 		},
 		{
 			name:  "set",
 			plan:  forwarding(types.StringValue(dsn), true),
 			state: forwarding(types.StringNull(), true),
 			want: `{"disabled_products":[],"forward_dsn":"` + dsn + `","name":"API","rate_limit_per_hour":null,` +
-				`"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`,
+				`"rate_limit_per_minute":null,"relay_pii_config":"","replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"safe_fields":[],"scrub_data":true,"scrub_defaults":true,"scrub_ip_addresses":false,"sensitive_fields":[]}`,
 		},
 		{
 			name:  "removed and switched off",
 			plan:  forwarding(types.StringNull(), false),
 			state: forwarding(types.StringValue(dsn), true),
 			want: `{"disabled_products":[],"forward_dsn":null,"forward_enabled":false,"name":"API",` +
-				`"rate_limit_per_hour":null,"rate_limit_per_minute":null,"replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"scrub_ip_addresses":false}`,
+				`"rate_limit_per_hour":null,"rate_limit_per_minute":null,"relay_pii_config":"","replay_hydration_error_issues":true,"replay_rage_click_issues":true,"resolve_age":null,"safe_fields":[],"scrub_data":true,"scrub_defaults":true,"scrub_ip_addresses":false,"sensitive_fields":[]}`,
 		},
 	}
 

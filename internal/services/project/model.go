@@ -6,6 +6,7 @@ package project
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/oapi-codegen/nullable"
@@ -16,19 +17,24 @@ import (
 
 // projectAttributes are the attributes the resource and the data source share.
 type projectAttributes struct {
-	ID                         types.Int64  `tfsdk:"id"`
-	Name                       types.String `tfsdk:"name"`
-	Slug                       types.String `tfsdk:"slug"`
-	Platform                   types.String `tfsdk:"platform"`
-	RateLimitPerMinute         types.Int64  `tfsdk:"rate_limit_per_minute"`
-	RateLimitPerHour           types.Int64  `tfsdk:"rate_limit_per_hour"`
-	ResolveAgeHours            types.Int64  `tfsdk:"resolve_age_hours"`
-	DisabledProducts           types.Set    `tfsdk:"disabled_products"`
-	ScrubIPAddresses           types.Bool   `tfsdk:"scrub_ip_addresses"`
-	ReplayRageClickIssues      types.Bool   `tfsdk:"replay_rage_click_issues"`
-	ReplayHydrationErrorIssues types.Bool   `tfsdk:"replay_hydration_error_issues"`
-	DSN                        types.String `tfsdk:"dsn"`
-	SentryKey                  types.String `tfsdk:"sentry_key"`
+	ID                         types.Int64          `tfsdk:"id"`
+	Name                       types.String         `tfsdk:"name"`
+	Slug                       types.String         `tfsdk:"slug"`
+	Platform                   types.String         `tfsdk:"platform"`
+	RateLimitPerMinute         types.Int64          `tfsdk:"rate_limit_per_minute"`
+	RateLimitPerHour           types.Int64          `tfsdk:"rate_limit_per_hour"`
+	ResolveAgeHours            types.Int64          `tfsdk:"resolve_age_hours"`
+	DisabledProducts           types.Set            `tfsdk:"disabled_products"`
+	ScrubIPAddresses           types.Bool           `tfsdk:"scrub_ip_addresses"`
+	ScrubData                  types.Bool           `tfsdk:"scrub_data"`
+	ScrubDefaults              types.Bool           `tfsdk:"scrub_defaults"`
+	SensitiveFields            types.Set            `tfsdk:"sensitive_fields"`
+	SafeFields                 types.Set            `tfsdk:"safe_fields"`
+	RelayPIIConfig             jsontypes.Normalized `tfsdk:"relay_pii_config"`
+	ReplayRageClickIssues      types.Bool           `tfsdk:"replay_rage_click_issues"`
+	ReplayHydrationErrorIssues types.Bool           `tfsdk:"replay_hydration_error_issues"`
+	DSN                        types.String         `tfsdk:"dsn"`
+	SentryKey                  types.String         `tfsdk:"sentry_key"`
 }
 
 // resourceModel is the state of a rustrak_project resource.
@@ -109,6 +115,8 @@ func (a *projectAttributes) readFrom(ctx context.Context, project *rustrakapi.Pr
 	disabled, diags := types.SetValueFrom(ctx, types.StringType, products)
 	a.DisabledProducts = disabled
 
+	diags.Append(a.readScrubbing(ctx, project)...)
+
 	return diags
 }
 
@@ -123,8 +131,8 @@ func createRequest(plan resourceModel) rustrakapi.CreateProject {
 
 // settingsRequest holds the settings Rustrak accepts only on update. It
 // reports false when the plan leaves all of them at their defaults, so a
-// freshly created project needs no follow-up request. The replay issues
-// default to on, the other flags to off.
+// freshly created project needs no follow-up request. The replay issues and
+// the data scrubbers default to on, the other flags to off.
 func settingsRequest(ctx context.Context, plan resourceModel) (rustrakapi.UpdateProject, bool, diag.Diagnostics) {
 	products, diags := disabledProducts(ctx, plan.DisabledProducts)
 	if diags.HasError() {
@@ -149,7 +157,10 @@ func settingsRequest(ctx context.Context, plan resourceModel) (rustrakapi.Update
 		ReplayHydrationErrorIssues: nullable.NewNullableWithValue(plan.ReplayHydrationErrorIssues.ValueBool()),
 	}
 
-	return body, needed, diags
+	scrubbing, scrubbingDiags := addScrubbing(ctx, &body, plan.projectAttributes)
+	diags.Append(scrubbingDiags...)
+
+	return body, needed || scrubbing, diags
 }
 
 // updateRequest holds the full desired state of a project. Null optional
