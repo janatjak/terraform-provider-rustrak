@@ -11,3 +11,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # CodeQL fails when its steps run different versions.
+      codeql:
+        patterns: ["github/codeql-action/*"]
