@@ -669,6 +669,7 @@ const (
 	ResourceApiTokens      Resource = "api-tokens"
 	ResourceClientKeys     Resource = "client-keys"
 	ResourceGithubApp      Resource = "github-app"
+	ResourceGitlab         Resource = "gitlab"
 	ResourceIntegrations   Resource = "integrations"
 	ResourceInvitations    Resource = "invitations"
 	ResourceIssues         Resource = "issues"
@@ -679,6 +680,7 @@ const (
 	ResourcePerformance    Resource = "performance"
 	ResourceProject        Resource = "project"
 	ResourceProjectGithub  Resource = "project-github"
+	ResourceProjectGitlab  Resource = "project-gitlab"
 	ResourceProjectMembers Resource = "project-members"
 	ResourceProjects       Resource = "projects"
 	ResourceReleases       Resource = "releases"
@@ -703,6 +705,8 @@ func (e Resource) Valid() bool {
 		return true
 	case ResourceGithubApp:
 		return true
+	case ResourceGitlab:
+		return true
 	case ResourceIntegrations:
 		return true
 	case ResourceInvitations:
@@ -722,6 +726,8 @@ func (e Resource) Valid() bool {
 	case ResourceProject:
 		return true
 	case ResourceProjectGithub:
+		return true
+	case ResourceProjectGitlab:
 		return true
 	case ResourceProjectMembers:
 		return true

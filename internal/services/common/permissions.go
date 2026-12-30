@@ -22,6 +22,7 @@ var permissionActions = map[string][]string{
 	"roles":           {"read", "create", "update", "delete"},
 	"api-tokens":      {"read", "create", "delete"},
 	"integrations":    {"read", "create", "update", "delete"},
+	"gitlab":          {"read", "update"},
 	"github-app":      {"read", "update"},
 	"storage":         {"read", "update", "delete"},
 	"mcp":             {"update"},
@@ -40,6 +41,7 @@ var permissionActions = map[string][]string{
 	"project":         {"update", "delete"},
 	"client-keys":     {"read"},
 	"project-members": {"read", "update"},
+	"project-gitlab":  {"read", "update"},
 	"project-github":  {"read", "update"},
 }
 
