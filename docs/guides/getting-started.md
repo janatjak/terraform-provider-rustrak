@@ -44,7 +44,7 @@ terraform {
   required_providers {
     rustrak = {
       source  = "janatjak/rustrak"
-      version = "~> 0.3"
+      version = "~> 0.5"
     }
   }
 }
