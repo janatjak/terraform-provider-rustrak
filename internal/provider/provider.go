@@ -70,7 +70,8 @@ func (p *rustrakProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 		MarkdownDescription: "Manages a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance.",
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
-				MarkdownDescription: "Base URL of the Rustrak instance, for example `https://rustrak.example.com`. " +
+				MarkdownDescription: "Base URL of the Rustrak instance, for example `https://rustrak.example.com`, with its path " +
+					"when Rustrak is served under one (`https://example.com/rustrak`). " +
 					"Can also be set with the `" + EnvEndpoint + "` environment variable. Required: there is no default.",
 				Optional: true,
 			},

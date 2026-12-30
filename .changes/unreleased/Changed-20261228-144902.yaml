@@ -1,3 +1,3 @@
 kind: Changed
-body: 'Requires Rustrak 0.41.0 or later. An older server does not know the data scrubbing settings, so creating or updating a `rustrak_project` on it fails with "Provider produced inconsistent result after apply". Upgrade Rustrak before the provider. Rustrak 0.41 filters personal data in every project after the upgrade, the existing ones included; set `scrub_data = false` on a project that must keep what it receives.'
+body: 'Requires Rustrak 0.42.0 or later. A server older than 0.41 does not know the data scrubbing settings, so creating or updating a `rustrak_project` on it fails with "Provider produced inconsistent result after apply". Upgrade Rustrak before the provider. Rustrak 0.41 filters personal data in every project after the upgrade, the existing ones included; set `scrub_data = false` on a project that must keep what it receives.'
 time: 2026-12-28T14:49:02.267861+01:00
